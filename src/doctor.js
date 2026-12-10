@@ -1,9 +1,11 @@
 import { access } from "node:fs/promises";
 import { execSync } from "node:child_process";
 import os from "node:os";
+import path from "node:path";
 import { loadMergedConfig } from "./config/load.js";
-import { findProjectRoot } from "./paths.js";
-import { resolveWorkstore } from "./workstore-resolve.js";
+import { readTomlFile } from "./config/toml.js";
+import { findProjectRoot, pathExists, projectConfigPath } from "./paths.js";
+import { loadRuntimeContext } from "./runtime-context.js";
 import { sessionPaths } from "./runtime-context.js";
 
 export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {}) {
@@ -21,22 +23,58 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     issues.push("bluesurf not on PATH — run npm link from this repo or npm i -g @bluepeople/bluesurf");
   }
 
+  const projectRoot = await findProjectRoot(cwd);
+  const projectPath = projectRoot ? projectConfigPath(projectRoot) : null;
+  const hasProjectToml = projectPath ? await pathExists(projectPath) : false;
+
   let config;
+  let deprecatedGlobalProjectCode;
   try {
-    ({ config } = await loadMergedConfig({ cwd, home }));
+    ({ config, deprecatedGlobalProjectCode } = await loadMergedConfig({ cwd, home, requireProjectCode: false }));
     ok.push("configuration loaded");
   } catch (error) {
     issues.push(`config load failed: ${error.message}`);
     return { ok, issues };
   }
 
-  try {
-    const projectRoot = await findProjectRoot(cwd);
-    const ws = resolveWorkstore({ config, cwd, projectRoot, home });
-    await access(ws.root);
-    ok.push(`workstore root: ${ws.root}`);
-  } catch (error) {
-    issues.push(error.message ?? String(error));
+  if (deprecatedGlobalProjectCode) {
+    issues.push(
+      `Remove surf.project_code = "${deprecatedGlobalProjectCode}" from ~/.config/bluesurf/config.toml (set project_code in each repo's .surf/project.toml).`,
+    );
+  }
+
+  if (projectRoot) {
+    if (!hasProjectToml) {
+      issues.push("No .surf/project.toml in this repo — run bluesurf init");
+    } else {
+      try {
+        const doc = await readTomlFile(projectPath);
+        if (!String(doc?.project_code ?? "").trim()) {
+          issues.push(".surf/project.toml is missing project_code");
+        } else {
+          ok.push(`project code: ${String(doc.project_code).trim()}`);
+        }
+      } catch (error) {
+        issues.push(`project.toml: ${error.message ?? String(error)}`);
+      }
+    }
+  }
+
+  if (hasProjectToml || process.env.BLUESURF_PROJECT?.trim()) {
+    try {
+      const ctx = await loadRuntimeContext({ cwd, home });
+      await access(ctx.workstore.root);
+      ok.push(`workstore root: ${ctx.workstore.root}`);
+    } catch (error) {
+      issues.push(error.message ?? String(error));
+    }
+  } else if (config.workstore?.kind === "path" && config.workstore?.root?.trim()) {
+    try {
+      await access(path.resolve(config.workstore.root.trim()));
+      ok.push(`workstore root: ${path.resolve(config.workstore.root.trim())}`);
+    } catch (error) {
+      issues.push(error.message ?? String(error));
+    }
   }
 
   const session = await sessionPaths(home);

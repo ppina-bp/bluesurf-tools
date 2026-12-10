@@ -72,6 +72,8 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf sprint-review [--sprint N]` | Previous or named sprint |
 | `bluesurf mine [--json] [--all]` | List assigned tickets |
 | `bluesurf move <CODE> <status> [--yes]` | Preview unless `--yes` (skill must preview first) |
+| `bluesurf comment <CODE> [message] [--body-file path] [--yes] [--json]` | Publish comment; plain text → `<p>` HTML; stdin if no message |
+| `bluesurf tag <CODE> --add TAG [--add …] [--remove TAG] [--yes] [--json]` | Add/remove project tags; preview unless `--yes` |
 | `bluesurf daily-report fetch\|plan\|apply <date> [--json] [--ticket CODE:hours]` | Daily report flow |
 
 **`--cwd <path>`** (v1): all workstore-aware commands resolve `project.toml` from this directory (default: `process.cwd()`).
@@ -143,7 +145,7 @@ Types and defaults. Keys omitted in `project.toml` inherit from global.
 | --- | --- | --- | --- |
 | `version` | int | `1` | Config schema version |
 | `surf.origin` | string | `https://surf.bluepeople.com` | Surf base URL |
-| `surf.project_code` | string | — | Default project small code (`RLD`, `PRY`, …) |
+| `surf.project_code` | — | — | **Not in global config.** Set `project_code` in each repo's `.surf/project.toml` (or pass `--project` / `BLUESURF_PROJECT` when not in a repo). |
 
 ### 5.2 Workstore
 
@@ -196,7 +198,6 @@ version = 1
 
 [surf]
 origin = "https://surf.bluepeople.com"
-project_code = "RLD"
 
 [workstore]
 kind = "path"
@@ -243,7 +244,7 @@ hours_cap = 8.0
 ```toml
 [workstore]
 kind = "local"
-# root unused; uses ~/.local/share/bluesurf/workstore/RLD/
+# root unused; per-repo project_code → ~/.local/share/bluesurf/workstore/<CODE>/
 ```
 
 ### 6.2 Per-repo — `.surf/project.toml`
@@ -301,13 +302,12 @@ Validation artifacts (functional-test): `{tickets}/{CODE}/validation/` (skill pa
 Prompt flow (`@clack/prompts`), same family as `npx skills`. A terminal walks every step below that this run did not lock with a flag or workstore environment variable. A later run pre-fills from `config.toml` and writes a merge, so keys outside this list stay. Esc or Ctrl-C writes nothing. A missing workstore root is created before the config file; if that fails, the config stays unwritten.
 
 1. Harnesses: Cursor / Codex / Claude (multiselect; at least one)
-2. Workstore mode: **folder path** | **local share** (`~/.local/share/bluesurf/workstore/<code>/`)
+2. Workstore mode: **folder path** | **local share** (`~/.local/share/bluesurf/workstore/`; per-repo `<CODE>/` subdirs come from `project.toml`)
 3. Subdirs: tickets / sprints (defaults `Tickets`, `Sprints`; a blank answer keeps the default)
-4. `surf.project_code` (first run defaults to `RLD`)
-5. Short personalization: `delete_folder`, `download_attachments`, `after_pull`
-6. Optional advanced: edit `config.toml` later. The wizard does not ask those keys.
-7. `npm install`; Matt Pocock via `npx skills` with `-y` (no second wizard); symlink skills; install rules
-8. `bluesurf login` if no session
+4. Short personalization: `delete_folder`, `download_attachments`, `after_pull`
+5. Optional advanced: edit `config.toml` later. The wizard does not ask those keys.
+6. `npm install`; Matt Pocock via `npx skills` with `-y` (no second wizard); symlink skills; install rules
+7. `bluesurf login` if no session
 
 Clearing a harness in the multiselect removes that harness’s own Blue Surf skill symlinks and the rules setup wrote for it. `~/.agents/skills` and Matt Pocock skills stay. An install failure after the config is written leaves that config in place.
 
@@ -318,7 +318,7 @@ Does **not** set `workstore.kind = "repo"` — that is **`bluesurf init`**.
 ## 8. `bluesurf init` wizard (order)
 
 1. Confirm the git toplevel. `--cwd` skips this and uses the path given. With no terminal, init proceeds only when the current directory is that toplevel; otherwise it exits and names `--cwd`. Answering no exits and names `--cwd`.
-2. `project_code` (default from global config, otherwise `RLD`)
+2. `project_code` (required; no default — enter the Surf small code, or `bluesurf init --project <CODE>`)
 3. Workstore: inherit global | **in repo** (`.bluesurf/`)
 4. If repo workstore: whether git tracks it. The `.gitignore` line `.bluesurf/` follows that answer, on the first run and on a later one. Other gitignore lines stay. The `.bluesurf/` directory is created and is not deleted when a later init inherits the global workstore.
 
@@ -354,6 +354,8 @@ bluesurf ticket-done CODE [--cwd repo]
 | bluesurf-sprint-review | `bluesurf sprint-review`, `bluesurf sprint-review --sprint N` |
 | bluesurf-mine | `bluesurf mine --json`, `--all` if needed |
 | bluesurf-move | preview without `--yes`, then `bluesurf move … --yes` |
+| bluesurf-comment | preview without `--yes`, then `bluesurf comment … --yes` |
+| bluesurf-tag | preview without `--yes`, then `bluesurf tag … --yes` |
 | bluesurf-daily-report | `bluesurf daily-report fetch\|plan\|apply …` |
 | functional-test | validation under workstore; session: `bluesurf login` |
 
@@ -404,7 +406,7 @@ Default: `html`.
 
 ### Phase 1c — Client subcommands
 
-- `ticket`, `ticket-done` (with `delete_folder`), `sprint`, `sprint-review`, `mine`, `move`, `daily-report`
+- `ticket`, `ticket-done` (with `delete_folder`), `sprint`, `sprint-review`, `mine`, `move`, `comment`, `tag`, `daily-report`
 - Global `--cwd`
 - Personalization keys wired in code
 

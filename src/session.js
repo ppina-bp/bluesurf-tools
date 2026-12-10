@@ -81,15 +81,7 @@ export async function createSessionRequest({
     throw error;
   }
 
-  async function request(method, requestPath, body) {
-    const response = await context.request.fetch(`${origin}${requestPath}`, {
-      method,
-      data: body === undefined ? undefined : JSON.stringify(body),
-      headers:
-        body === undefined
-          ? { Accept: "*/*" }
-          : { Accept: "application/json", "Content-Type": "application/json" },
-    });
+  async function readResponse(response, requestPath) {
     if (!response.ok()) {
       const error = new Error(`Blue Surf ${response.status()} on ${requestPath}`);
       error.status = response.status();
@@ -104,6 +96,26 @@ export async function createSessionRequest({
       return response.text();
     }
     return Buffer.from(await response.body());
+  }
+
+  async function request(method, requestPath, body) {
+    const response = await context.request.fetch(`${origin}${requestPath}`, {
+      method,
+      data: body === undefined ? undefined : JSON.stringify(body),
+      headers:
+        body === undefined
+          ? { Accept: "*/*" }
+          : { Accept: "application/json", "Content-Type": "application/json" },
+    });
+    return readResponse(response, requestPath);
+  }
+
+  async function postMultipart(requestPath, fields) {
+    const response = await context.request.fetch(`${origin}${requestPath}`, {
+      method: "POST",
+      multipart: fields,
+    });
+    return readResponse(response, requestPath);
   }
 
   // The board UI tells other viewers to refresh through the SignalR project
@@ -148,6 +160,7 @@ export async function createSessionRequest({
 
   return {
     request,
+    postMultipart,
     notifyProjectUpdated,
     async close() {
       // Keep any cookie Surf rotated during this run.
@@ -160,7 +173,11 @@ export async function createSessionRequest({
 export async function createSessionClient(options) {
   const session = await createSessionRequest(options);
   return {
-    ...createClient({ request: session.request, origin: options?.origin }),
+    ...createClient({
+      request: session.request,
+      postMultipart: session.postMultipart,
+      origin: options?.origin,
+    }),
     notifyProjectUpdated: session.notifyProjectUpdated,
     close: session.close,
   };

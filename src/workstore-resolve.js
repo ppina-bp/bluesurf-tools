@@ -10,7 +10,12 @@ export function resolveWorkstore({ config, cwd, projectRoot, home }) {
     tickets: config.workstore?.layout?.tickets ?? "Tickets",
     sprints: config.workstore?.layout?.sprints ?? "Sprints",
   };
-  const projectCode = config.surf?.project_code ?? "RLD";
+  const projectCode = config.surf?.project_code?.trim();
+  if (!projectCode) {
+    throw new Error(
+      "Surf project code is not set. Run bluesurf init in the repo, or pass --project <CODE>.",
+    );
+  }
 
   let root;
   let repoRoot = projectRoot;

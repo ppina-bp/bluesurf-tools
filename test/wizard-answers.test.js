@@ -16,9 +16,9 @@ describe("resolveSetupAnswers", () => {
     assert.match(result.error, /--workstore local/);
   });
 
-  it("accepts a non-terminal local workstore and stores a home path", () => {
+  it("accepts a non-terminal local workstore and stores the shared workstore parent", () => {
     const result = resolveSetupAnswers({
-      argv: ["--all", "--workstore", "local", "--project", "PRY"],
+      argv: ["--all", "--workstore", "local"],
       env: {},
       existing: null,
       stdinIsTTY: false,
@@ -29,10 +29,20 @@ describe("resolveSetupAnswers", () => {
     assert.deepEqual(result.prompt, []);
     assert.deepEqual(result.answers.harnesses, ["cursor", "codex", "claude"]);
     assert.equal(result.answers.workstoreKind, "local");
-    assert.equal(result.answers.directory, "/Users/pato/.local/share/bluesurf/workstore/PRY");
-    assert.equal(result.answers.projectCode, "PRY");
+    assert.equal(result.answers.directory, "/Users/pato/.local/share/bluesurf/workstore");
     assert.equal(result.answers.deleteFolder, true);
     assert.equal(result.answers.afterPull, "ask");
+  });
+
+  it("rejects --project on setup", () => {
+    const result = resolveSetupAnswers({
+      argv: ["--all", "--project", "PRY"],
+      env: {},
+      existing: null,
+      stdinIsTTY: false,
+    });
+    assert.equal(result.ok, false);
+    assert.match(result.error, /bluesurf init/);
   });
 
   it("stores a tilde workstore root as an absolute path", () => {
@@ -63,7 +73,7 @@ describe("resolveSetupAnswers", () => {
     assert.equal(result.prompt.includes("workstoreKind"), false);
     assert.equal(result.prompt.includes("workstoreRoot"), false);
     assert.equal(result.answers.workstoreRoot, "/vault");
-    assert.equal(result.prompt.includes("projectCode"), true);
+    assert.equal(result.prompt.includes("projectCode"), false);
   });
 
   it("does not read OBSIDIAN_VAULT from anywhere except the env argument", () => {
@@ -98,13 +108,11 @@ describe("resolveSetupAnswers", () => {
       "workstoreKind",
       "ticketsDir",
       "sprintsDir",
-      "projectCode",
       "deleteFolder",
       "downloadAttachments",
       "afterPull",
     ]);
     assert.deepEqual(result.answers.harnesses, ["cursor", "codex", "claude"]);
-    assert.equal(result.answers.projectCode, "RLD");
     assert.equal(result.answers.ticketsDir, "Tickets");
   });
 
@@ -210,7 +218,6 @@ describe("resolveSetupAnswers", () => {
     assert.equal(result.ok, true);
     assert.deepEqual(result.prompt, []);
     assert.deepEqual(result.answers.harnesses, ["cursor"]);
-    assert.equal(result.answers.projectCode, "PRY");
     assert.equal(result.answers.workstoreRoot, "/vault");
     assert.equal(result.answers.ticketsDir, "Proyect/Tickets");
     assert.equal(result.answers.deleteFolder, false);
@@ -218,7 +225,7 @@ describe("resolveSetupAnswers", () => {
     assert.equal(result.answers.afterPull, "grill");
   });
 
-  it("still asks in a terminal when the config file already has a project code", () => {
+  it("does not ask for project code in setup when workstore kind is locked", () => {
     const result = resolveSetupAnswers({
       argv: ["--all"],
       env: { BLUESURF_WORKSTORE_KIND: "local" },
@@ -228,8 +235,8 @@ describe("resolveSetupAnswers", () => {
     });
 
     assert.equal(result.prompt.includes("harnesses"), false);
-    assert.equal(result.prompt.includes("projectCode"), true);
-    assert.equal(result.answers.projectCode, "PRY");
+    assert.equal(result.prompt.includes("projectCode"), false);
+    assert.equal(result.answers.workstoreKind, "local");
   });
 
   it("treats a cleared harness multiselect as the full list and a blank folder name as the default", () => {
@@ -243,7 +250,6 @@ describe("resolveSetupAnswers", () => {
         harnesses: ["cursor"],
         ticketsDir: "  ",
         sprintsDir: "Sprints",
-        projectCode: "RLD",
         deleteFolder: true,
         downloadAttachments: true,
         afterPull: "ask",
@@ -268,13 +274,22 @@ describe("resolveSetupAnswers", () => {
 });
 
 describe("resolveInitAnswers", () => {
-  it("inherits on a non-terminal run in the git root", () => {
-    const result = resolveInitAnswers({
+  it("requires a project code on a non-terminal run in the git root", () => {
+    const missing = resolveInitAnswers({
       argv: [],
       stdinIsTTY: false,
       cwd: "/repo",
       gitToplevel: "/repo",
-      projectCode: "RLD",
+      projectDoc: null,
+    });
+    assert.equal(missing.ok, false);
+    assert.match(missing.error, /--project/);
+
+    const result = resolveInitAnswers({
+      argv: ["--project", "RLD"],
+      stdinIsTTY: false,
+      cwd: "/repo",
+      gitToplevel: "/repo",
       projectDoc: null,
     });
 
@@ -339,7 +354,7 @@ describe("resolveInitAnswers", () => {
     assert.match(missing.error, /--in-repo/);
 
     const created = resolveInitAnswers({
-      argv: ["--in-repo"],
+      argv: ["--in-repo", "--project", "PRY"],
       stdinIsTTY: false,
       cwd: "/repo",
       gitToplevel: "/repo",

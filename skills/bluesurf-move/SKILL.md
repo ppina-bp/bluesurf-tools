@@ -1,6 +1,12 @@
 ---
 name: bluesurf-move
-description: Moves a Blue Surf (Surf) ticket to another board status, such as RLD-388 to Development (DONE). Always previews and asks before changing anything, because the team sees the move. Use when the user wants a ticket's status changed, in any wording: "move RLD-388 to dev done", "I finished 388", "mark 387 as blocked", "put RLD-400 in testing", "surf move 388 to done", or /bluesurf-move.
+description: >-
+  Moves a Blue Surf (Surf) ticket to another board status, such as RLD-388 to
+  Development (DONE). Always previews and asks before changing anything,
+  because the team sees the move. Use when the user wants a ticket's status
+  changed, in any wording: "move RLD-388 to dev done", "I finished 388", "mark
+  387 as blocked", "put RLD-400 in testing", "surf move 388 to done", or
+  /bluesurf-move.
 ---
 
 Repo: `~/Projects/bluesurf-tools`. Session is `.surf-cookies.json` there, loaded into headless Chromium.

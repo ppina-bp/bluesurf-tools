@@ -1,6 +1,18 @@
 ---
 name: bluesurf-ticket
-description: Pulls one Blue Surf (Surf) work item such as PRY-XXX into the workstore via bluesurf ticket (detail note plus attachments), then stops and asks grill vs implement. Use when the user wants a specific ticket brought down or worked on, in any wording: "surf PRY-XXX", "pull PRY-XXX", "grab ticket from Surf", "let's work on PRY-XXX", or /bluesurf-ticket. When the pulled note is tagged Bugs Detected, the comments are regressions to fix: follow diagnosing-bugs and implement, and do not recommend grill. Orchestrates Surf-only steps after Matt Pocock implement — same conversation, same turn handoff to functional-test (harness runner question) before complete. The complete branch marks a pulled ticket done only when that implementation repo's AGENTS.md Ticket done gates are all true. Commit and push is ordinary git unless that section lists it as a gate.
+description: >-
+  Pulls one Blue Surf (Surf) work item such as PRY-XXX into the workstore via
+  bluesurf ticket (detail note plus attachments), then stops and asks grill vs
+  implement. Use when the user wants a specific ticket brought down or worked
+  on, in any wording: "surf PRY-XXX", "pull PRY-XXX", "grab ticket from Surf",
+  "let's work on PRY-XXX", or /bluesurf-ticket. When the pulled note is tagged
+  Bugs Detected, the comments are regressions to fix: follow diagnosing-bugs
+  and implement, and do not recommend grill. Orchestrates Surf-only steps after
+  Matt Pocock implement — same conversation, same turn handoff to
+  functional-test (harness runner question) before complete. The complete
+  branch marks a pulled ticket done only when that implementation repo's
+  AGENTS.md Ticket done gates are all true. Commit and push is ordinary git
+  unless that section lists it as a gate.
 ---
 
 **CLI:** `bluesurf` on PATH (`bluesurf doctor`). Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`.

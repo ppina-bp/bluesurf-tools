@@ -64,7 +64,6 @@ export async function setup({
   });
   await ensureWorkstoreDirectory(answers.directory);
   const config = deepMerge(existing ?? defaultConfig(), {
-    surf: { project_code: answers.projectCode },
     workstore: {
       kind: answers.workstoreKind,
       root: answers.workstoreKind === "path" ? answers.workstoreRoot : "",
@@ -80,6 +79,10 @@ export async function setup({
     },
     pull: { download_attachments: answers.downloadAttachments },
   });
+  if (config.surf?.project_code != null) {
+    const { project_code: _removed, ...surfRest } = config.surf;
+    config.surf = Object.keys(surfRest).length > 0 ? surfRest : { origin: defaultConfig().surf.origin };
+  }
   await writeTomlFile(globalConfigPath(home), config);
 
   const warnings = await ensureEnv({

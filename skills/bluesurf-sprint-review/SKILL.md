@@ -1,6 +1,12 @@
 ---
 name: bluesurf-sprint-review
-description: Writes or rewrites the previous-sprint review note (pending and done tables of the user's assigned Surf tickets on Sprint N−1) in the workstore via bluesurf sprint-review. Use when the user wants a past sprint captured or reviewed, in any wording: "/bluesurf-sprint-review", "sprint review", "review last sprint", or "how did last sprint go". Optional sprint number (e.g. sprint review for 13). Not the current sprint — that is bluesurf-sprint.
+description: >-
+  Writes or rewrites the previous-sprint review note (pending and done tables
+  of the user's assigned Surf tickets on Sprint N−1) in the workstore via
+  bluesurf sprint-review. Use when the user wants a past sprint captured or
+  reviewed, in any wording: "/bluesurf-sprint-review", "sprint review", "review
+  last sprint", or "how did last sprint go". Optional sprint number (e.g.
+  sprint review for 13). Not the current sprint — that is bluesurf-sprint.
 ---
 
 Repo: `~/Projects/bluesurf-tools`. Session is `.surf-cookies.json` there, loaded into headless Chromium.

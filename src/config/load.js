@@ -1,6 +1,7 @@
 import { defaultConfig } from "./defaults.js";
 import { deepMerge } from "./merge.js";
 import { readTomlFile } from "./toml.js";
+import { resolveActiveProjectCode } from "./project-code.js";
 import {
   findProjectRoot,
   globalConfigPath,
@@ -42,6 +43,14 @@ function overlayFromEnv(base) {
   return deepMerge(base, overlay);
 }
 
+function stripGlobalProjectCode(merged) {
+  const code = merged.surf?.project_code;
+  if (code == null || code === "") return { config: merged, deprecatedGlobalProjectCode: undefined };
+  const next = { ...merged, surf: { ...(merged.surf ?? {}) } };
+  delete next.surf.project_code;
+  return { config: next, deprecatedGlobalProjectCode: String(code).trim() };
+}
+
 /**
  * Load merged config: defaults → global config.toml → project.toml → env/.env legacy.
  */
@@ -49,12 +58,19 @@ export async function loadMergedConfig({
   cwd = process.cwd(),
   home = userHome(),
   projectCodeOverride = undefined,
+  requireProjectCode = false,
 } = {}) {
   let merged = defaultConfig();
+  let deprecatedGlobalProjectCode;
+
   const globalPath = globalConfigPath(home);
   const hasGlobal = await pathExists(globalPath);
   if (hasGlobal) {
-    merged = deepMerge(merged, await readTomlFile(globalPath));
+    const fromGlobal = await readTomlFile(globalPath);
+    merged = deepMerge(merged, fromGlobal);
+    const stripped = stripGlobalProjectCode(merged);
+    merged = stripped.config;
+    deprecatedGlobalProjectCode = stripped.deprecatedGlobalProjectCode;
   }
 
   const projectRoot = await findProjectRoot(cwd);
@@ -65,7 +81,7 @@ export async function loadMergedConfig({
       projectDoc = await readTomlFile(projectPath);
       const { project_code: code, ...rest } = projectDoc;
       merged = deepMerge(merged, rest);
-      if (code) merged.surf.project_code = code;
+      if (code) merged.surf = { ...(merged.surf ?? {}), project_code: code };
     }
   }
 
@@ -74,8 +90,15 @@ export async function loadMergedConfig({
   }
   merged = overlayFromEnv(merged);
 
-  if (projectCodeOverride) {
-    merged.surf.project_code = projectCodeOverride;
+  if (requireProjectCode) {
+    const code = resolveActiveProjectCode({
+      projectRoot,
+      projectDoc,
+      projectCodeOverride,
+    });
+    merged.surf = { ...(merged.surf ?? {}), project_code: code };
+  } else if (projectCodeOverride) {
+    merged.surf = { ...(merged.surf ?? {}), project_code: projectCodeOverride };
   }
 
   return {
@@ -84,5 +107,6 @@ export async function loadMergedConfig({
     globalPath,
     hasGlobal,
     projectDoc,
+    deprecatedGlobalProjectCode,
   };
 }

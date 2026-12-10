@@ -83,6 +83,15 @@ bluesurf move RLD-388 "dev done"
 bluesurf move RLD-388 "dev done" --yes
 ```
 
+## `/bluesurf-comment` and `/bluesurf-tag`
+
+Preview team-visible writes, then `--yes` (skills must confirm first).
+
+```bash
+bluesurf comment RLD-388 "Shipped to staging for QA"
+bluesurf tag RLD-388 --add Loader --remove "Old Tag"
+```
+
 ## `/bluesurf-mine`
 
 List assigned tickets (`--json`, `--all` for DONE).
@@ -113,7 +122,7 @@ bluesurf daily-report apply 2026-11-05 --ticket RLD-100:2
 | `bluesurf doctor` | PATH, config, workstore, session, Node version |
 | `bluesurf upgrade` | Relink bundled skills (+ optional `--with-matt`) |
 | `bluesurf config get <key>` | Merged config value (e.g. `ticket.done.delete_folder`) |
-| `bluesurf ticket`, `ticket-done`, `sprint`, `sprint-review`, `mine`, `move`, `daily-report` | Surf client (see `--cwd`, `--project`, `--json`) |
+| `bluesurf ticket`, `ticket-done`, `sprint`, `sprint-review`, `mine`, `move`, `comment`, `tag`, `daily-report` | Surf client (see `--cwd`, `--project`, `--json`) |
 | `npm run …` | Thin wrappers around the same CLI (handy in this clone) |
 | `npm test` | Unit tests |
 
@@ -125,7 +134,7 @@ Full spec: [docs/cli-spec.md](docs/cli-spec.md).
 - Share via **git clone**; each person runs **`bluesurf setup`** and **`bluesurf login`**
 - `BLUESURF_HEADED=1` shows the browser for debugging
 - Never `POST /api/login` from this code
-- Prefer **bluesurf-move** in chat over raw `bluesurf move … --yes` without preview
+- Prefer **bluesurf-move**, **bluesurf-comment**, and **bluesurf-tag** in chat over raw `… --yes` without preview
 - Push only when you explicitly ask; **Ticket done** in the implementation **AGENTS.md** is the gate list
 
 ### For colleagues

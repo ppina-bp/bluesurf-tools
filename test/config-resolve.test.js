@@ -69,9 +69,13 @@ describe("config resolve", () => {
     await writeFile(path.join(vaultRoot, "Tickets", "RLD-1", "detail.md"), "# test");
     await writeTomlFile(globalPath, {
       ...defaultConfig(),
-      surf: { origin: "https://surf.bluepeople.com", project_code: "RLD" },
       workstore: { kind: "path", root: vaultRoot, layout: { tickets: "Tickets", sprints: "Sprints" } },
       ticket: { done: { delete_folder: false } },
+    });
+    await mkdir(path.join(repo, ".surf"), { recursive: true });
+    await writeTomlFile(path.join(repo, ".surf", "project.toml"), {
+      version: 1,
+      project_code: "RLD",
     });
     const previous = process.env.BLUESURF_HOME;
     process.env.BLUESURF_HOME = home;

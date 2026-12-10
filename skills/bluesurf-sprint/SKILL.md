@@ -1,6 +1,12 @@
 ---
 name: bluesurf-sprint
-description: Writes or rewrites the current-sprint note (pending and done tables of the user's assigned Surf tickets) in the workstore under Sprints/Sprint N.md via bluesurf sprint. Use when the user wants their sprint captured, written, or refreshed, in any wording: "surf my sprint", "sprint note", "snapshot the sprint", or /bluesurf-sprint. To list tickets without writing a note, use bluesurf-mine. For the previous sprint, use bluesurf-sprint-review.
+description: >-
+  Writes or rewrites the current-sprint note (pending and done tables of the
+  user's assigned Surf tickets) in the workstore under Sprints/Sprint N.md via
+  bluesurf sprint. Use when the user wants their sprint captured, written, or
+  refreshed, in any wording: "surf my sprint", "sprint note", "snapshot the
+  sprint", or /bluesurf-sprint. To list tickets without writing a note, use
+  bluesurf-mine. For the previous sprint, use bluesurf-sprint-review.
 ---
 
 **CLI:** `bluesurf` on PATH. Session: `bluesurf login`.

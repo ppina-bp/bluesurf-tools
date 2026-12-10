@@ -6,7 +6,7 @@ import { saveCookieJar } from "../session.js";
 const timeoutMs = 5 * 60_000;
 
 export async function loginCommand() {
-  const ctx = await loadRuntimeContext();
+  const ctx = await loadRuntimeContext({ requireProjectCode: false });
   const { profileDir, cookieJarPath } = ctx.session;
   const origin = ctx.origin;
   await mkdir(profileDir, { recursive: true });

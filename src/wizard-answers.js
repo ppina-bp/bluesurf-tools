@@ -1,6 +1,6 @@
 import os from "node:os";
 import path from "node:path";
-import { localWorkstoreRoot } from "./paths.js";
+import { stateDir } from "./paths.js";
 
 export const HARNESS_ORDER = ["cursor", "codex", "claude"];
 
@@ -18,7 +18,6 @@ const SETUP_PROMPTS = [
   "workstoreRoot",
   "ticketsDir",
   "sprintsDir",
-  "projectCode",
   "deleteFolder",
   "downloadAttachments",
   "afterPull",
@@ -115,12 +114,7 @@ function parseSetupArgv(argv) {
       continue;
     }
     if (arg === "--project") {
-      const next = parseValueFlag(argv, i, arg);
-      if (next.error) return { error: next.error };
-      i = next.index;
-      if (!next.value.trim()) return { error: "--project needs a code." };
-      parsed.projectCode = next.value.trim();
-      continue;
+      return { error: "setup does not take --project. Set project_code per repo with bluesurf init." };
     }
     if (arg === "--delete-folder" || arg === "--no-delete-folder") {
       seenDelete.push(arg);
@@ -267,7 +261,6 @@ export function resolveSetupAnswers({
     existing?.workstore?.layout?.sprints,
     "Sprints",
   );
-  const project = textAnswer(parsed.projectCode, prompted, "projectCode", existing?.surf?.project_code, "RLD");
   const deleteFolder = boolAnswer(
     parsed.deleteFolder,
     prompted,
@@ -313,7 +306,6 @@ export function resolveSetupAnswers({
   for (const [key, answer] of [
     ["ticketsDir", tickets],
     ["sprintsDir", sprints],
-    ["projectCode", project],
     ["deleteFolder", deleteFolder],
     ["downloadAttachments", downloadAttachments],
     ["afterPull", afterPull],
@@ -324,7 +316,7 @@ export function resolveSetupAnswers({
   let workstoreRoot;
   let directory;
   if (kind === "local") {
-    directory = localWorkstoreRoot(project.value, home);
+    directory = path.join(stateDir(home), "workstore");
     workstoreRoot = "";
   } else if (kind === "path" && String(root ?? "").trim()) {
     workstoreRoot = resolveUserPath(root, cwd, home);
@@ -344,7 +336,6 @@ export function resolveSetupAnswers({
       directory,
       ticketsDir: tickets.value,
       sprintsDir: sprints.value,
-      projectCode: project.value,
       deleteFolder: deleteFolder.value,
       downloadAttachments: downloadAttachments.value,
       afterPull: afterPull.value,
@@ -406,7 +397,7 @@ export function resolveInitAnswers({
   cwd = process.cwd(),
   home = os.homedir(),
   gitToplevel = null,
-  projectCode: inheritedCode = "RLD",
+  projectCode: inheritedCode = "",
   projectDoc = null,
   prompted = null,
 } = {}) {
@@ -433,8 +424,8 @@ export function resolveInitAnswers({
     repoRoot = path.resolve(gitToplevel);
   }
 
-  const savedCode = projectDoc?.project_code || inheritedCode || "RLD";
-  const project = textAnswer(parsed.projectCode, prompted, "projectCode", savedCode, "RLD");
+  const savedCode = projectDoc?.project_code || parsed.projectCode || inheritedCode || "";
+  const project = textAnswer(parsed.projectCode, prompted, "projectCode", savedCode, "");
 
   const savedKind = projectDoc?.workstore?.kind === "repo" ? "repo" : "inherit";
   let workstoreKind = savedKind;
@@ -459,9 +450,14 @@ export function resolveInitAnswers({
 
   if (!project.locked && stdinIsTTY) prompt.push("projectCode");
 
+  const orderedPrompt = INIT_PROMPTS.filter((key) => prompt.includes(key));
+  if (orderedPrompt.length === 0 && !String(project.value).trim()) {
+    return fail("Project code is required. Pass --project <CODE>.");
+  }
+
   return {
     ok: true,
-    prompt: INIT_PROMPTS.filter((key) => prompt.includes(key)),
+    prompt: orderedPrompt,
     answers: {
       repoRoot,
       projectCode: project.value,

@@ -38,10 +38,12 @@ export async function sessionPaths(home = userHome()) {
 export async function loadRuntimeContext(options = {}) {
   const home = options.home ?? userHome();
   const cwd = options.cwd ?? process.cwd();
+  const requireProjectCode = options.requireProjectCode !== false;
   const { config, projectRoot, globalPath, hasGlobal } = await loadMergedConfig({
     cwd,
     home,
     projectCodeOverride: options.projectCode,
+    requireProjectCode,
   });
   const workstore = resolveWorkstore({ config, cwd, projectRoot, home });
   const vault = createVault({

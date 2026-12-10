@@ -9,6 +9,8 @@ import { sprintCommand } from "./commands/sprint.js";
 import { sprintReviewCommand } from "./commands/sprint-review.js";
 import { mineCommand } from "./commands/mine.js";
 import { moveCommand } from "./commands/move.js";
+import { commentCommand } from "./commands/comment.js";
+import { tagCommand } from "./commands/tag.js";
 import { dailyReportCommand } from "./commands/daily-report.js";
 import { configGetCommand } from "./commands/config-get.js";
 import { runDoctor } from "./doctor.js";
@@ -51,6 +53,8 @@ export async function main(argv) {
     if (command === "sprint-review") return await sprintReviewCommand(rest);
     if (command === "mine") return await mineCommand(rest);
     if (command === "move") return await moveCommand(rest);
+    if (command === "comment") return await commentCommand(rest);
+    if (command === "tag") return await tagCommand(rest);
     if (command === "daily-report") return await dailyReportCommand(rest);
     console.error(`Unknown command: ${command}`);
     printHelp();
@@ -72,7 +76,7 @@ function printHelp() {
   bluesurf init [--cwd path] [--project code] [--in-repo] [--tracked | --no-tracked]
   bluesurf login | doctor | upgrade [--with-matt]
   bluesurf config get <dot.key> [--cwd path]
-  bluesurf ticket <CODE> | ticket-done <CODE> | sprint | sprint-review | mine | move | daily-report
+  bluesurf ticket <CODE> | ticket-done <CODE> | sprint | sprint-review | mine | move | comment | tag | daily-report
   Use --cwd <path> on workstore-aware commands. Global flags: --project, --json, --yes, --all, --headed
 `);
 }

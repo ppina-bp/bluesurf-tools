@@ -1,19 +1,7 @@
 import { stdin as input } from "node:process";
-import { readTomlFile } from "../config/toml.js";
-import { globalConfigPath, userHome } from "../paths.js";
+import { userHome } from "../paths.js";
 import { initRepo } from "../init-repo.js";
 import { createInitAsk, wizardIntro, wizardOutro } from "../wizard-prompts.js";
-
-async function inheritedProjectCode() {
-  try {
-    const config = await readTomlFile(globalConfigPath(userHome()));
-    const code = config?.surf?.project_code;
-    if (typeof code === "string" && code.trim()) return code.trim();
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
-  return "RLD";
-}
 
 export async function initCommand(argv) {
   wizardIntro("bluesurf init");
@@ -24,7 +12,7 @@ export async function initCommand(argv) {
       argv,
       stdinIsTTY: Boolean(input.isTTY),
       ask: input.isTTY ? createInitAsk() : undefined,
-      projectCode: await inheritedProjectCode(),
+      projectCode: "",
       home: userHome(),
     });
   } catch (error) {

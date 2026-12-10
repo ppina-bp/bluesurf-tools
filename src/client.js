@@ -10,6 +10,8 @@ import {
   toSprintRow,
   toTicketNote,
 } from "./model.js";
+import { plainTextToCommentHtml } from "./plain-comment.js";
+import { planTagChanges } from "./tag-plan.js";
 
 const emptyKanbanFilter = {
   statuses: [],
@@ -32,7 +34,7 @@ function sessionError(status, path) {
   return new Error(`Blue Surf ${status} on ${path}`);
 }
 
-export function createClient({ request, origin = "https://surf.bluepeople.com" } = {}) {
+export function createClient({ request, postMultipart, origin = "https://surf.bluepeople.com" } = {}) {
   if (typeof request !== "function") {
     throw new Error("createClient requires a request(method, path, body) function");
   }
@@ -147,6 +149,58 @@ export function createClient({ request, origin = "https://surf.bluepeople.com" }
       const item = await this.getWorkItem(code);
       const files = await this.resolveWorkItemFiles(item.files ?? []);
       return toTicketNote({ ...item, files }, { descriptionFormat, bugsDetectedTag });
+    },
+    listProjectTags(projectId) {
+      return api("GET", `/api/projectTag?projectId=${projectId}`);
+    },
+    setWorkItemTag(workItemId, tagId, add) {
+      return api("POST", `/api/WorkItem/${workItemId}/tag/${tagId}/${add ? "true" : "false"}`);
+    },
+    async planTagChange(code, { add = [], remove = [] } = {}) {
+      const { projectCode } = parseTicketKey(code);
+      const item = await this.getWorkItem(code);
+      const projectTags = await this.listProjectTags(item.projectId);
+      return planTagChanges({
+        code,
+        projectCode,
+        workItemId: item.id,
+        projectId: item.projectId,
+        projectTags,
+        currentTags: item.tags ?? [],
+        addQueries: add,
+        removeQueries: remove,
+      });
+    },
+    async applyTagChanges(plan) {
+      let item;
+      for (const entry of plan.removes) {
+        item = await this.setWorkItemTag(plan.workItemId, entry.tagId, false);
+      }
+      for (const entry of plan.adds) {
+        item = await this.setWorkItemTag(plan.workItemId, entry.tagId, true);
+      }
+      return item;
+    },
+    async planComment(code, plainText) {
+      const { projectCode } = parseTicketKey(code);
+      const html = plainTextToCommentHtml(plainText);
+      const item = await this.getWorkItem(code);
+      const excerpt = plainText.trim().replace(/\s+/g, " ").slice(0, 160);
+      return {
+        code,
+        projectCode,
+        workItemId: item.id,
+        html,
+        excerpt,
+      };
+    },
+    async publishComment(plan) {
+      if (typeof postMultipart !== "function") {
+        throw new Error("publishComment requires a session client with multipart support");
+      }
+      return postMultipart(`/api/WorkItem/${plan.workItemId}/comment`, {
+        comment: JSON.stringify({ comment: plan.html }),
+      });
     },
     getMyDailyReport(date) {
       return api("GET", `/api/effort/myDailyReport/${date}`);

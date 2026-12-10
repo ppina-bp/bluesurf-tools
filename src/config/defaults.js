@@ -5,7 +5,6 @@ export function defaultConfig() {
     version: CONFIG_VERSION,
     surf: {
       origin: "https://surf.bluepeople.com",
-      project_code: "RLD",
     },
     workstore: {
       kind: "path",

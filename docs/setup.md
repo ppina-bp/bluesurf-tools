@@ -40,7 +40,7 @@ bluesurf setup --all
 bluesurf setup --cursor --claude
 ```
 
-In a terminal, setup asks for anything you did not pass as a flag: harnesses, workstore kind, ticket and sprint folder names, project code, whether ticket-done deletes the folder, whether to download attachments, and what to do after a pull. A flag or an existing `OBSIDIAN_VAULT` / `BLUESURF_WORKSTORE_ROOT` / `BLUESURF_WORKSTORE_KIND` in the process environment skips that question. Esc cancels before anything is written.
+In a terminal, setup asks for anything you did not pass as a flag: harnesses, workstore kind, ticket and sprint folder names, whether ticket-done deletes the folder, whether to download attachments, and what to do after a pull. **Project code is not part of setup** — set `project_code` per implementation repo with `bluesurf init`. A flag or an existing `OBSIDIAN_VAULT` / `BLUESURF_WORKSTORE_ROOT` / `BLUESURF_WORKSTORE_KIND` in the process environment skips that question. Esc cancels before anything is written.
 
 **Workstore:**
 
@@ -137,7 +137,7 @@ New chat: `/bluesurf-sprint` or “pull PRY-XXX”.
 
 - Hand off the **git repo** (clone), not a zip of someone’s tree. Keep **session**, **config**, and **`.env`** on each machine (gitignored in the clone).
 - Everyone runs their **own** `bluesurf setup` and **`bluesurf login`**.
-- Use **skills** in chat (`bluesurf-move` previews moves; blind `bluesurf move --yes` skips that).
+- Use **skills** in chat (`bluesurf-move`, `bluesurf-comment`, and `bluesurf-tag` preview writes; blind `… --yes` skips that).
 - **Ticket done** in each repo’s **AGENTS.md** defines when agents may run **`bluesurf ticket-done`**. Folder deletion is **`ticket.done.delete_folder`** in TOML, not the table.
 - Do not edit Matt Pocock skills locally. Surf orchestration stays in **bluesurf-ticket** and **functional-test**.
 - **Bugs Detected** (or your `ticket.bugs_detected_tag`) skips grill; comments land in the pulled note.

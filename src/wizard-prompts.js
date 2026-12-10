@@ -87,13 +87,6 @@ function askSetup(key, answers) {
       placeholder: "Sprints",
     });
   }
-  if (key === "projectCode") {
-    return p.text({
-      message: "Project code",
-      initialValue: answers.projectCode || "RLD",
-      placeholder: "RLD",
-    });
-  }
   if (key === "deleteFolder") {
     return p.confirm({
       message: "Delete the ticket folder when ticket-done runs?",
@@ -130,8 +123,9 @@ function askInit(key, answers) {
   if (key === "projectCode") {
     return p.text({
       message: "Project code",
-      initialValue: answers.projectCode || "RLD",
-      placeholder: "RLD",
+      initialValue: answers.projectCode || "",
+      placeholder: "PRY",
+      validate: (value) => (String(value ?? "").trim() ? undefined : "Project code is required."),
     });
   }
   if (key === "workstoreKind") {

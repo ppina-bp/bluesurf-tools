@@ -427,7 +427,7 @@ Never push until asked, including tags.
     await setup(options(["--codex"], { env: {} }));
     const config = await readTomlFile(globalConfigPath(home));
     assert.equal(config.daily_report.hours_cap, 7.5);
-    assert.equal(config.surf.project_code, "PRY");
+    assert.equal(config.surf?.project_code, undefined);
     assert.deepEqual(config.harnesses.enabled, ["cursor", "codex"]);
     assert.equal(
       await readlink(path.join(home, ".codex", "skills", "bluesurf-ticket")),
