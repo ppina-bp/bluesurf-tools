@@ -150,8 +150,12 @@ export function createClient({ request, postMultipart, origin = "https://surf.bl
       const files = await this.resolveWorkItemFiles(item.files ?? []);
       return toTicketNote({ ...item, files }, { descriptionFormat, bugsDetectedTag });
     },
-    listProjectTags(projectId) {
-      return api("GET", `/api/projectTag?projectId=${projectId}`);
+    async listProjectTags(projectId) {
+      const rows = await api("GET", `/api/projectTag?projectId=${projectId}`);
+      return (rows ?? []).map((tag) => ({
+        id: tag.id ?? tag.tagId,
+        name: String(tag.name ?? tag.tagName ?? "").trim(),
+      })).filter((tag) => tag.id && tag.name);
     },
     setWorkItemTag(workItemId, tagId, add) {
       return api("POST", `/api/WorkItem/${workItemId}/tag/${tagId}/${add ? "true" : "false"}`);
