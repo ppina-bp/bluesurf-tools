@@ -13,6 +13,7 @@ import { commentCommand } from "./commands/comment.js";
 import { tagCommand } from "./commands/tag.js";
 import { dailyReportCommand } from "./commands/daily-report.js";
 import { configGetCommand } from "./commands/config-get.js";
+import { mcpCommand } from "./commands/mcp.js";
 import { runDoctor } from "./doctor.js";
 import { runUpgrade } from "./upgrade.js";
 
@@ -47,6 +48,7 @@ export async function main(argv) {
       return 0;
     }
     if (command === "config" && rest[0] === "get") return await configGetCommand(rest.slice(1));
+    if (command === "mcp") return await mcpCommand();
     if (command === "ticket") return await ticketCommand(rest);
     if (command === "ticket-done") return await ticketDoneCommand(rest);
     if (command === "sprint") return rest[0] === "review" ? await sprintReviewCommand(rest.slice(1)) : await sprintCommand(rest);
@@ -76,6 +78,7 @@ function printHelp() {
   bluesurf init [--cwd path] [--project code] [--in-repo] [--tracked | --no-tracked]
   bluesurf login | doctor | upgrade [--with-matt]
   bluesurf config get <dot.key> [--cwd path]
+  bluesurf mcp
   bluesurf ticket <CODE> | ticket-done <CODE> | sprint | sprint-review | mine | move | comment | tag | daily-report
   Use --cwd <path> on workstore-aware commands. Global flags: --project, --json, --yes, --all, --headed
 `);

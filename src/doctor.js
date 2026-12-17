@@ -7,6 +7,7 @@ import { readTomlFile } from "./config/toml.js";
 import { findProjectRoot, pathExists, projectConfigPath } from "./paths.js";
 import { loadRuntimeContext } from "./runtime-context.js";
 import { sessionPaths } from "./runtime-context.js";
+import { cursorHasOfficialMcp } from "./mcp/query-actions.js";
 
 export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {}) {
   const issues = [];
@@ -83,6 +84,15 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     ok.push(`session: ${session.cookieJarPath}`);
   } catch {
     issues.push("no saved session — run bluesurf login");
+  }
+
+  const harnesses = config.harnesses?.enabled ?? [];
+  if (harnesses.includes("cursor")) {
+    if (await cursorHasOfficialMcp(home)) {
+      ok.push("Cursor MCP: bluesurf mcp registered");
+    } else {
+      issues.push("Cursor enabled but MCP not registered — run bluesurf setup or bluesurf upgrade");
+    }
   }
 
   const major = Number(process.versions.node.split(".")[0]);

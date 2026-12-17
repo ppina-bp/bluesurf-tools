@@ -21,6 +21,9 @@ _Avoid_: vault (unless user means Obsidian), OBSIDIAN_VAULT
 **Blue Surf skills**:
 Skills in this package that call the CLI: ticket, sprint, sprint-review, move, mine, daily-report, plus **functional-test** (orchestrated by **bluesurf-ticket**).
 
+**Surf MCP**:
+Optional query-only MCP via **`bluesurf mcp`** (stdio). Read tools only in v0; writes and workstore pulls stay on the CLI. Spec: [docs/mcp-spec.md](docs/mcp-spec.md), [ADR 0004](docs/adr/0004-query-only-mcp.md).
+
 **Implementation AGENTS template**:
 `templates/AGENTS.md.template` — copied by **`bluesurf init`** (or by hand) into each app repo as `AGENTS.md`: Verify, functional testing, branches, **Ticket done** gates.
 

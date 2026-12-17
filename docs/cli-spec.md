@@ -59,6 +59,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf doctor` | Config valid, `bluesurf` on PATH, workstore writable, symlinks, session present, Node version, duplicate Cursor rules warning |
 | `bluesurf upgrade` | `npm update -g @bluepeople/bluesurf`, relink bundled skills, refresh managed rule sections (no Matt Pocock unless `--with-matt`) |
 | `bluesurf config get <dot.key>` | Print merged value (optional cwd) for agents |
+| `bluesurf mcp` | stdio MCP server (query-only tools; see [mcp-spec.md](mcp-spec.md)) |
 | `bluesurf --version` | CLI + bundled skills version |
 
 ### 3.2 Session & Surf client

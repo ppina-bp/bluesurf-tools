@@ -55,10 +55,11 @@ Setup then:
 2. Runs `npm install` (Playwright Chromium).
 3. Installs Matt Pocock skills globally (`npx skills add mattpocock/skills`, whole pack). **Do not** install the Claude Code plugin `mattpocock-skills` — duplicate skills.
 4. Symlinks Blue Surf skills from this package into harnesses you picked and **`~/.agents/skills`**. Source path: package install; dev override: `[skills].source` in config.
-5. Installs global rules:
+5. Registers the **query-only Surf MCP** (`bluesurf mcp`) for each harness you picked: `~/.cursor/mcp.json`, `~/.codex/config.toml` (`mcp_servers.bluesurf`), and `~/.claude.json` (`mcpServers.bluesurf`). Replaces legacy `user-bluesurf` entries. See [mcp-spec.md](mcp-spec.md). Use third-party Surf MCPs only if you accept duplicate sessions.
+6. Installs global rules:
    - **Cursor:** `~/.cursor/rules/*.mdc` — remove duplicate copies from Settings → User Rules if you pasted them before.
    - **Codex / Claude:** managed block in `~/.codex/AGENTS.md` / `~/.claude/CLAUDE.md`.
-6. Runs **`bluesurf login`** when no session exists under `~/.local/share/bluesurf/session/`.
+7. Runs **`bluesurf login`** when no session exists under `~/.local/share/bluesurf/session/`.
 
 A later setup loads `config.toml` and keeps keys the wizard does not ask. A harness flag adds that harness. In a terminal, clearing a harness removes that harness’s own Blue Surf skill links and rules. Shared `~/.agents/skills` links and Matt Pocock skills stay.
 

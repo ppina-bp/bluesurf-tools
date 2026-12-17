@@ -7,6 +7,7 @@ import { readTomlFile, writeTomlFile } from "./config/toml.js";
 import { globalConfigPath } from "./paths.js";
 import { skillsCliPackage } from "./skills-cli.js";
 import { resolveSetupAnswers } from "./wizard-answers.js";
+import { installMcpForHarnesses } from "./mcp/install.js";
 
 const ORDER = ["cursor", "codex", "claude"];
 
@@ -101,6 +102,10 @@ export async function setup({
   await runStep(run, "npx", mattPocockArgs(harnesses, skillsCli), repoRoot, onStep, "Installing Matt Pocock skills");
   const skillsRoot = skillsRepoRoot ?? repoRoot;
   const skills = await linkBlueSurfSkills({ repoRoot: skillsRoot, home, harnesses });
+  const mcpPaths = await installMcpForHarnesses({ home, harnesses });
+  for (const filePath of mcpPaths) {
+    warnings.push(`Registered Surf MCP: ${filePath}`);
+  }
   await installRules({ repoRoot, home, harnesses, warnings });
   await removeHarnessInstall({ repoRoot: skillsRoot, home, harnesses: answers.removedHarnesses });
   const loggedIn = await loginIfNeeded({ repoRoot, run, home });
