@@ -50,6 +50,9 @@ export function createVault({
       await writeFile(dest, bytes);
       return dest;
     },
+    async clearAttachments(code) {
+      await rm(attachmentDir(code), { recursive: true, force: true });
+    },
     sprintNotePath(sprintName) {
       const name = String(sprintName ?? "").trim();
       if (!name) {

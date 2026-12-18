@@ -8,6 +8,17 @@ export function parseTicketKey(code) {
   return { projectCode: match[1], code };
 }
 
+export function ticketMatchesProject(code, projectCode) {
+  const { projectCode: prefix } = parseTicketKey(code);
+  return prefix.toUpperCase() === String(projectCode ?? "").trim().toUpperCase();
+}
+
+/** User-facing message when the ticket prefix does not match the resolved Surf project. */
+export function ticketProjectMismatchMessage(code, projectCode) {
+  if (ticketMatchesProject(code, projectCode)) return null;
+  return `Ticket ${code} does not match Surf project ${projectCode} from .surf/project.toml.`;
+}
+
 export function flattenKanbanWorkItems(kanban) {
   const items = [];
   for (const board of kanban ?? []) {

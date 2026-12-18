@@ -33,7 +33,7 @@ export function resolveWorkstore({ config, cwd, projectRoot, home }) {
         "Workstore root is not set. Run bluesurf setup or set [workstore].root in ~/.config/bluesurf/config.toml",
       );
     }
-    root = path.resolve(configured);
+    root = path.join(path.resolve(configured), projectCode);
   }
 
   return {

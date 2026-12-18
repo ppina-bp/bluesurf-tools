@@ -22,7 +22,7 @@ describe("initRepo", () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it("writes an inheriting project file in a git root and leaves a second AGENTS.md alone", async () => {
+  it("writes a repo workstore project file in a git root and leaves a second AGENTS.md alone", async () => {
     const repo = path.join(root, "app");
     await mkdir(repo);
     await gitInit(repo);
@@ -30,9 +30,10 @@ describe("initRepo", () => {
     const first = await initRepo({ cwd: repo, projectCode: "PRY", stdinIsTTY: false });
     const doc = await readTomlFile(first.projectPath);
     assert.equal(doc.project_code, "PRY");
-    assert.equal(doc.workstore, undefined);
+    assert.equal(doc.workstore.kind, "repo");
+    assert.equal(doc.workstore.root, ".bluesurf");
     assert.match(await readFile(first.agentsPath, "utf8"), /Ticket done/);
-    await assert.rejects(lstat(path.join(repo, ".bluesurf")));
+    assert.equal((await lstat(path.join(repo, ".bluesurf"))).isDirectory(), true);
 
     await writeFile(first.agentsPath, "KEEP\n");
     await writeFile(path.join(repo, ".cursor", "rules", "bluesurf-project.mdc"), "RULE\n");

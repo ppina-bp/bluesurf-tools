@@ -1,6 +1,7 @@
 import { parseCommonArgs } from "../argv.js";
 import { loadRuntimeContext } from "../runtime-context.js";
 import { parseTicketKey } from "../model.js";
+import { failIfTicketProjectMismatch } from "./ticket-project-guard.js";
 import { readCommentBody } from "../read-body.js";
 import { createSessionClient } from "../session.js";
 
@@ -29,13 +30,14 @@ export async function commentCommand(argv) {
     return 1;
   }
   parseTicketKey(code);
+  const ctx = await loadRuntimeContext({ cwd: options.cwd, projectCode: options.projectCode });
+  const mismatch = failIfTicketProjectMismatch(code, ctx.projectCode);
+  if (mismatch != null) return mismatch;
   const plainText = await readCommentBody({ message, bodyFile });
   if (!plainText?.trim()) {
     console.error("Comment body is required (argument, --body-file, or stdin).");
     return 1;
   }
-
-  const ctx = await loadRuntimeContext({ cwd: options.cwd, projectCode: options.projectCode });
   const client = await createSessionClient({
     origin: ctx.origin,
     headless: options.headless,

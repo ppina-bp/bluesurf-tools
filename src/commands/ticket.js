@@ -3,6 +3,7 @@ import { loadRuntimeContext } from "../runtime-context.js";
 import { exportTicket } from "../export-ticket.js";
 import { createSessionClient } from "../session.js";
 import { parseTicketKey } from "../model.js";
+import { failIfTicketProjectMismatch } from "./ticket-project-guard.js";
 
 export async function ticketCommand(argv) {
   const { options, positional } = parseCommonArgs(argv);
@@ -13,6 +14,8 @@ export async function ticketCommand(argv) {
   }
   parseTicketKey(code);
   const ctx = await loadRuntimeContext({ cwd: options.cwd, projectCode: options.projectCode });
+  const mismatch = failIfTicketProjectMismatch(code, ctx.projectCode);
+  if (mismatch != null) return mismatch;
   const client = await createSessionClient({
     origin: ctx.origin,
     headless: options.headless,

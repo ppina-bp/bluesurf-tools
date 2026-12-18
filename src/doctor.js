@@ -4,7 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import { loadMergedConfig } from "./config/load.js";
 import { readTomlFile } from "./config/toml.js";
-import { findProjectRoot, pathExists, projectConfigPath } from "./paths.js";
+import { pathExists, projectConfigPath } from "./paths.js";
+import { resolveProjectContext } from "./project-context.js";
 import { loadRuntimeContext } from "./runtime-context.js";
 import { sessionPaths } from "./runtime-context.js";
 import { cursorHasOfficialMcp } from "./mcp/query-actions.js";
@@ -24,7 +25,12 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     issues.push("bluesurf not on PATH — run npm link from this repo or npm i -g @bluepeople/bluesurf");
   }
 
-  const projectRoot = await findProjectRoot(cwd);
+  const { projectRoot, inGitWorktree } = await resolveProjectContext(cwd);
+  if (inGitWorktree && !projectRoot) {
+    issues.push(
+      "No .surf/project.toml at the git repository root — run bluesurf init in the repo root",
+    );
+  }
   const projectPath = projectRoot ? projectConfigPath(projectRoot) : null;
   const hasProjectToml = projectPath ? await pathExists(projectPath) : false;
 

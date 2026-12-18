@@ -47,6 +47,20 @@ describe("config resolve", () => {
     assert.equal(config.surf.project_code, "PRY");
   });
 
+  it("nests path workstore under project_code", () => {
+    const config = {
+      ...defaultConfig(),
+      surf: { project_code: "RLD" },
+      workstore: {
+        kind: "path",
+        root: "/shared/vault",
+        layout: { tickets: "Tickets", sprints: "Sprints" },
+      },
+    };
+    const ws = resolveWorkstore({ config, cwd: repo, projectRoot: null, home });
+    assert.equal(ws.root, path.join("/shared/vault", "RLD"));
+  });
+
   it("resolves repo workstore under project root", async () => {
     const globalPath = path.join(home, ".config", "bluesurf", "config.toml");
     await writeTomlFile(globalPath, defaultConfig());
@@ -64,7 +78,7 @@ describe("config resolve", () => {
 
   it("ticket-done keeps folder when delete_folder is false", async () => {
     const globalPath = path.join(home, ".config", "bluesurf", "config.toml");
-    const vaultRoot = path.join(tmp, "vault");
+    const vaultRoot = path.join(tmp, "vault", "RLD");
     await mkdir(path.join(vaultRoot, "Tickets", "RLD-1"), { recursive: true });
     await writeFile(path.join(vaultRoot, "Tickets", "RLD-1", "detail.md"), "# test");
     await writeTomlFile(globalPath, {

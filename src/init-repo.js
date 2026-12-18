@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { detectGitToplevel } from "./git.js";
 import { access, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -132,15 +133,6 @@ async function applyWorkstoreGitignore(repoRoot, tracked) {
     const text = `${kept.join("\n").replace(/\n+$/, "")}\n`;
     if (!tracked || text.trim()) await writeFile(gitignorePath, text);
     else if (gitignore && !text.trim()) await rm(gitignorePath, { force: true });
-  }
-}
-
-async function detectGitToplevel(cwd) {
-  try {
-    const { stdout } = await execFileAsync("git", ["rev-parse", "--show-toplevel"], { cwd });
-    return stdout.trim() || null;
-  } catch {
-    return null;
   }
 }
 

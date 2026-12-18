@@ -427,7 +427,12 @@ export function resolveInitAnswers({
   const savedCode = projectDoc?.project_code || parsed.projectCode || inheritedCode || "";
   const project = textAnswer(parsed.projectCode, prompted, "projectCode", savedCode, "");
 
-  const savedKind = projectDoc?.workstore?.kind === "repo" ? "repo" : "inherit";
+  const savedKind =
+    projectDoc?.workstore?.kind === "repo"
+      ? "repo"
+      : projectDoc?.workstore
+        ? "inherit"
+        : "repo";
   let workstoreKind = savedKind;
   if (parsed.inRepo) workstoreKind = "repo";
   else if (hasPrompted(prompted, "workstoreKind")) {

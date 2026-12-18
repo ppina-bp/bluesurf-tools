@@ -10,14 +10,15 @@ export async function exportTicket({
 }) {
   parseTicketKey(code);
   const note = await client.getTicketNote(code, { descriptionFormat, bugsDetectedTag });
+  const notePath = await vault.writeNote(code, note);
   const attachments = [];
   if (downloadAttachments) {
+    await vault.clearAttachments(code);
     const files = await client.listWorkItemFiles(code);
     for (const file of files) {
       const bytes = await client.downloadWorkItemFile(file.workItemId, file.id);
       attachments.push(await vault.writeAttachment(code, file.name, bytes));
     }
   }
-  const notePath = await vault.writeNote(code, note);
   return { notePath, attachments };
 }

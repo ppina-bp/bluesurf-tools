@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   parseTicketKey,
+  ticketMatchesProject,
+  ticketProjectMismatchMessage,
   flattenKanbanWorkItems,
   modalCurrentSprintId,
   latestCurrentSprintId,
@@ -23,6 +25,18 @@ describe("parseTicketKey", () => {
       projectCode: "RLD",
       code: "RLD-336",
     });
+  });
+});
+
+describe("ticketMatchesProject", () => {
+  it("matches case-insensitively against project_code", () => {
+    assert.equal(ticketMatchesProject("PRY-1", "pry"), true);
+    assert.equal(ticketMatchesProject("RLD-1", "PRY"), false);
+  });
+
+  it("formats a mismatch message", () => {
+    assert.match(ticketProjectMismatchMessage("RLD-1", "PRY"), /RLD-1.*PRY/);
+    assert.equal(ticketProjectMismatchMessage("PRY-1", "PRY"), null);
   });
 });
 

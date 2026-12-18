@@ -67,14 +67,14 @@ $(npm root -g)/@bluepeople/bluesurf/
 | Command | Notes |
 | --- | --- |
 | `bluesurf login` | Headed SSO; writes session under `~/.local/share/bluesurf/session/` |
-| `bluesurf ticket <CODE>` | Pull ticket into workstore; honors `--cwd` |
+| `bluesurf ticket <CODE>` | Pull ticket into workstore; honors `--cwd`; `CODE` prefix must match `project_code` |
 | `bluesurf ticket-done <CODE>` | After gates (skill); honors `ticket.done.delete_folder` |
 | `bluesurf sprint` | Current sprint note |
 | `bluesurf sprint-review [--sprint N]` | Previous or named sprint |
 | `bluesurf mine [--json] [--all]` | List assigned tickets |
-| `bluesurf move <CODE> <status> [--yes]` | Preview unless `--yes` (skill must preview first) |
-| `bluesurf comment <CODE> [message] [--body-file path] [--yes] [--json]` | Publish comment; plain text → `<p>` HTML; stdin if no message |
-| `bluesurf tag <CODE> --add TAG [--add …] [--remove TAG] [--yes] [--json]` | Add/remove project tags; preview unless `--yes` |
+| `bluesurf move <CODE> <status> [--yes]` | Preview unless `--yes` (skill must preview first); prefix must match `project_code` |
+| `bluesurf comment <CODE> [message] [--body-file path] [--yes] [--json]` | Publish comment; plain text → `<p>` HTML; stdin if no message; prefix must match |
+| `bluesurf tag <CODE> --add TAG [--add …] [--remove TAG] [--yes] [--json]` | Add/remove project tags; preview unless `--yes`; prefix must match |
 | `bluesurf daily-report fetch\|plan\|apply <date> [--json] [--ticket CODE:hours]` | Daily report flow |
 
 **`--cwd <path>`** (v1): all workstore-aware commands resolve `project.toml` from this directory (default: `process.cwd()`).
@@ -107,15 +107,19 @@ Contradictory flags exit before any prompt or write. Resolution order for an ans
 
 | `kind` | Set where | Resolved root |
 | --- | --- | --- |
-| `path` | setup → global; override in project.toml | Absolute path user chose (Obsidian or any folder) |
+| `path` | setup → global; override in project.toml | `<absolute-root>/<project_code>/` (shared vault; per-Surf-project slice) |
 | `local` | setup default; override per repo | `~/.local/share/bluesurf/workstore/<project_code>/` |
-| `repo` | **`bluesurf init` only** | `<repo_root>/<workstore.root>` e.g. `.bluesurf/` |
+| `repo` | **`bluesurf init` default**; override in project.toml | `<repo_root>/<workstore.root>` e.g. `.bluesurf/` |
 
 **Precedence:** merge config for `cwd` (or `--cwd`):
 
 1. `.surf/project.toml` `[workstore]` and other sections
 2. `~/.config/bluesurf/config.toml`
 3. Built-in defaults
+
+**Project context (workstore commands):** When `cwd` is inside a **git worktree**, `.surf/project.toml` must live at the **git repository root** (not a nested package). Workstore-aware commands require it; `--project` / `BLUESURF_PROJECT` are ignored in git. Outside git, walk up for `project.toml` or use `--project` / env. **`bluesurf login`** and **`bluesurf doctor`** load global config without requiring init.
+
+**Path layout migration:** Older flat vaults (`Tickets/CODE` directly under the vault root) are not read automatically. Move notes to `<vault>/<project_code>/Tickets/CODE/` once per Surf project code.
 
 **Safety (repo kind):** read/write/delete only under:
 
@@ -290,7 +294,7 @@ hours_cap = 7.5
 
 | Scenario | `ticket-done` with delete | `detail.md` path |
 | --- | --- | --- |
-| Global `path` + layout `Tickets` | removes dir | `/BluePeople/Tickets/PRY-123/detail.md` |
+| Global `path` + layout `Tickets` | removes dir | `/BluePeople/PRY/Tickets/PRY-123/detail.md` |
 | Global `local` + code `RLD` | removes dir | `~/.local/share/bluesurf/workstore/RLD/Tickets/RLD-100/detail.md` |
 | Repo `.bluesurf` + `delete_folder = false` | no-op | `<repo>/.bluesurf/Tickets/PRY-123/detail.md` |
 
@@ -320,7 +324,7 @@ Does **not** set `workstore.kind = "repo"` — that is **`bluesurf init`**.
 
 1. Confirm the git toplevel. `--cwd` skips this and uses the path given. With no terminal, init proceeds only when the current directory is that toplevel; otherwise it exits and names `--cwd`. Answering no exits and names `--cwd`.
 2. `project_code` (required; no default — enter the Surf small code, or `bluesurf init --project <CODE>`)
-3. Workstore: inherit global | **in repo** (`.bluesurf/`)
+3. Workstore: inherit global | **in repo** (`.bluesurf/`) — **default: in repo** on first init
 4. If repo workstore: whether git tracks it. The `.gitignore` line `.bluesurf/` follows that answer, on the first run and on a later one. Other gitignore lines stay. The `.bluesurf/` directory is created and is not deleted when a later init inherits the global workstore.
 
 Files are written only after the last answer. A later init rewrites `.surf/project.toml` (override-only, plus `project_code`, plus a repo workstore when chosen, preserving other keys already in that file). It does not replace an existing `AGENTS.md` or `.cursor/rules/bluesurf-project.mdc`. When those files are missing, init writes `AGENTS.md` from the template and a minimal `.cursor/rules/bluesurf-project.mdc`.

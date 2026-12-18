@@ -3,13 +3,13 @@ import { deepMerge } from "./merge.js";
 import { readTomlFile } from "./toml.js";
 import { resolveActiveProjectCode } from "./project-code.js";
 import {
-  findProjectRoot,
   globalConfigPath,
   packageRoot,
   pathExists,
   projectConfigPath,
   userHome,
 } from "../paths.js";
+import { resolveProjectContext } from "../project-context.js";
 import path from "node:path";
 import { loadEnvFile } from "../env.js";
 
@@ -73,7 +73,9 @@ export async function loadMergedConfig({
     deprecatedGlobalProjectCode = stripped.deprecatedGlobalProjectCode;
   }
 
-  const projectRoot = await findProjectRoot(cwd);
+  const { projectRoot, inGitWorktree } = await resolveProjectContext(cwd, {
+    requireProjectToml: requireProjectCode,
+  });
   let projectDoc = null;
   if (projectRoot) {
     const projectPath = projectConfigPath(projectRoot);
@@ -95,6 +97,7 @@ export async function loadMergedConfig({
       projectRoot,
       projectDoc,
       projectCodeOverride,
+      inGitWorktree,
     });
     merged.surf = { ...(merged.surf ?? {}), project_code: code };
   } else if (projectCodeOverride) {

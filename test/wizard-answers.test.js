@@ -297,7 +297,7 @@ describe("resolveInitAnswers", () => {
     assert.deepEqual(result.prompt, []);
     assert.equal(result.answers.repoRoot, "/repo");
     assert.equal(result.answers.projectCode, "RLD");
-    assert.equal(result.answers.workstoreKind, "inherit");
+    assert.equal(result.answers.workstoreKind, "repo");
   });
 
   it("names --cwd when cwd is nested or not a git repo and there is no terminal", () => {
