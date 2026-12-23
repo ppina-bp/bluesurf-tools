@@ -56,7 +56,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | --- | --- |
 | `bluesurf setup` | Interactive wizard: harnesses, Matt Pocock skills, Blue Surf skill links, rules, workstore, personalization defaults, login if no session |
 | `bluesurf init` | Implementation repo: `AGENTS.md`, `.surf/project.toml`, `.cursor/rules`, optional repo workstore + `.gitignore` |
-| `bluesurf doctor` | Config valid, `bluesurf` on PATH, workstore writable, symlinks, session present, Node version, duplicate Cursor rules warning |
+| `bluesurf doctor [--cwd path] [--json]` | Config, PATH, workstore, session, **AGENTS.md** when project resolves, Node/MCP warnings; see [agents/phase-0-ready.md](agents/phase-0-ready.md) |
 | `bluesurf upgrade` | `npm update -g @bluepeople/bluesurf`, relink bundled skills, refresh managed rule sections (no Matt Pocock unless `--with-matt`) |
 | `bluesurf config get <dot.key>` | Print merged value (optional cwd) for agents |
 | `bluesurf mcp` | stdio MCP server (query-only tools; see [mcp-spec.md](mcp-spec.md)) |

@@ -14,7 +14,7 @@ import { tagCommand } from "./commands/tag.js";
 import { dailyReportCommand } from "./commands/daily-report.js";
 import { configGetCommand } from "./commands/config-get.js";
 import { mcpCommand } from "./commands/mcp.js";
-import { runDoctor } from "./doctor.js";
+import { doctorCommand } from "./commands/doctor.js";
 import { runUpgrade } from "./upgrade.js";
 
 export async function main(argv) {
@@ -35,12 +35,7 @@ export async function main(argv) {
     if (command === "setup") return await setupCommand(rest);
     if (command === "init") return await initCommand(rest);
     if (command === "login") return await loginCommand();
-    if (command === "doctor") {
-      const report = await runDoctor();
-      for (const line of report.ok) console.log(`ok: ${line}`);
-      for (const line of report.issues) console.warn(`issue: ${line}`);
-      return report.issues.length > 0 ? 1 : 0;
-    }
+    if (command === "doctor") return await doctorCommand(rest);
     if (command === "upgrade") {
       const withMatt = rest.includes("--with-matt");
       const { notes } = await runUpgrade({ withMatt });

@@ -2,11 +2,11 @@
 
 Phase 1 materializes one Surf work item in the **workstore** and forces an explicit **routing decision** before any implementation work. No code changes in the implementation repo.
 
-## Prerequisites (soft)
+## Prerequisites
 
-Run **`bluesurf doctor`** when pull fails, workstore paths are unclear, or session errors appear. It is not required before every pull.
+**Phase 0 — Ready to pull:** [`phase-0-ready.md`](phase-0-ready.md). Ideally `bluesurf doctor --cwd <repo> --json` exits clean before the first pull in a repo; **soft policy** — run doctor when pull fails or workstore/session paths are unclear.
 
-From an **implementation repo in git**: `.surf/project.toml` at the **git root** (`bluesurf init`). Use **`--cwd <repo>`** when the shell is not at that root.
+Use **`--cwd <implementation-repo>`** on ticket when the shell is not at the repo root.
 
 ## Command
 

@@ -1,0 +1,81 @@
+import { describe, it, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { defaultConfig } from "../src/config/defaults.js";
+import { writeTomlFile } from "../src/config/toml.js";
+import { formatDoctorReport, runDoctor } from "../src/doctor.js";
+
+describe("runDoctor", () => {
+  let tmp;
+  let home;
+
+  beforeEach(async () => {
+    process.env.BLUESURF_SKIP_LEGACY_ENV = "1";
+    tmp = await mkdtemp(path.join(os.tmpdir(), "bluesurf-doctor-"));
+    home = path.join(tmp, "home");
+    await mkdir(path.join(home, ".config", "bluesurf"), { recursive: true });
+    await mkdir(path.join(home, ".local", "share", "bluesurf", "session"), { recursive: true });
+    await writeFile(
+      path.join(home, ".local", "share", "bluesurf", "session", "surf-cookies.json"),
+      "{}",
+      "utf8",
+    );
+  });
+
+  afterEach(async () => {
+    delete process.env.BLUESURF_SKIP_LEGACY_ENV;
+    await rm(tmp, { recursive: true, force: true });
+  });
+
+  it("requires AGENTS.md when project.toml is present", async () => {
+    const repo = path.join(tmp, "repo");
+    const vaultRoot = path.join(tmp, "vault", "PRY");
+    await mkdir(path.join(repo, ".surf"), { recursive: true });
+    await mkdir(vaultRoot, { recursive: true });
+    await writeTomlFile(path.join(home, ".config", "bluesurf", "config.toml"), {
+      ...defaultConfig(),
+      harnesses: { enabled: [] },
+      workstore: {
+        kind: "repo",
+        root: ".bluesurf",
+        layout: { tickets: "Tickets", sprints: "Sprints" },
+      },
+    });
+    await writeTomlFile(path.join(repo, ".surf", "project.toml"), {
+      version: 1,
+      project_code: "PRY",
+      workstore: { kind: "repo", root: ".bluesurf" },
+    });
+    await mkdir(path.join(repo, ".bluesurf"), { recursive: true });
+
+    const previous = process.env.BLUESURF_HOME;
+    process.env.BLUESURF_HOME = home;
+    try {
+      const missing = await runDoctor({ cwd: repo, home });
+      assert.ok(missing.issues.some((line) => /AGENTS\.md/.test(line)));
+
+      await writeFile(path.join(repo, "AGENTS.md"), "# AGENTS\n", "utf8");
+      const ready = await runDoctor({ cwd: repo, home });
+      assert.ok(ready.ok.some((line) => /AGENTS\.md/.test(line)));
+      assert.equal(ready.issues.length, 0);
+    } finally {
+      if (previous === undefined) delete process.env.BLUESURF_HOME;
+      else process.env.BLUESURF_HOME = previous;
+    }
+  });
+
+  it("formats JSON reports with schema_version", () => {
+    const json = formatDoctorReport({
+      ok: ["a"],
+      issues: [],
+      projectRoot: "/repo",
+      workstoreRoot: "/ws",
+    });
+    assert.equal(json.schema_version, 1);
+    assert.equal(json.ok, true);
+    assert.equal(json.project_root, "/repo");
+    assert.equal(json.workstore_root, "/ws");
+  });
+});

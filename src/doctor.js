@@ -13,6 +13,7 @@ import { cursorHasOfficialMcp } from "./mcp/query-actions.js";
 export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {}) {
   const issues = [];
   const ok = [];
+  let workstoreRoot;
 
   try {
     if (process.platform === "win32") {
@@ -41,7 +42,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     ok.push("configuration loaded");
   } catch (error) {
     issues.push(`config load failed: ${error.message}`);
-    return { ok, issues };
+    return { ok, issues, projectRoot, workstoreRoot };
   }
 
   if (deprecatedGlobalProjectCode) {
@@ -65,20 +66,28 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
         issues.push(`project.toml: ${error.message ?? String(error)}`);
       }
     }
+    const agentsPath = path.join(projectRoot, "AGENTS.md");
+    if (await pathExists(agentsPath)) {
+      ok.push("AGENTS.md present");
+    } else {
+      issues.push("AGENTS.md missing at project root — run bluesurf init");
+    }
   }
 
   if (hasProjectToml || process.env.BLUESURF_PROJECT?.trim()) {
     try {
       const ctx = await loadRuntimeContext({ cwd, home });
       await access(ctx.workstore.root);
+      workstoreRoot = ctx.workstore.root;
       ok.push(`workstore root: ${ctx.workstore.root}`);
     } catch (error) {
       issues.push(error.message ?? String(error));
     }
   } else if (config.workstore?.kind === "path" && config.workstore?.root?.trim()) {
     try {
-      await access(path.resolve(config.workstore.root.trim()));
-      ok.push(`workstore root: ${path.resolve(config.workstore.root.trim())}`);
+      workstoreRoot = path.resolve(config.workstore.root.trim());
+      await access(workstoreRoot);
+      ok.push(`workstore root: ${workstoreRoot}`);
     } catch (error) {
       issues.push(error.message ?? String(error));
     }
@@ -110,5 +119,17 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     ok.push(`Node ${process.version}`);
   }
 
-  return { ok, issues };
+  return { ok, issues, projectRoot, workstoreRoot };
+}
+
+export const DOCTOR_SCHEMA_VERSION = 1;
+
+export function formatDoctorReport(report) {
+  return {
+    schema_version: DOCTOR_SCHEMA_VERSION,
+    ok: report.issues.length === 0,
+    checks: { ok: report.ok, issues: report.issues },
+    project_root: report.projectRoot ?? null,
+    workstore_root: report.workstoreRoot ?? null,
+  };
 }

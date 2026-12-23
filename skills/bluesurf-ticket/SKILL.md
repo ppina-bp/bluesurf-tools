@@ -15,7 +15,7 @@ description: >-
   unless that section lists it as a gate.
 ---
 
-**CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`. Run `bluesurf doctor` when pull fails or workstore/session is unclear. Phase 1 reference: `docs/agents/phase-1-pull.md`.
+**CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`. **Phase 0** (`docs/agents/phase-0-ready.md`): prefer `bluesurf doctor --cwd <repo> --json` before the first pull in a repo; otherwise run doctor when pull fails or workstore/session is unclear. **Phase 1:** `docs/agents/phase-1-pull.md`.
 
 **Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill and **functional-test**.
 
