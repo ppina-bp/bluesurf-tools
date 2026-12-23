@@ -67,7 +67,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | Command | Notes |
 | --- | --- |
 | `bluesurf login` | Headed SSO; writes session under `~/.local/share/bluesurf/session/` |
-| `bluesurf ticket <CODE>` | Pull ticket into workstore; honors `--cwd`; `CODE` prefix must match `project_code` |
+| `bluesurf ticket <CODE> [--json]` | Pull ticket into workstore; writes `detail.md` + `pull.json`; honors `--cwd`; `CODE` prefix must match `project_code` |
 | `bluesurf ticket-done <CODE>` | After gates (skill); honors `ticket.done.delete_folder` |
 | `bluesurf sprint` | Current sprint note |
 | `bluesurf sprint-review [--sprint N]` | Previous or named sprint |
@@ -120,6 +120,8 @@ Contradictory flags exit before any prompt or write. Resolution order for an ans
 **Project context (workstore commands):** When `cwd` is inside a **git worktree**, `.surf/project.toml` must live at the **git repository root** (not a nested package). Workstore-aware commands require it; `--project` / `BLUESURF_PROJECT` are ignored in git. Outside git, walk up for `project.toml` or use `--project` / env. **`bluesurf login`** and **`bluesurf doctor`** load global config without requiring init.
 
 **Path layout migration:** Older flat vaults (`Tickets/CODE` directly under the vault root) are not read automatically. Move notes to `<vault>/<project_code>/Tickets/CODE/` once per Surf project code.
+
+**Phase 1 pull manifest:** On success, `Tickets/{CODE}/pull.json` (`schema_version` 1) records paths, Surf status/sprint, `next_step` routing, and `warnings` (e.g. existing `validation/`). With `--json`, the same document is printed on stdout; failures print `{ ok: false, error }`. See [agents/phase-1-pull.md](agents/phase-1-pull.md).
 
 **Safety (repo kind):** read/write/delete only under:
 

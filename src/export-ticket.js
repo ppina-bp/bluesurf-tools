@@ -1,4 +1,4 @@
-import { parseTicketKey } from "./model.js";
+import { parseTicketKey, toTicketNote } from "./model.js";
 
 export async function exportTicket({
   client,
@@ -9,16 +9,20 @@ export async function exportTicket({
   bugsDetectedTag = "Bugs Detected",
 }) {
   parseTicketKey(code);
-  const note = await client.getTicketNote(code, { descriptionFormat, bugsDetectedTag });
+  const item = await client.getWorkItem(code);
+  const files = await client.resolveWorkItemFiles(item.files ?? []);
+  const note = toTicketNote({ ...item, files }, { descriptionFormat, bugsDetectedTag });
   const notePath = await vault.writeNote(code, note);
   const attachments = [];
+  const attachmentEntries = [];
   if (downloadAttachments) {
     await vault.clearAttachments(code);
-    const files = await client.listWorkItemFiles(code);
     for (const file of files) {
       const bytes = await client.downloadWorkItemFile(file.workItemId, file.id);
-      attachments.push(await vault.writeAttachment(code, file.name, bytes));
+      const filePath = await vault.writeAttachment(code, file.name, bytes);
+      attachments.push(filePath);
+      attachmentEntries.push({ path: filePath, name: file.name });
     }
   }
-  return { notePath, attachments };
+  return { notePath, attachments, attachmentEntries, workItem: item };
 }

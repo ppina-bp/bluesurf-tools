@@ -15,7 +15,7 @@ description: >-
   unless that section lists it as a gate.
 ---
 
-**CLI:** `bluesurf` on PATH (`bluesurf doctor`). Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`.
+**CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`. Run `bluesurf doctor` when pull fails or workstore/session is unclear. Phase 1 reference: `docs/agents/phase-1-pull.md`.
 
 **Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill and **functional-test**.
 
@@ -24,13 +24,17 @@ description: >-
 ## Pull
 
 1. Take the ticket key from the user (`PRY-XXX` — project code plus work item number).
-2. `bluesurf ticket PRY-XXX` (add `--cwd` to the implementation repo when needed).
-3. Done when the ticket `detail.md` exists under the resolved workstore (`Tickets/PRY-XXX/detail.md` by default).
+2. `bluesurf ticket PRY-XXX --json` (add `--cwd` to the implementation repo when needed). Prefer `--json` so routing is machine-readable.
+3. Done when `detail.md` and `pull.json` exist under `Tickets/PRY-XXX/` in the resolved workstore.
 
-Then **stop**. Read the note's tags.
+Then **stop**. Use `pull.json` **`next_step`** (Bugs Detected tag always → `diagnose`, else from `ticket.after_pull`):
 
-- If the tags include `Bugs Detected`, the `## Comments` section is the regression work. Follow `diagnosing-bugs`, then the **Work ticket** section below. Do not ask grill vs implement.
-- Otherwise ask grill vs implement with the harness question tool (`AskQuestion` in Cursor, `AskUserQuestion` in Claude Code; recommended: grill). Do not start coding.
+- **`diagnose`** — `## Comments` in `detail.md` is the regression scope. Follow **diagnosing-bugs**, then **Work ticket** below. Do not ask grill vs implement.
+- **`grill`** — run the grill skill; do not start coding.
+- **`implement`** — proceed to **Work ticket** (plan still needs **Functional checks**).
+- **`ask_user`** — harness question: grill vs implement (`AskQuestion` / `AskUserQuestion`; recommended: grill). Do not start coding.
+
+If `warnings` includes `validation_dir_present`, acknowledge that re-pull left `validation/` in place. Do not start coding.
 
 ## Work ticket (grill or Bugs Detected)
 

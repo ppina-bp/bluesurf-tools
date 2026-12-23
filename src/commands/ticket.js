@@ -4,24 +4,65 @@ import { exportTicket } from "../export-ticket.js";
 import { createSessionClient } from "../session.js";
 import { parseTicketKey } from "../model.js";
 import { failIfTicketProjectMismatch } from "./ticket-project-guard.js";
+import {
+  buildPullError,
+  buildPullManifest,
+  emitPullJson,
+} from "../pull-manifest.js";
+
+const VALIDATION_WARNING =
+  "validation/ already exists under this ticket; re-pull updated the note/attachments but left validation artifacts in place.";
 
 export async function ticketCommand(argv) {
   const { options, positional } = parseCommonArgs(argv);
   const code = positional.find((a) => !a.startsWith("-"));
   if (!code) {
-    console.error("Usage: bluesurf ticket <CODE> [--cwd path]");
+    const message = "Usage: bluesurf ticket <CODE> [--cwd path] [--json]";
+    if (options.json) emitPullJson(buildPullError(new Error(message)));
+    else console.error(message);
     return 1;
   }
-  parseTicketKey(code);
-  const ctx = await loadRuntimeContext({ cwd: options.cwd, projectCode: options.projectCode });
+
+  try {
+    parseTicketKey(code);
+  } catch (error) {
+    if (options.json) emitPullJson(buildPullError(error));
+    else console.error(error.message);
+    return 1;
+  }
+
+  let ctx;
+  try {
+    ctx = await loadRuntimeContext({ cwd: options.cwd, projectCode: options.projectCode });
+  } catch (error) {
+    if (options.json) emitPullJson(buildPullError(error));
+    else console.error(error.message);
+    return 1;
+  }
+
   const mismatch = failIfTicketProjectMismatch(code, ctx.projectCode);
-  if (mismatch != null) return mismatch;
+  if (mismatch != null) {
+    if (options.json) {
+      emitPullJson(
+        buildPullError(
+          new Error(
+            `Ticket ${code} does not match Surf project ${ctx.projectCode} from .surf/project.toml.`,
+          ),
+        ),
+      );
+    }
+    return mismatch;
+  }
+
   const client = await createSessionClient({
     origin: ctx.origin,
     headless: options.headless,
     session: ctx.session,
   });
   try {
+    const hadValidation = await ctx.vault.hasValidationDir(code);
+    const warnings = hadValidation ? ["validation_dir_present"] : [];
+
     const result = await exportTicket({
       client,
       vault: ctx.vault,
@@ -30,10 +71,37 @@ export async function ticketCommand(argv) {
       descriptionFormat: ctx.config.ticket?.description ?? "html",
       bugsDetectedTag: ctx.config.ticket?.bugs_detected_tag ?? "Bugs Detected",
     });
-    console.log(`Wrote ${result.notePath}`);
-    if (result.attachments.length === 0) console.log("No attachments.");
-    for (const file of result.attachments) console.log(`Wrote ${file}`);
+
+    const manifestPath = ctx.vault.pullManifestPath(code);
+    const manifest = buildPullManifest({
+      code,
+      projectCode: ctx.projectCode,
+      item: result.workItem,
+      notePath: result.notePath,
+      manifestPath,
+      attachmentEntries: result.attachmentEntries,
+      config: ctx.config,
+      warnings,
+    });
+    await ctx.vault.writePullManifest(code, manifest);
+
+    if (warnings.length > 0) {
+      console.error(`Warning: ${VALIDATION_WARNING}`);
+    }
+
+    if (options.json) {
+      emitPullJson(manifest);
+    } else {
+      console.log(`Wrote ${result.notePath}`);
+      console.log(`Wrote ${manifestPath}`);
+      if (result.attachments.length === 0) console.log("No attachments.");
+      for (const file of result.attachments) console.log(`Wrote ${file}`);
+    }
     return 0;
+  } catch (error) {
+    if (options.json) emitPullJson(buildPullError(error));
+    else console.error(error.message ?? String(error));
+    return 1;
   } finally {
     await client.close();
   }

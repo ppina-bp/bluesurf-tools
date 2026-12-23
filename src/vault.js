@@ -33,6 +33,14 @@ export function createVault({
     return path.join(ticketDir(code), "attachments");
   }
 
+  function validationDir(code) {
+    return path.join(ticketDir(code), "validation");
+  }
+
+  function pullManifestPath(code) {
+    return path.join(ticketDir(code), "pull.json");
+  }
+
   return {
     ticketsDir,
     ticketDir,
@@ -52,6 +60,23 @@ export function createVault({
     },
     async clearAttachments(code) {
       await rm(attachmentDir(code), { recursive: true, force: true });
+    },
+    validationDir,
+    pullManifestPath,
+    async hasValidationDir(code) {
+      try {
+        await access(validationDir(code));
+        return true;
+      } catch (error) {
+        if (error.code === "ENOENT") return false;
+        throw error;
+      }
+    },
+    async writePullManifest(code, manifest) {
+      const dest = pullManifestPath(code);
+      await mkdir(path.dirname(dest), { recursive: true });
+      await writeFile(dest, `${JSON.stringify(manifest)}\n`);
+      return dest;
     },
     sprintNotePath(sprintName) {
       const name = String(sprintName ?? "").trim();
