@@ -8,6 +8,14 @@ export function isBugsDetected(item, bugsDetectedTag) {
   return workItemTagNames(item).includes(bugsDetectedTag);
 }
 
+/** Warnings emitted on successful pull (re-pull preserves validation/ and plan.md). */
+export function collectPullWarnings({ hadValidationDir = false, hadPlanFile = false } = {}) {
+  const warnings = [];
+  if (hadValidationDir) warnings.push("validation_dir_present");
+  if (hadPlanFile) warnings.push("plan_stale");
+  return warnings;
+}
+
 /** Agent routing after Phase 1 pull (bugs tag wins over ticket.after_pull). */
 export function computeNextStep({ item, bugsDetectedTag, afterPull }) {
   if (isBugsDetected(item, bugsDetectedTag)) return "diagnose";

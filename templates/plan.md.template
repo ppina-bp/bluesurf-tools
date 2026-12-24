@@ -49,9 +49,9 @@ None
 
 ## Functional checks
 
-<!-- Numbered. Each check: steps, signal (command / URL / selector), expected pass. See docs/agents/phase-2-plan.md. -->
+<!-- Numbered. Each line ends with a type tag: [smoke], [browser], or [HITL]. Include steps, signal, expected pass. See docs/agents/phase-2-plan.md. -->
 
-1. 
+1. [smoke]
 
 ## Verify
 

@@ -30,7 +30,7 @@ Settled before you start:
 
 ### 1. Smoke matrix (CLI/API)
 
-Run first when **Functional checks** include non-browser work, or when there is no UI path. Skip to step 2 when every check is browser-only.
+Run first when any **Functional checks** line is tagged `[smoke]` or `[HITL]`, or is untagged non-browser work. Skip to step 2 only when **every** check is `[browser]`.
 
 In the implementation workspace (current cwd):
 

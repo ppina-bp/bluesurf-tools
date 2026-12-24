@@ -71,7 +71,12 @@ Agents should treat `next_step` as the harness routing hint, then **stop**. Do n
 ## Agent must not (Phase 1)
 
 - Edit the implementation repo
+- Write `plan.md` or other Phase 2 artifacts (planning starts after pull stops)
 - Skip harness **AskQuestion** when `next_step` is `ask_user`
 - Recommend grill when `next_step` is `diagnose`
+
+## Next phase
+
+Phase 2 — Plan: [`phase-2-plan.md`](phase-2-plan.md) (`plan.md`, sign-off, Functional checks).
 
 See **bluesurf-ticket** skill (Pull section) and `docs/cli-spec.md`.

@@ -9,7 +9,7 @@ Local client and agent skills for **your** Blue Surf session. No public API. No 
 | Data access | Persistent Chromium profile + replay the SPA’s private JSON APIs. DOM scrape is fallback only. |
 | Distribution | **`bluesurf` CLI** (`@bluepeople/bluesurf`); config in `~/.config/bluesurf/config.toml`; session in `~/.local/share/bluesurf/session/` |
 | Workstore | Resolved path for notes (not Obsidian-only). Default layout `Tickets/`, `Sprints/`. See [cli-spec.md](cli-spec.md). |
-| After `/bluesurf-ticket` | Write workstore note + optional attachments, then **stop**. **Bugs Detected** (configurable tag) → implement from comments; else grill vs implement. |
+| After `/bluesurf-ticket` | Write workstore note + optional attachments, then **stop**. Route via `pull.json` (`next_step`): **Bugs Detected** tag → Phase 2 `diagnose`; else grill, implement, or harness ask. |
 | Ticket implement flow | Phase 2 `plan.md` → grill (optional) → Matt **implement** (tdd, code-review) → **functional-test** (`Tickets/{code}/validation/`) → complete when **AGENTS.md** **Ticket done** gates are true. **bluesurf-ticket** orchestrates. See [agents/phase-2-plan.md](agents/phase-2-plan.md). |
 | After the ticket is done | **`bluesurf ticket-done`** when gates pass; delete folder only if `ticket.done.delete_folder` in config (default true). Gates stay in **AGENTS.md** only. |
 | Skills install | **`bluesurf setup`** symlinks skills into harnesses + `~/.agents/skills`; **`bluesurf upgrade`** relinks after package update |

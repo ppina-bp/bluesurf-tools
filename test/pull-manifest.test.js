@@ -1,6 +1,23 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { computeNextStep, buildPullManifest } from "../src/pull-manifest.js";
+import { collectPullWarnings, computeNextStep, buildPullManifest } from "../src/pull-manifest.js";
+
+describe("collectPullWarnings", () => {
+  it("returns no warnings on first pull", () => {
+    assert.deepEqual(collectPullWarnings({}), []);
+  });
+
+  it("includes plan_stale when plan.md already exists", () => {
+    assert.deepEqual(collectPullWarnings({ hadPlanFile: true }), ["plan_stale"]);
+  });
+
+  it("merges validation and plan warnings", () => {
+    assert.deepEqual(collectPullWarnings({ hadValidationDir: true, hadPlanFile: true }), [
+      "validation_dir_present",
+      "plan_stale",
+    ]);
+  });
+});
 
 describe("pull manifest", () => {
   const item = {

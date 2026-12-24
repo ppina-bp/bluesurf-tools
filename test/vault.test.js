@@ -1,6 +1,6 @@
 import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { access, mkdtemp, readFile, rm } from "node:fs/promises";
+import { access, mkdtemp, readFile, rm, writeFile, mkdir } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { createVault, safeFileName } from "../src/vault.js";
@@ -59,5 +59,14 @@ describe("createVault", () => {
     const notePath = await vault.writeSprint("Sprint 14", "# Sprint 14\nupdated\n");
     assert.equal(notePath, path.join(root, "RLand/Sprints/Sprint 14.md"));
     assert.equal(await readFile(notePath, "utf8"), "# Sprint 14\nupdated\n");
+  });
+
+  it("detects plan.md for plan_stale pulls", async () => {
+    assert.equal(await vault.hasPlanFile("RLD-339"), false);
+    const planPath = vault.planPath("RLD-339");
+    await mkdir(path.dirname(planPath), { recursive: true });
+    await writeFile(planPath, "# Plan\n");
+    assert.equal(await vault.hasPlanFile("RLD-339"), true);
+    assert.equal(planPath, path.join(root, "RLand/Tickets/RLD-339/plan.md"));
   });
 });

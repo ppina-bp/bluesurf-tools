@@ -7,6 +7,7 @@ import { failIfTicketProjectMismatch } from "./ticket-project-guard.js";
 import {
   buildPullError,
   buildPullManifest,
+  collectPullWarnings,
   emitPullJson,
 } from "../pull-manifest.js";
 
@@ -65,9 +66,10 @@ export async function ticketCommand(argv) {
   try {
     const hadValidation = await ctx.vault.hasValidationDir(code);
     const hadPlan = await ctx.vault.hasPlanFile(code);
-    const warnings = [];
-    if (hadValidation) warnings.push("validation_dir_present");
-    if (hadPlan) warnings.push("plan_stale");
+    const warnings = collectPullWarnings({
+      hadValidationDir: hadValidation,
+      hadPlanFile: hadPlan,
+    });
 
     const result = await exportTicket({
       client,

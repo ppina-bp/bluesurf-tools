@@ -2,17 +2,12 @@
 name: bluesurf-ticket
 description: >-
   Pulls one Blue Surf (Surf) work item such as PRY-XXX into the workstore via
-  bluesurf ticket (detail note plus attachments), then stops and asks grill vs
-  implement. Use when the user wants a specific ticket brought down or worked
-  on, in any wording: "surf PRY-XXX", "pull PRY-XXX", "grab ticket from Surf",
-  "let's work on PRY-XXX", or /bluesurf-ticket. When the pulled note is tagged
-  Bugs Detected, the comments are regressions to fix: follow diagnosing-bugs
-  and implement, and do not recommend grill. Orchestrates Surf-only steps after
-  Matt Pocock implement — same conversation, same turn handoff to
-  functional-test (harness runner question) before complete. The complete
-  branch marks a pulled ticket done only when that implementation repo's
-  AGENTS.md Ticket done gates are all true. Commit and push is ordinary git
-  unless that section lists it as a gate.
+  bluesurf ticket (detail.md, pull.json, attachments), then Phase 2 plan.md
+  before implement. Use for "surf/pull/grab PRY-XXX", /bluesurf-ticket, or work
+  on a Surf ticket. Bugs Detected: diagnosing-bugs then plan.md, no grill.
+  Else grill vs implement (harness). Phase 2 writes plan.md with Functional
+  checks; orchestrates implement, functional-test (same turn), and complete
+  when AGENTS.md Ticket done gates pass. Commit/push only when the human asks.
 ---
 
 **CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`. **Phase 0** (`docs/agents/phase-0-ready.md`): prefer `bluesurf doctor --cwd <repo> --json` before the first pull in a repo; otherwise run doctor when pull fails or workstore/session is unclear. **Phase 1:** `docs/agents/phase-1-pull.md`. **Phase 2:** `docs/agents/phase-2-plan.md`; plan template `templates/plan.md.template`.
@@ -40,15 +35,15 @@ If `warnings` includes `validation_dir_present`, acknowledge that re-pull left `
 
 Follow `docs/agents/phase-2-plan.md`. Write `{workstore}/Tickets/{code}/plan.md` from `templates/plan.md.template` (agent-written; no CLI in v1).
 
+**Start:** Read implementation repo **AGENTS.md** first; if **Verify**, **Functional testing**, or **Ticket done** has `FILL`, hard-block before grilling or diagnosing (same block before **implement**).
+
 **Grilling:** Keep grilling skill **content** (frontier, recommendations). Put **decisions** through the harness each round (`AskQuestion` / `AskUserQuestion`), not plain-chat polls. When the frontier is empty and the user confirms shared understanding, write `plan.md` — that confirmation is sign-off (no extra harness unless Security checklist items are checked).
 
-**Implement-skipped grill** (`next_step: implement` or user chose implement): after `plan.md`, harness **AskQuestion**: “Plan ready for implement?” **Yes** / **Revise** — block Phase 3 until **Yes**.
+**Harness sign-off** (`next_step: diagnose` or `implement`, or user chose implement): after `plan.md`, **AskQuestion**: “Plan ready for implement?” **Yes** / **Revise** — block Phase 3 until **Yes** (again after `plan_stale` re-pull).
 
-**AGENTS.md preflight (hard block):** Before **implement**, if **Verify**, **Functional testing**, or **Ticket done** is missing or any cell is `FILL`, stop and send the human to `bluesurf-tools/templates/AGENTS.md.template` or **wizard**.
+**Bugs Detected (`diagnose`):** diagnosing-bugs may add temporary tagged debug instrumentation before `plan.md` exists; no product fix until `plan.md` + harness sign-off. **Repro** must match **Functional check #1**. Tag checks `[smoke]` / `[browser]` / `[HITL]`.
 
-**Bugs Detected (`diagnose`):** diagnosing-bugs may add temporary tagged debug instrumentation before `plan.md` exists; no product fix until `plan.md` + sign-off. **Repro** in `plan.md` must match **Functional check #1**.
-
-Phase 2 exit: `plan.md` complete, sign-off satisfied, preflight clear, no ignored `plan_stale`. Then **Work ticket** below.
+**Exit:** Sign-off satisfied, preflight clear, no ignored `plan_stale`; post a **3-bullet read-back** in chat (scope, approach, verify) plus path to `plan.md`. Then **Work ticket** below.
 
 ## Work ticket (grill or Bugs Detected)
 

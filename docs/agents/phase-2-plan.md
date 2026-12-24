@@ -10,6 +10,12 @@ Phase 2 turns pulled Surf material into a **durable contract** before any produc
 - Routing read from `pull.json` → `next_step`
 - Template for the plan file: [`../../templates/plan.md.template`](../../templates/plan.md.template)
 
+## Phase 2 start — AGENTS preflight (early)
+
+As soon as Phase 2 begins (before grilling, diagnosing, or drafting `plan.md`), read the implementation repo **AGENTS.md**. If **Verify**, **Functional testing**, or **Ticket done** is missing or any cell is `FILL`, **stop** and send the human to `bluesurf-tools/templates/AGENTS.md.template` or **wizard**. Do not spend grill rounds on a ticket you cannot verify or close.
+
+Re-check the same sections immediately before Phase 3; the hard block still applies at implement time.
+
 ## Plan artifact
 
 | Path | Writer | Purpose |
@@ -67,9 +73,10 @@ Every row in `## Comments` must appear in the Traceability table with a Function
 
 Each numbered check must be executable without invention:
 
-1. **Steps** — what to do (navigate, call API, run script).
-2. **Signal** — command, URL, selector, or exit code to observe.
-3. **Pass** — exact expected outcome.
+1. **Type** — suffix one of `[smoke]`, `[browser]`, or `[HITL]` (helps **functional-test** choose smoke matrix vs UI runner vs human loop).
+2. **Steps** — what to do (navigate, call API, run script).
+3. **Signal** — command, URL, selector, or exit code to observe.
+4. **Pass** — exact expected outcome.
 
 **Good:** `curl -sf http://localhost:3000/api/health` exits 0. **Bad:** “App works.”
 
@@ -77,10 +84,10 @@ More examples:
 
 | Good | Bad |
 | --- | --- |
-| Check 2: Log in as `E2E_USER`; `/dashboard` shows heading `Projects`. | Check 2: Login flow works. |
-| Check 1: `pnpm test:smoke` exits 0. | Check 1: Tests pass. |
+| Check 2 `[browser]`: Log in as `E2E_USER`; `/dashboard` shows heading `Projects`. | Check 2: Login flow works. |
+| Check 1 `[smoke]`: `pnpm test:smoke` exits 0. | Check 1: Tests pass. |
 
-functional-test runs smoke (step 1) when checks are not browser-only; UI checks use the harness runner question in Phase 4.
+functional-test runs smoke (step 1) when any check is `[smoke]` or non-browser; `[browser]` checks use the harness runner question in Phase 4; `[HITL]` is documented in `manual-reproduction.md`.
 
 ## Grilling in an agentic harness
 
@@ -91,18 +98,19 @@ The **grilling** skill text may show in-chat numbered rounds. For Surf tickets, 
 
 **Grill path exit:** When the grilling frontier is empty and the user confirms shared understanding, write `plan.md`. That confirmation is the sign-off; no second harness “Plan ready?” unless Security checklist items are checked.
 
-## Sign-off (implement-skipped grill)
+## Sign-off (harness — no grill confirm)
 
-When the user chose **implement** or `next_step` was **`implement`**:
+Use when **`next_step` is `diagnose` or `implement`**, or the user chose **implement** after `ask_user`:
 
 1. Write `plan.md`.
 2. Harness **AskQuestion**: “Plan ready for implement?” — **Yes** / **Revise** (block Phase 3 until Yes).
+3. If `plan_stale` was set on re-pull, require **Yes** again after revising `plan.md`.
 
 If Security / migrations has any box checked, harness-confirm with the human before Phase 3 regardless of path.
 
 ## AGENTS.md preflight (hard block)
 
-Before starting **implement**, read the implementation repo **AGENTS.md**. If **Verify**, **Functional testing**, or **Ticket done** is missing or any cell is still `FILL`, **stop**: complete `plan.md` Preflight notes and ask the human to fill from `bluesurf-tools/templates/AGENTS.md.template` (or **wizard** for auth capture). Do not start Phase 3.
+Same bar as **Phase 2 start** above. Before starting **implement**, confirm again that **Verify**, **Functional testing**, and **Ticket done** have no `FILL` cells. If anything regressed, stop and ask the human to fill from `bluesurf-tools/templates/AGENTS.md.template` (or **wizard** for auth capture). Do not start Phase 3.
 
 ## Bugs Detected — repo edits before `plan.md`
 
@@ -132,11 +140,12 @@ Document the trigger in chat; split follow-up work into new tickets. No new `pul
 All must be true:
 
 - [ ] `plan.md` exists with required sections
-- [ ] Functional checks are numbered and observable
+- [ ] Functional checks are numbered, tagged (`[smoke]` / `[browser]` / `[HITL]`), and observable
 - [ ] Traceability table complete (Bugs: every comment row)
-- [ ] Sign-off per path (grill confirm or harness Yes)
+- [ ] Sign-off per path (grill: shared understanding in chat; diagnose / implement-skipped: harness **Yes**)
 - [ ] AGENTS.md preflight: no `FILL` blockers
 - [ ] If `pull.json` has `plan_stale`, plan revised after re-pull
+- [ ] **Read-back in chat** — three bullets (scope, approach, how you will verify) plus the absolute path to `plan.md`
 
 Then proceed to Phase 3 (**implement** skill in **bluesurf-ticket** Work ticket).
 
