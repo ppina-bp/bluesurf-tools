@@ -41,6 +41,10 @@ export function createVault({
     return path.join(ticketDir(code), "pull.json");
   }
 
+  function planPath(code) {
+    return path.join(ticketDir(code), "plan.md");
+  }
+
   return {
     ticketsDir,
     ticketDir,
@@ -63,6 +67,16 @@ export function createVault({
     },
     validationDir,
     pullManifestPath,
+    planPath,
+    async hasPlanFile(code) {
+      try {
+        await access(planPath(code));
+        return true;
+      } catch (error) {
+        if (error.code === "ENOENT") return false;
+        throw error;
+      }
+    },
     async hasValidationDir(code) {
       try {
         await access(validationDir(code));

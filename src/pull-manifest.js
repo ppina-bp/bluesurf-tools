@@ -50,6 +50,7 @@ export function buildPullManifest({
       description: config.ticket?.description ?? "html",
     },
     warnings,
+    plan_stale: warnings.includes("plan_stale"),
   };
 }
 

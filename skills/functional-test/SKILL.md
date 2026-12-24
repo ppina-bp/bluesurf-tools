@@ -19,7 +19,7 @@ When **bluesurf-ticket** step 2 (**implement**) just finished:
 
 Settled before you start:
 
-1. **Spec** — pulled ticket `detail.md` plus the confirmed plan from the chat, including a **Functional checks** section.
+1. **Spec** — `{workstore}/Tickets/{code}/detail.md` plus `{workstore}/Tickets/{code}/plan.md` (especially **Functional checks**). Chat is not the source of truth if `plan.md` exists.
 2. **Implement done** — **implement** finished for this ticket (including its commit). **code-review** had no blocking/high findings (nits may remain).
 3. **Verify** — the implementation repo **AGENTS.md** **Verify (CI and local gates)** commands were run and passed (same bar as CI/actions). If that section is missing, ask the human to add it from `bluesurf-tools/templates/AGENTS.md.template`.
 4. **Dev server** — the human already runs the app. Read the implementation repo **AGENTS.md** (from `bluesurf-tools/templates/AGENTS.md.template` if missing, ask the human to add it). Use base URL, health endpoint, and auth from the **Functional testing** section. Fail fast if health check fails; tell the human to start dev per AGENTS.md.

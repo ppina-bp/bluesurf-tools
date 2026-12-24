@@ -121,7 +121,7 @@ Contradictory flags exit before any prompt or write. Resolution order for an ans
 
 **Path layout migration:** Older flat vaults (`Tickets/CODE` directly under the vault root) are not read automatically. Move notes to `<vault>/<project_code>/Tickets/CODE/` once per Surf project code.
 
-**Phase 1 pull manifest:** On success, `Tickets/{CODE}/pull.json` (`schema_version` 1) records paths, Surf status/sprint, `next_step` routing, and `warnings` (e.g. existing `validation/`). With `--json`, the same document is printed on stdout; failures print `{ ok: false, error }`. See [agents/phase-1-pull.md](agents/phase-1-pull.md).
+**Phase 1 pull manifest:** On success, `Tickets/{CODE}/pull.json` (`schema_version` 1) records paths, Surf status/sprint, `next_step` routing, `plan_stale` when `plan.md` already exists, and `warnings` (e.g. `validation_dir_present`, `plan_stale`). With `--json`, the same document is printed on stdout; failures print `{ ok: false, error }`. Phase 2 plan: [agents/phase-2-plan.md](agents/phase-2-plan.md). Pull: [agents/phase-1-pull.md](agents/phase-1-pull.md).
 
 **Safety (repo kind):** read/write/delete only under:
 

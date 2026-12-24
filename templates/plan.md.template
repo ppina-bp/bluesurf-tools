@@ -1,0 +1,67 @@
+# Plan — {{CODE}}
+
+<!-- Agent-written in Phase 2. Source ticket: detail.md. Template: bluesurf-tools/templates/plan.md.template -->
+
+## Summary
+
+<!-- One short paragraph: what this ticket accomplishes when done. -->
+
+## In scope
+
+<!-- Bullet list. -->
+
+## Out of scope
+
+<!-- Bullet list. Explicit non-goals so agents do not expand scope. -->
+
+## Approach
+
+<!-- Ordered steps you will take in implement (files, seams, tests). -->
+
+## Evidence
+
+<!-- List every file under Tickets/{{CODE}}/attachments/ with paths. Note which you read and what they changed in the plan. -->
+
+## Traceability
+
+| Source | Functional check # | Notes |
+| --- | --- | --- |
+| <!-- comment excerpt, AC line, or detail.md section --> | <!-- e.g. 1 --> | <!-- out of scope / deferred if not covered --> |
+
+## Dependencies
+
+None
+
+<!-- Or: services, env var names (not values), feature flags, other ticket keys. -->
+
+## Security / migrations
+
+- [ ] Auth or authorization behavior changes
+- [ ] Schema or data migration
+- [ ] New secrets, tokens, or PII handling
+
+<!-- If any box is checked, harness-confirm with the human before Phase 3 (implement). -->
+
+## Repro
+
+<!-- Required when pull.json next_step was diagnose (Bugs Detected). -->
+<!-- One tight, agent-runnable command; must match Functional check #1. -->
+
+## Functional checks
+
+<!-- Numbered. Each check: steps, signal (command / URL / selector), expected pass. See docs/agents/phase-2-plan.md. -->
+
+1. 
+
+## Verify
+
+<!-- Copy the Verify (CI and local gates) commands from the implementation repo AGENTS.md that you will run before implement is done. -->
+
+## Preflight
+
+<!-- Phase 2 gates before implement (see docs/agents/phase-2-plan.md). -->
+
+- [ ] `plan.md` written and signed off
+- [ ] AGENTS.md **Verify**, **Functional testing**, and **Ticket done** have no `FILL` cells (hard block if any)
+- [ ] Dev server / health per AGENTS.md (human runs dev unless AGENTS.md says otherwise)
+- [ ] Branch name and PR target noted (from AGENTS.md Environments & branches)

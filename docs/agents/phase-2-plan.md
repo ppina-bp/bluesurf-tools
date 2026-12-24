@@ -1,0 +1,151 @@
+# Phase 2 — Plan (agentic SDLC)
+
+Phase 2 turns pulled Surf material into a **durable contract** before any product implementation. Phase 1 ends with `detail.md` and `pull.json`; Phase 3 (**implement** / **tdd**) starts only when Phase 2 exit criteria are met.
+
+**Ground truth skills:** **bluesurf-ticket** (Plan, Work ticket), **grilling** (content only), **diagnosing-bugs** (Bugs Detected), **functional-test** (consumes Functional checks).
+
+## Prerequisites
+
+- Phase 1 complete: [`phase-1-pull.md`](phase-1-pull.md)
+- Routing read from `pull.json` → `next_step`
+- Template for the plan file: [`../../templates/plan.md.template`](../../templates/plan.md.template)
+
+## Plan artifact
+
+| Path | Writer | Purpose |
+| --- | --- | --- |
+| `{workstore}/Tickets/{CODE}/plan.md` | Agent | Confirmed plan for implement + functional-test |
+| `detail.md` | CLI (`bluesurf ticket`) | Surf source; do not append plan here |
+
+Chat should summarize and point at `plan.md`; do not rely on chat history as the only spec.
+
+## Entry routes (`next_step`)
+
+| `next_step` | Phase 2 path |
+| --- | --- |
+| `diagnose` | **Bugs Detected** — `## Comments` in `detail.md` is regression scope; follow **diagnosing-bugs**, then write `plan.md`. No grill vs implement question. |
+| `grill` | Run **grilling** (see harness delivery below). |
+| `implement` | Skip grill choice; still complete full `plan.md` and sign-off. |
+| `ask_user` | Harness **AskQuestion**: grill vs implement (recommended: grill). |
+
+After Phase 1, do **not** edit the implementation repo for product fixes until Phase 2 exit (see Bugs Detected exception below).
+
+## `plan.md` required sections
+
+Use the template headings. When a section does not apply, write **`None`** (Dependencies) or leave checkboxes unchecked (Security).
+
+| Section | Required |
+| --- | --- |
+| Summary | Always |
+| In scope / Out of scope | Always |
+| Approach | Always |
+| Evidence | Always when attachments exist under `attachments/` |
+| Traceability | Always — table mapping Source → Functional check # |
+| Dependencies | Always (`None` if empty) |
+| Security / migrations | Always — checklist; harness confirm if any box checked |
+| Repro | When `next_step` was `diagnose` |
+| Functional checks | Always — numbered, observable pass/fail |
+| Verify | Always — commands from implementation repo **AGENTS.md** |
+| Preflight | Always — Phase 2 gates checklist |
+
+### Traceability (Bugs Detected)
+
+Every row in `## Comments` must appear in the Traceability table with a Functional check # or an explicit **out of scope** note.
+
+### Repro vs Functional check #1 (`diagnose` path)
+
+- **Repro** holds the single tight, agent-runnable command from diagnosing-bugs Phase 1.
+- **Functional check #1** must exercise the **same scenario** (acceptance wording, not only debug phrasing).
+
+### Evidence (attachments)
+
+- List **all** files under `Tickets/{CODE}/attachments/`.
+- **Read** any attachment referenced in description/comments and any spec-like file (pdf, doc, mockup images).
+- Record what you read in Evidence.
+
+### Functional checks — shape
+
+Each numbered check must be executable without invention:
+
+1. **Steps** — what to do (navigate, call API, run script).
+2. **Signal** — command, URL, selector, or exit code to observe.
+3. **Pass** — exact expected outcome.
+
+**Good:** `curl -sf http://localhost:3000/api/health` exits 0. **Bad:** “App works.”
+
+More examples:
+
+| Good | Bad |
+| --- | --- |
+| Check 2: Log in as `E2E_USER`; `/dashboard` shows heading `Projects`. | Check 2: Login flow works. |
+| Check 1: `pnpm test:smoke` exits 0. | Check 1: Tests pass. |
+
+functional-test runs smoke (step 1) when checks are not browser-only; UI checks use the harness runner question in Phase 4.
+
+## Grilling in an agentic harness
+
+The **grilling** skill text may show in-chat numbered rounds. For Surf tickets, **decisions** still go through the harness:
+
+- Use **AskQuestion** / **AskUserQuestion** per round (one form with the whole frontier), with recommended options — not plain-chat “which do you prefer?” polls.
+- Look up **facts** yourself (tools, subagents); do not ask the user for discoverable facts.
+
+**Grill path exit:** When the grilling frontier is empty and the user confirms shared understanding, write `plan.md`. That confirmation is the sign-off; no second harness “Plan ready?” unless Security checklist items are checked.
+
+## Sign-off (implement-skipped grill)
+
+When the user chose **implement** or `next_step` was **`implement`**:
+
+1. Write `plan.md`.
+2. Harness **AskQuestion**: “Plan ready for implement?” — **Yes** / **Revise** (block Phase 3 until Yes).
+
+If Security / migrations has any box checked, harness-confirm with the human before Phase 3 regardless of path.
+
+## AGENTS.md preflight (hard block)
+
+Before starting **implement**, read the implementation repo **AGENTS.md**. If **Verify**, **Functional testing**, or **Ticket done** is missing or any cell is still `FILL`, **stop**: complete `plan.md` Preflight notes and ask the human to fill from `bluesurf-tools/templates/AGENTS.md.template` (or **wizard** for auth capture). Do not start Phase 3.
+
+## Bugs Detected — repo edits before `plan.md`
+
+- Allowed: **temporary** diagnosing-bugs work — tagged `[DEBUG-…]` logs, throwaway harness files, instrumentation.
+- Not allowed: product fix, regression test commit, or feature work until `plan.md` exists and sign-off rules above are satisfied.
+
+## Re-pull and stale plans
+
+When `bluesurf ticket` runs again and `plan.md` already exists:
+
+- `pull.json` includes `plan_stale: true` and `warnings` contains `plan_stale`.
+- Agent must diff `detail.md`, revise `plan.md`, and obtain sign-off again before Phase 3.
+- `validation/` is unchanged (see Phase 1).
+
+## Escalate out of ticket Phase 2
+
+Stop ticket implementation and recommend **wayfinder** → **to-spec** → **to-tickets** when:
+
+- Grilling exceeds **two rounds** without an empty frontier and the ticket is still foggy.
+- Acceptance requires **multi-repo** or program-level product decisions not on the ticket.
+- Traceability cannot map comments to checks without new Surf work items.
+
+Document the trigger in chat; split follow-up work into new tickets. No new `pull.json` `next_step` value in v1.
+
+## Phase 2 exit (done planning)
+
+All must be true:
+
+- [ ] `plan.md` exists with required sections
+- [ ] Functional checks are numbered and observable
+- [ ] Traceability table complete (Bugs: every comment row)
+- [ ] Sign-off per path (grill confirm or harness Yes)
+- [ ] AGENTS.md preflight: no `FILL` blockers
+- [ ] If `pull.json` has `plan_stale`, plan revised after re-pull
+
+Then proceed to Phase 3 (**implement** skill in **bluesurf-ticket** Work ticket).
+
+## Agent must not (Phase 2)
+
+- Start product implementation in the implementation repo before Phase 2 exit
+- Skip **Functional checks** or vague checks with no signal
+- Use plain-chat grill/implement polls when the harness question tool exists
+- Recommend grill when `next_step` is `diagnose`
+- Ignore `plan_stale` and implement against an old plan
+
+See **bluesurf-ticket** skill and [`../design.md`](../design.md).

@@ -36,7 +36,8 @@ Written **last**, after `detail.md` and attachments, so attachment paths are fin
 | `bugs_detected` | Whether bugs-detected tag is present |
 | `next_step` | `diagnose` \| `ask_user` \| `grill` \| `implement` |
 | `ticket.after_pull` / `bugs_detected_tag` / `description` | Merged config snapshot |
-| `warnings` | e.g. `validation_dir_present` when `validation/` already exists |
+| `warnings` | e.g. `validation_dir_present`, `plan_stale` when `plan.md` already exists |
+| `plan_stale` | `true` when `warnings` contains `plan_stale` (re-pull with existing Phase 2 plan) |
 
 ### Routing (`next_step`)
 
@@ -49,20 +50,21 @@ Agents should treat `next_step` as the harness routing hint, then **stop**. Do n
 
 | Mode | Behavior |
 | --- | --- |
-| Default | Human lines (`Wrote …`); stderr **Warning** when `validation/` exists |
+| Default | Human lines (`Wrote …`); stderr **Warning** when `validation/` or `plan.md` already exists |
 | `--json` | Pretty JSON on **stdout**; errors as `{ schema_version, ok: false, error }` |
 
 ## Re-pull
 
 - Refreshes `detail.md` and `attachments/`; keeps `validation/` if present.
-- Sets `warnings: ["validation_dir_present"]` and prints a stderr warning.
+- Sets `warnings` with `validation_dir_present` and/or `plan_stale` when those folders/files already exist; prints stderr warnings.
 
 ## Traceability
 
 | Artifact | Phase 2+ consumer |
 | --- | --- |
 | `detail.md` | Grill / plan / implement scope |
-| `## Comments` (bugs tag) | diagnosing-bugs → implement |
+| `plan.md` | Phase 2 output; implement + functional-test spec ([`phase-2-plan.md`](phase-2-plan.md)) |
+| `## Comments` (bugs tag) | diagnosing-bugs → plan.md repro + checks |
 | `pull.json` | Routing without re-parsing tags |
 | `validation/` | functional-test (do not delete on re-pull) |
 

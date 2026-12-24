@@ -41,6 +41,22 @@ describe("pull manifest", () => {
     assert.equal(manifest.schema_version, 1);
     assert.equal(manifest.next_step, "diagnose");
     assert.equal(manifest.warnings[0], "validation_dir_present");
+    assert.equal(manifest.plan_stale, false);
     assert.equal(manifest.work_item_id, "uuid-1");
+  });
+
+  it("sets plan_stale when plan_stale is in warnings", () => {
+    const manifest = buildPullManifest({
+      code: "PRY-2",
+      projectCode: "PRY",
+      item: { id: "uuid-2", tags: [] },
+      notePath: "/ws/Tickets/PRY-2/detail.md",
+      manifestPath: "/ws/Tickets/PRY-2/pull.json",
+      attachmentEntries: [],
+      config: { ticket: { after_pull: "ask" } },
+      warnings: ["plan_stale"],
+    });
+    assert.equal(manifest.plan_stale, true);
+    assert.deepEqual(manifest.warnings, ["plan_stale"]);
   });
 });

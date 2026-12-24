@@ -13,6 +13,9 @@ import {
 const VALIDATION_WARNING =
   "validation/ already exists under this ticket; re-pull updated the note/attachments but left validation artifacts in place.";
 
+const PLAN_STALE_WARNING =
+  "plan.md already exists under this ticket; re-pull updated detail.md — revise plan.md and re-confirm before implement (plan_stale).";
+
 export async function ticketCommand(argv) {
   const { options, positional } = parseCommonArgs(argv);
   const code = positional.find((a) => !a.startsWith("-"));
@@ -61,7 +64,10 @@ export async function ticketCommand(argv) {
   });
   try {
     const hadValidation = await ctx.vault.hasValidationDir(code);
-    const warnings = hadValidation ? ["validation_dir_present"] : [];
+    const hadPlan = await ctx.vault.hasPlanFile(code);
+    const warnings = [];
+    if (hadValidation) warnings.push("validation_dir_present");
+    if (hadPlan) warnings.push("plan_stale");
 
     const result = await exportTicket({
       client,
@@ -85,9 +91,8 @@ export async function ticketCommand(argv) {
     });
     await ctx.vault.writePullManifest(code, manifest);
 
-    if (warnings.length > 0) {
-      console.error(`Warning: ${VALIDATION_WARNING}`);
-    }
+    if (hadValidation) console.error(`Warning: ${VALIDATION_WARNING}`);
+    if (hadPlan) console.error(`Warning: ${PLAN_STALE_WARNING}`);
 
     if (options.json) {
       emitPullJson(manifest);

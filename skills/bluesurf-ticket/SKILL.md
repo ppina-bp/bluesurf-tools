@@ -15,7 +15,7 @@ description: >-
   unless that section lists it as a gate.
 ---
 
-**CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`. **Phase 0** (`docs/agents/phase-0-ready.md`): prefer `bluesurf doctor --cwd <repo> --json` before the first pull in a repo; otherwise run doctor when pull fails or workstore/session is unclear. **Phase 1:** `docs/agents/phase-1-pull.md`.
+**CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`. **Phase 0** (`docs/agents/phase-0-ready.md`): prefer `bluesurf doctor --cwd <repo> --json` before the first pull in a repo; otherwise run doctor when pull fails or workstore/session is unclear. **Phase 1:** `docs/agents/phase-1-pull.md`. **Phase 2:** `docs/agents/phase-2-plan.md`; plan template `templates/plan.md.template`.
 
 **Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill and **functional-test**.
 
@@ -29,25 +29,39 @@ description: >-
 
 Then **stop**. Use `pull.json` **`next_step`** (Bugs Detected tag always → `diagnose`, else from `ticket.after_pull`):
 
-- **`diagnose`** — `## Comments` in `detail.md` is the regression scope. Follow **diagnosing-bugs**, then **Work ticket** below. Do not ask grill vs implement.
-- **`grill`** — run the grill skill; do not start coding.
-- **`implement`** — proceed to **Work ticket** (plan still needs **Functional checks**).
+- **`diagnose`** — `## Comments` in `detail.md` is the regression scope. Follow **Phase 2** (diagnosing-bugs, then `plan.md`). Do not ask grill vs implement.
+- **`grill`** — **Phase 2** grilling; do not start coding.
+- **`implement`** — **Phase 2** plan + sign-off; do not start coding until Phase 2 exit.
 - **`ask_user`** — harness question: grill vs implement (`AskQuestion` / `AskUserQuestion`; recommended: grill). Do not start coding.
 
-If `warnings` includes `validation_dir_present`, acknowledge that re-pull left `validation/` in place. Do not start coding.
+If `warnings` includes `validation_dir_present`, acknowledge that re-pull left `validation/` in place. If `warnings` includes `plan_stale` or `pull.json` has `plan_stale: true`, revise `plan.md` after the refreshed `detail.md` and re-confirm sign-off before implement. Do not start coding in Phase 1.
+
+## Phase 2 — Plan
+
+Follow `docs/agents/phase-2-plan.md`. Write `{workstore}/Tickets/{code}/plan.md` from `templates/plan.md.template` (agent-written; no CLI in v1).
+
+**Grilling:** Keep grilling skill **content** (frontier, recommendations). Put **decisions** through the harness each round (`AskQuestion` / `AskUserQuestion`), not plain-chat polls. When the frontier is empty and the user confirms shared understanding, write `plan.md` — that confirmation is sign-off (no extra harness unless Security checklist items are checked).
+
+**Implement-skipped grill** (`next_step: implement` or user chose implement): after `plan.md`, harness **AskQuestion**: “Plan ready for implement?” **Yes** / **Revise** — block Phase 3 until **Yes**.
+
+**AGENTS.md preflight (hard block):** Before **implement**, if **Verify**, **Functional testing**, or **Ticket done** is missing or any cell is `FILL`, stop and send the human to `bluesurf-tools/templates/AGENTS.md.template` or **wizard**.
+
+**Bugs Detected (`diagnose`):** diagnosing-bugs may add temporary tagged debug instrumentation before `plan.md` exists; no product fix until `plan.md` + sign-off. **Repro** in `plan.md` must match **Functional check #1**.
+
+Phase 2 exit: `plan.md` complete, sign-off satisfied, preflight clear, no ignored `plan_stale`. Then **Work ticket** below.
 
 ## Work ticket (grill or Bugs Detected)
 
 When implementing a pulled ticket in the **implementation repo** (keep dev running; document URL and auth in that repo's **AGENTS.md**):
 
-1. **Plan** — confirmed plan (from grill or regression scope) must include a **Functional checks** section (concrete pass/fail bullets for **functional-test**).
+1. **Plan** — `plan.md` already written in Phase 2; **functional-test** reads **Functional checks** from it.
 2. **implement** — run the **implement** skill to completion (it drives **tdd**, **code-review**, and **commit**). For this Surf ticket, the commit subject ends with `({code})`, e.g. `(PRY-123)`.
 3. **functional-test** — **same conversation, do not wait for a new user message.** As soon as step 2 finishes with code-review clear of blockers, read and follow **functional-test** immediately. Do not end your turn with only an implement/code-review summary. The developer chooses the UI runner via the **harness question tool** inside **functional-test** (not a plain-chat “which do you prefer?”). Hard gate; artifacts in `{workstore}/Tickets/{code}/validation/` (`report.md`, `manual-reproduction.md`, screenshots). On fail, follow **functional-test** failure loop (max 3 cycles), then repeat from step 2 as needed.
 4. **Complete** — after step 3 passes, follow **Complete**. Run ticket-done only when **AGENTS.md** **Ticket done** says every gate is true.
 
 Do not delete the vault folder until **functional-test** has passed and every **Ticket done** gate is true.
 
-**One chat for this ticket:** pull → grill → implement → functional-test → complete. Do not start a new chat after code-review; the harness runner question is part of this session.
+**One chat for this ticket:** pull → Phase 2 plan → implement → functional-test → complete. Do not start a new chat after code-review; the harness runner question is part of this session.
 
 ## Complete
 
