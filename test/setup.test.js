@@ -92,6 +92,7 @@ describe("setup", () => {
     await mkdir(path.join(repoRoot, "skills", "bluesurf-ticket"), { recursive: true });
     await mkdir(path.join(repoRoot, "skills", "bluesurf-mine"), { recursive: true });
     await mkdir(path.join(repoRoot, "skills", "functional-test"), { recursive: true });
+    await mkdir(path.join(repoRoot, "skills", "surf-phase3-orchestration"), { recursive: true });
     await mkdir(path.join(repoRoot, "skills", "other-skill"), { recursive: true });
     await mkdir(path.join(repoRoot, "cursor-agents"), { recursive: true });
     await writeFile(path.join(repoRoot, "cursor-agents", "surf-phase3-gate.md"), "---\nname: surf-phase3-gate\n---\n");
@@ -100,6 +101,7 @@ describe("setup", () => {
     await writeFile(path.join(repoRoot, "skills", "bluesurf-ticket", "SKILL.md"), "# ticket\n");
     await writeFile(path.join(repoRoot, "skills", "bluesurf-mine", "SKILL.md"), "# mine\n");
     await writeFile(path.join(repoRoot, "skills", "functional-test", "SKILL.md"), "# functional\n");
+    await writeFile(path.join(repoRoot, "skills", "surf-phase3-orchestration", "SKILL.md"), "# phase3\n");
     await writeFile(path.join(repoRoot, "rules", "AGENTS.md"), LEGACY_AGENTS);
     for (const [name, body] of Object.entries(RULES)) {
       await writeFile(path.join(repoRoot, "rules", name), body);
@@ -151,6 +153,7 @@ describe("setup", () => {
       "bluesurf-sprint-review",
       "bluesurf-ticket",
       "functional-test",
+      "surf-phase3-orchestration",
     ]);
     assert.equal(await readlink(path.join(home, ".codex", "skills", "bluesurf-sprint-review")), review);
     assert.equal(await readlink(path.join(home, ".claude", "skills", "bluesurf-sprint-review")), review);

@@ -278,7 +278,7 @@ async function ensureEnv({ repoRoot, env, stdinIsTTY, prompt }) {
   return warnings;
 }
 
-const REPO_SKILL_NAMES = new Set(["functional-test"]);
+const REPO_SKILL_NAMES = new Set(["functional-test", "surf-phase3-orchestration"]);
 
 export async function listBlueSurfSkills(repoRoot) {
   const entries = await readdir(path.join(repoRoot, "skills"), { withFileTypes: true });

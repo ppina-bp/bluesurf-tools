@@ -19,7 +19,7 @@ Directory tree where ticket and sprint notes are written (`Tickets/<code>/`, `Sp
 _Avoid_: vault (unless user means Obsidian), OBSIDIAN_VAULT
 
 **Blue Surf skills**:
-Skills in this package that call the CLI: ticket, sprint, sprint-review, move, mine, daily-report, plus **functional-test** (orchestrated by **bluesurf-ticket**).
+Skills in this package that call the CLI: ticket, sprint, sprint-review, move, mine, daily-report, **functional-test**, and **surf-phase3-orchestration** (orchestrated by **bluesurf-ticket** for Phase 3).
 
 **Surf MCP**:
 Optional query-only MCP via **`bluesurf mcp`** (stdio). Read tools only in v0; writes and workstore pulls stay on the CLI. Spec: [docs/mcp-spec.md](docs/mcp-spec.md), [ADR 0004](docs/adr/0004-query-only-mcp.md).

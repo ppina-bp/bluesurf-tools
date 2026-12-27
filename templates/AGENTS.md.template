@@ -47,6 +47,18 @@ Run commands from the app/package path in **Monorepo** (or **plan.md** **Touch m
 
 If a check needs services (DB, stack), say how the human starts them or mark the command as “CI only — human runs locally” and document in **plan.md** **Env deps** (harness attestation at Phase 3 exit if needed).
 
+### Verify — fast (per slice)
+
+Used by **`surf-phase3-verify`** `fast` and `bluesurf-tools/docs/agents/phase-3-manual.md` after each vertical-slice commit. Run from **Monorepo** / **Touch map** cwd.
+
+| Step | Command | When |
+| --- | --- | --- |
+| FILL: e.g. Lint | FILL: e.g. `pnpm exec eslint . --max-warnings 0` | every slice |
+| FILL: e.g. Typecheck | FILL: e.g. `pnpm exec tsc --noEmit` | every slice |
+| FILL: e.g. Targeted tests | FILL: e.g. `pnpm test -- path/to/changed.test.ts` or `—` | when tests exist for touched paths |
+
+If this table is empty or all `—`, agents fall back to **Commands** lint + typecheck + narrow tests. Prefer filling this table so Phase 3 stays consistent.
+
 ## Flaky tests
 
 | Policy | Value |

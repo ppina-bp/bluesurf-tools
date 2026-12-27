@@ -1,0 +1,43 @@
+# Implementation log — {{CODE}}
+
+<!-- Agent-maintained during Phase 3. Template: bluesurf-tools/templates/implementation-log.md.template -->
+<!-- Gate and verify subagents cross-check this file. Keep sections even when empty. -->
+
+```yaml
+ticket: {{CODE}}
+implementation_repo: FILL:absolute path set at Phase 3 start
+workstore: FILL:absolute path
+pr_target_branch: FILL:e.g. dev
+phase3_phase4_cycle: 0
+```
+
+## Slices
+
+| # | SHA | Subject | Req IDs | verify_fast |
+| --- | --- | --- | --- | --- |
+| 1 | | | | PASS/FAIL/skip |
+
+## Verify (fast)
+
+<!-- Paste surf-phase3-verify fast reports or manual command table per slice. -->
+
+## Verify (full)
+
+<!-- Paste surf-phase3-verify full report (## Phase 3 verify — PASS) before code-review. -->
+
+## Code review
+
+```text
+fixed_point: merge-base origin/FILL
+BLOCKER: 0
+HIGH: 0
+NIT: 0
+```
+
+## Phase 3 gate
+
+<!-- Paste surf-phase3-gate report (## Phase 3 gate — PASS) or phase-3-manual equivalent. -->
+
+## Notes
+
+<!-- plan_stale stops, env attestation, deferred requirements, failure-loop summaries. -->

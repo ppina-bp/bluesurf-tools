@@ -4,14 +4,14 @@ Phase 3 builds the ticket in the **implementation repo**: vertical slices with *
 
 Phase 3 **complete** is **not** ticket finished, **not** PR handoff, and **not** acceptance passed. Those are Phase 4 and Phase 5.
 
-**Ground truth:** Matt **implement** / **tdd** / **code-review** (immutable); Surf sequencing in **bluesurf-ticket**, this doc, and **plan.md** from Phase 2.
+**Ground truth:** Matt **implement** / **tdd** / **code-review** (immutable); Surf sequencing in **bluesurf-ticket**, **surf-phase3-orchestration** skill (Cursor Task prompts), this doc, and **plan.md** from Phase 2. Non-Cursor: [phase-3-manual.md](phase-3-manual.md).
 
 **Prerequisites:** [phase-2-plan.md](phase-2-plan.md) exit (`plan.md` signed off, no AGENTS.md `FILL` blockers).
 
 ## Phase 3 start
 
 1. Read `{workstore}/Tickets/{CODE}/plan.md` (**Requirements**, **Test seams**, **Touch map**, **Env deps**, **Approach**).
-2. Create or append `{workstore}/Tickets/{CODE}/implementation-log.md` (timestamp optional).
+2. Create `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML); append each slice, verify, review, and gate report.
 3. If any **Functional check** is `[browser]`, remind the human: dev server must run before **Phase 4** (per implementation repo **AGENTS.md** **Functional testing**). A failed health check blocks Phase 4, not Phase 3 exit.
 4. Work on a **feature branch** from **AGENTS.md**; cwd for commands = **Touch map** package(s) or **Monorepo** table.
 
@@ -70,7 +70,7 @@ Run **`surf-phase3-verify`** to execute **AGENTS.md** Verify commands ([Cursor c
 **Pass:** Report `## Phase 3 verify — PASS`. Append to **implementation-log.md**.  
 **Fail:** Fix, re-run verify; do not run **code-review** on a failed **full** verify.
 
-Non-Cursor harnesses: parent runs **Verify** commands manually and records them in **implementation-log.md**.
+Non-Cursor harnesses: follow [phase-3-manual.md](phase-3-manual.md) (same report markdown as the subagents).
 
 ## Phase 3 gate subagent (Cursor)
 
@@ -119,4 +119,4 @@ All must be true before saying **Phase 3 complete** and starting Phase 4 in the 
 
 When **functional-test** fails, its failure loop re-enters Phase 3 (max **3** full Phase 3→4 cycles): new slices/commits, full Verify, end **code-review**, then Phase 4 again. See [phase-4-functional-test.md](phase-4-functional-test.md).
 
-See **bluesurf-ticket** (Work ticket) and [`../design.md`](../design.md).
+See **bluesurf-ticket** (Work ticket), **surf-phase3-orchestration** skill, and [`../design.md`](../design.md).

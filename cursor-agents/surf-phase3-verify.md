@@ -41,8 +41,8 @@ Run every command with `implementation_repo` as logical root and **cwd** as the 
 
 ### `fast` mode
 
-1. If AGENTS.md documents an explicit **fast** / per-slice command under Verify or Phase 3 notes, run that.
-2. Else run, in order (skip rows with `FILL` or `—`):
+1. Run every row in **AGENTS.md** subsection **Verify — fast (per slice)** (skip `FILL` / `—`).
+2. If that subsection is missing or empty, run, in order (skip rows with `FILL` or `—`):
    - Lint command from **Commands** if present
    - Typecheck command if present
    - If `changed_paths` given and tests support file args, run targeted tests for those paths; else run smoke/unit only when documented as fast.

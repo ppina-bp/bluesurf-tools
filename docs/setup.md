@@ -126,6 +126,7 @@ bluesurf doctor
 
 test -f ~/.agents/skills/bluesurf-ticket/SKILL.md && echo "ticket skill ok"
 test -f ~/.agents/skills/functional-test/SKILL.md && echo "functional-test skill ok"
+test -f ~/.agents/skills/surf-phase3-orchestration/SKILL.md && echo "phase3 orchestration skill ok"
 test -f ~/.agents/skills/bluesurf-sprint/SKILL.md && echo "sprint skill ok"
 test -f ~/.agents/skills/bluesurf-sprint-review/SKILL.md && echo "sprint-review skill ok"
 test -f ~/.agents/skills/bluesurf-mine/SKILL.md && echo "mine skill ok"
