@@ -38,11 +38,27 @@ Document the same commands CI runs, or the closest local equivalent:
 | --- | --- | --- |
 | FILL: e.g. Lint + typecheck | FILL: e.g. `pnpm quality` | FILL: workflow/job name or `.github/workflows/…` |
 | FILL: e.g. Unit tests | FILL: e.g. `pnpm test` | FILL: |
-| FILL: optional | FILL: | FILL: |
+| FILL: optional (e.g. format) | FILL: | FILL: |
+| FILL: optional security (audit/SAST) | FILL: e.g. `pnpm audit` or `—` | FILL: or `—` |
 
-**Before** calling **implement** done (and again before **functional-test** if anything changed), run the **Verify** row commands from the app/package path in **Monorepo**. Fix failures; do not rely on CI to catch them first.
+**Phase 3 (Surf implement):** run a **fast subset** after each vertical-slice commit; run the **full** table once before **Phase 3 complete** (see `bluesurf-tools/docs/agents/phase-3-implement.md`). Re-run full **Verify** before **Phase 4** if anything changed after Phase 3 exit.
 
-If a check needs services (DB, stack), say how the human starts them or mark the command as “CI only — human runs locally.”
+Run commands from the app/package path in **Monorepo** (or **plan.md** **Touch map**). Fix failures; do not rely on CI to catch them first.
+
+If a check needs services (DB, stack), say how the human starts them or mark the command as “CI only — human runs locally” and document in **plan.md** **Env deps** (harness attestation at Phase 3 exit if needed).
+
+## Flaky tests
+
+| Policy | Value |
+| --- | --- |
+| Max local retries on failure | FILL: e.g. `1` |
+| Skip / quarantine | FILL: e.g. not allowed without note in plan.md and human ack |
+
+Agents must not mark Phase 3 complete while knowingly relying on a flaky test without following this policy.
+
+## Code review (Surf Phase 3)
+
+End-of-phase **code-review** labels findings **BLOCKER**, **HIGH**, or **NIT**. Phase 3 exit requires zero BLOCKER and zero HIGH. Details: `bluesurf-tools/docs/agents/phase-3-implement.md`.
 
 ## Functional testing (agents)
 
@@ -93,15 +109,18 @@ Defaults (override in the table or here if this repo differs):
 
 When working a ticket pulled with **bluesurf-ticket**:
 
-- Commit subject ends with the ticket key in parentheses: FILL: e.g. `(PRY-123)`.
-- Run **functional-test** after **implement**, in the same conversation.
-- Mark the ticket done only under **Ticket done**.
+- **Phases:** 2 plan → 3 implement → 4 functional-test → 5 PR handoff → **Ticket done** (`bluesurf ticket-done`).
+- Phase 3: **one commit per vertical slice**; every subject ends with FILL: e.g. `(PRY-123)`; say **Phase 3 complete** (not ticket finished).
+- Phase 4: **functional-test** in the **same turn** after Phase 3; say **Phase 4 complete / acceptance passed** (not handoff done).
+- Phase 5: push only when asked; open/update PR via **pr** skill.
+- Mark the ticket done only under **Ticket done** (after Phase 5 when gates require it).
+- Phase docs: `bluesurf-tools/docs/agents/phase-3-implement.md` through `phase-5-pr-handoff.md`.
 
 ## Ticket done
 
-This section is the only definition of when an agent may run `bluesurf ticket-done`. **bluesurf-ticket** reads it after functional-test passes, when the human asks to mark the ticket done, and after a commit-and-push on that ticket. Whether the workstore folder is deleted is controlled by config (`ticket.done.delete_folder`), not this table.
+This section is the only definition of when an agent may run `bluesurf ticket-done`. **bluesurf-ticket** reads it after **Phase 4** acceptance and **Phase 5** PR handoff when your gates require them, when the human asks to mark the ticket done, and after a commit-and-push on that ticket. Whether the workstore folder is deleted is controlled by config (`ticket.done.delete_folder`), not this table.
 
-Functional-test must already have passed. That gate lives in **bluesurf-ticket**; leave it out of the table.
+Phase 4 passing and Phase 5 PR existence are enforced in **bluesurf-ticket** / phase docs; leave them out of the table unless a row below needs them (e.g. PR merged).
 
 Commit, push, and merge follow **Agent git rules**. They count toward ticket-done only when a row below says so.
 

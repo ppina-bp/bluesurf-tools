@@ -14,9 +14,29 @@
 
 <!-- Bullet list. Explicit non-goals so agents do not expand scope. -->
 
+## Requirements
+
+<!-- Numbered IDs (R1, R2, …) — code-review Spec axis and slice commit bodies reference these. -->
+
+1. R1 — 
+
+## Touch map
+
+<!-- Packages/paths this ticket changes. Phase 3 Verify + cwd use this list. -->
+
+| Path / package | Role |
+| --- | --- |
+| <!-- e.g. apps/web --> | <!-- primary app --> |
+
+## Test seams
+
+<!-- Public boundaries for tdd in Phase 3. New seams need harness confirmation. -->
+
+- 
+
 ## Approach
 
-<!-- Ordered steps you will take in implement (files, seams, tests). -->
+<!-- Ordered steps you will take in Phase 3 implement (files, slices, order). -->
 
 ## Evidence
 
@@ -24,15 +44,21 @@
 
 ## Traceability
 
-| Source | Functional check # | Notes |
-| --- | --- | --- |
-| <!-- comment excerpt, AC line, or detail.md section --> | <!-- e.g. 1 --> | <!-- out of scope / deferred if not covered --> |
+| Source | Functional check # | Req ID | Notes |
+| --- | --- | --- | --- |
+| <!-- comment excerpt, AC line, or detail.md section --> | <!-- e.g. 1 --> | <!-- e.g. R1 --> | <!-- out of scope / deferred if not covered --> |
+
+## Env deps
+
+<!-- Services, CI-only Verify rows, env var names (not values). Phase 3: harness attestation if a Verify row cannot run locally. -->
+
+None
 
 ## Dependencies
 
 None
 
-<!-- Or: services, env var names (not values), feature flags, other ticket keys. -->
+<!-- Or: feature flags, other ticket keys (not duplicating Env deps). -->
 
 ## Security / migrations
 
@@ -55,13 +81,19 @@ None
 
 ## Verify
 
-<!-- Copy the Verify (CI and local gates) commands from the implementation repo AGENTS.md that you will run before implement is done. -->
+<!-- Copy the Verify (CI and local gates) commands from the implementation repo AGENTS.md that you will run before Phase 3 exit (full table). Note fast subset per slice in phase-3-implement.md. -->
+
+## Review baseline
+
+<!-- Default: merge-base with AGENTS.md PR target branch (e.g. dev). Phase 3 end code-review uses this diff. -->
+
+PR target branch: <!-- e.g. dev -->
 
 ## Preflight
 
 <!-- Phase 2 gates before implement (see docs/agents/phase-2-plan.md). -->
 
 - [ ] `plan.md` written and signed off
-- [ ] AGENTS.md **Verify**, **Functional testing**, and **Ticket done** have no `FILL` cells (hard block if any)
-- [ ] Dev server / health per AGENTS.md (human runs dev unless AGENTS.md says otherwise)
+- [ ] AGENTS.md **Verify**, **Functional testing**, **Ticket done**, and **Flaky tests** have no `FILL` cells (hard block if any)
+- [ ] If any Functional check is `[browser]`: human will run dev before Phase 4 (note URL from AGENTS.md)
 - [ ] Branch name and PR target noted (from AGENTS.md Environments & branches)

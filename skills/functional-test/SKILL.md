@@ -1,29 +1,29 @@
 ---
 name: functional-test
-description: Mandatory next step after implement and code-review on a bluesurf-ticket — same agent turn, no waiting for a new user prompt. Run harness AskQuestion for UI runner choice, then smoke matrix and harness-aware browser (Cursor integrated browser, Claude in Chrome, Codex browser MCP) or Playwright fallback; write report, screenshots, and manual-reproduction under the workstore Tickets/{code}/validation/. Also when the user asks for functional or acceptance testing on a Surf ticket.
+description: Phase 4 after Phase 3 complete on a bluesurf-ticket — same agent turn, no waiting for a new user prompt. Run harness AskQuestion for UI runner choice, then smoke matrix and harness-aware browser (Cursor integrated browser, Claude in Chrome, Codex browser MCP) or Playwright fallback; write report, screenshots, and manual-reproduction under the workstore Tickets/{code}/validation/. Not PR handoff (Phase 5) or ticket-done.
 ---
 
-Blue Surf acceptance layer after Matt Pocock **implement** (which already ran **tdd**, **code-review**, and **commit**). Hard gate for **bluesurf-ticket** complete.
+Blue Surf **Phase 4** acceptance after **Phase 3 complete** (vertical-slice commits, full Verify, end **code-review** with no BLOCKER/HIGH). Hard gate before **Phase 5** PR handoff and **ticket-done**.
 
-Do not edit Matt Pocock skills; this skill only adds Surf verification.
+Do not edit Matt Pocock skills; this skill only adds Surf verification. Phase doc: `docs/agents/phase-4-functional-test.md`.
 
-## Entry (same turn as implement)
+## Entry (same turn as Phase 3)
 
-When **bluesurf-ticket** step 2 (**implement**) just finished:
+When **bluesurf-ticket** step 3 (Phase 3) just finished with **Phase 3 complete**:
 
 1. **Do not stop.** Ending the turn after code-review without starting this skill is incorrect.
 2. **Do not ask in chat** which functional-test runner to use — use the harness question tool in **step 3** below.
-3. Read this skill and continue through **step 10** (or failure loop) before you treat the ticket as ready for complete.
+3. Read this skill and continue through **step 10** (or failure loop). Say **Phase 4 complete / acceptance passed** when done — not handoff done.
 
 ## Prerequisites
 
 Settled before you start:
 
 1. **Spec** — `{workstore}/Tickets/{code}/detail.md` plus `{workstore}/Tickets/{code}/plan.md` (especially **Functional checks**). Chat is not the source of truth if `plan.md` exists.
-2. **Implement done** — **implement** finished for this ticket (including its commit). **code-review** had no blocking/high findings (nits may remain).
-3. **Verify** — the implementation repo **AGENTS.md** **Verify (CI and local gates)** commands were run and passed (same bar as CI/actions). If that section is missing, ask the human to add it from `bluesurf-tools/templates/AGENTS.md.template`.
-4. **Dev server** — the human already runs the app. Read the implementation repo **AGENTS.md** (from `bluesurf-tools/templates/AGENTS.md.template` if missing, ask the human to add it). Use base URL, health endpoint, and auth from the **Functional testing** section. Fail fast if health check fails; tell the human to start dev per AGENTS.md.
-5. **Ticket key** — e.g. `PRY-XXX` (project code + number) for vault paths.
+2. **Phase 3 complete** — all slice commits on branch; **code-review** at merge-base vs PR target had no BLOCKER/HIGH (NIT may remain).
+3. **Verify** — full **AGENTS.md** **Verify** table passed at Phase 3 exit; re-run full Verify if anything changed since.
+4. **Dev server** — the human runs the app for `[browser]` checks. Read **AGENTS.md** **Functional testing**. Fail fast if health check fails; tell the human to start dev per AGENTS.md.
+5. **Ticket key** — e.g. `PRY-XXX` for workstore paths.
 6. **Validation folder** — workstore `Tickets/{code}/validation/` (create when saving artifacts).
 
 ## Process
@@ -32,7 +32,7 @@ Settled before you start:
 
 Run first when any **Functional checks** line is tagged `[smoke]` or `[HITL]`, or is untagged non-browser work. Skip to step 2 only when **every** check is `[browser]`.
 
-In the implementation workspace (current cwd):
+In the implementation workspace (use **plan.md** **Touch map** / **Monorepo** cwd):
 
 1. If `package.json` defines `test:smoke`, run it.
 2. Else if the plan names a CLI entry, run `--help` or the documented smoke command.
@@ -160,7 +160,7 @@ Write regardless of runner:
 
 Write `manual-reproduction.md` in the same `validation/` folder — human-runnable steps mirroring the run (prerequisites, numbered steps, expected results). Name the runner accurately (Cursor integrated browser, Claude in Chrome, Codex MCP name, computer use, or Playwright).
 
-Give a **brief summary in chat** and point to `manual-reproduction.md`.
+Give a **brief summary in chat**: **Phase 4 complete / acceptance passed**, and point to `manual-reproduction.md`.
 
 Done when `validation/report.md`, `validation/manual-reproduction.md`, and screenshots for the latest run exist in `validation/`.
 
@@ -169,13 +169,13 @@ Done when `validation/report.md`, `validation/manual-reproduction.md`, and scree
 On fail:
 
 1. Summarize failures (chat + update `validation/report.md`; keep or mark stale `manual-reproduction.md` until a passing rerun completes step 10).
-2. Call **implement** with **tdd** to fix, then **code-review** again (must reach no blockers). **implement** commits when it finishes.
-3. Re-run from step 1 (re-detect harness and browser in step 2 before asking in step 3).
+2. Re-enter **Phase 3** (`docs/agents/phase-3-implement.md`): **implement** + **tdd**, per-slice commits, full Verify, end **code-review** (no BLOCKER/HIGH).
+3. Re-run Phase 4 from step 1 (re-detect harness and browser in step 2 before asking in step 3).
 
-Stop after **3** full implement → functional cycles. Then stop and ask the human how to proceed.
+Stop after **3** full Phase 3→4 cycles. Then stop and ask the human how to proceed.
 
 ## Out of scope
 
 - Replacing unit/integration tests (**tdd** still owns those).
-- Git commit (**implement** owns commit unless follow-up fixes need a new commit before push).
-- Pushing, and running **ticket-done**. **Ticket done** in the implementation repo **AGENTS.md** is the gate list for ticket-done.
+- Git commit (**Phase 3** owns per-slice commits unless fixups before push).
+- **Phase 5** push/PR, and **ticket-done**. **Ticket done** in **AGENTS.md** is the gate list for ticket-done after Phase 5 when required.

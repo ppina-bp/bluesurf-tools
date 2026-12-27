@@ -5,14 +5,16 @@ description: >-
   bluesurf ticket (detail.md, pull.json, attachments), then Phase 2 plan.md
   before implement. Use for "surf/pull/grab PRY-XXX", /bluesurf-ticket, or work
   on a Surf ticket. Bugs Detected: diagnosing-bugs then plan.md, no grill.
-  Else grill vs implement (harness). Phase 2 writes plan.md with Functional
-  checks; orchestrates implement, functional-test (same turn), and complete
-  when AGENTS.md Ticket done gates pass. Commit/push only when the human asks.
+  Else grill vs implement (harness). Phases 3–5: implement (slice commits),
+  functional-test (same turn), PR handoff, ticket-done when AGENTS.md gates pass.
+  Commit/push only when the human asks.
 ---
 
-**CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`. **Phase 0** (`docs/agents/phase-0-ready.md`): prefer `bluesurf doctor --cwd <repo> --json` before the first pull in a repo; otherwise run doctor when pull fails or workstore/session is unclear. **Phase 1:** `docs/agents/phase-1-pull.md`. **Phase 2:** `docs/agents/phase-2-plan.md`; plan template `templates/plan.md.template`.
+**CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`.
 
-**Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill and **functional-test**.
+**Phase docs:** `docs/agents/phase-0-ready.md` through `phase-5-pr-handoff.md` in the **bluesurf-tools** package. Plan template: `templates/plan.md.template`.
+
+**Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill, phase docs, and **functional-test**.
 
 **Expired session:** if a command fails with "session expired", sign in again yourself; don't just tell the user to. Run `bluesurf login` from the CLI (allow up to 6 minutes). It opens a Chromium window and exits by itself once the user is signed in; no Enter needed. Tell the user to finish SSO in that window. When it prints `Signed in`, retry the original command once. If login exits non-zero (window closed or timed out), stop and tell the user.
 
@@ -35,7 +37,7 @@ If `warnings` includes `validation_dir_present`, acknowledge that re-pull left `
 
 Follow `docs/agents/phase-2-plan.md`. Write `{workstore}/Tickets/{code}/plan.md` from `templates/plan.md.template` (agent-written; no CLI in v1).
 
-**Start:** Read implementation repo **AGENTS.md** first; if **Verify**, **Functional testing**, or **Ticket done** has `FILL`, hard-block before grilling or diagnosing (same block before **implement**).
+**Start:** Read implementation repo **AGENTS.md** first; if **Verify**, **Functional testing**, **Flaky tests**, or **Ticket done** has `FILL`, hard-block before grilling or diagnosing (same block before Phase 3).
 
 **Grilling:** Keep grilling skill **content** (frontier, recommendations). Put **decisions** through the harness each round (`AskQuestion` / `AskUserQuestion`), not plain-chat polls. When the frontier is empty and the user confirms shared understanding, write `plan.md` — that confirmation is sign-off (no extra harness unless Security checklist items are checked).
 
@@ -47,26 +49,30 @@ Follow `docs/agents/phase-2-plan.md`. Write `{workstore}/Tickets/{code}/plan.md`
 
 ## Work ticket (grill or Bugs Detected)
 
-When implementing a pulled ticket in the **implementation repo** (keep dev running; document URL and auth in that repo's **AGENTS.md**):
+When implementing a pulled ticket in the **implementation repo**:
 
-1. **Plan** — `plan.md` already written in Phase 2; **functional-test** reads **Functional checks** from it.
-2. **implement** — run the **implement** skill to completion (it drives **tdd**, **code-review**, and **commit**). For this Surf ticket, the commit subject ends with `({code})`, e.g. `(PRY-123)`.
-3. **functional-test** — **same conversation, do not wait for a new user message.** As soon as step 2 finishes with code-review clear of blockers, read and follow **functional-test** immediately. Do not end your turn with only an implement/code-review summary. The developer chooses the UI runner via the **harness question tool** inside **functional-test** (not a plain-chat “which do you prefer?”). Hard gate; artifacts in `{workstore}/Tickets/{code}/validation/` (`report.md`, `manual-reproduction.md`, screenshots). On fail, follow **functional-test** failure loop (max 3 cycles), then repeat from step 2 as needed.
-4. **Complete** — after step 3 passes, follow **Complete**. Run ticket-done only when **AGENTS.md** **Ticket done** says every gate is true.
+1. **Plan** — `plan.md` from Phase 2; Phase 4 reads **Functional checks**; Phase 3 reads **Requirements**, **Test seams**, **Touch map**, **Env deps**.
+2. **Phase 3 — implement** — Follow `docs/agents/phase-3-implement.md`. Run Matt **implement** (drives **tdd** and end **code-review**). Surf overrides: **one commit per vertical slice** with subject ending `({code})` and body citing plan **Requirement** IDs; full **Verify** before **Phase 3 complete**. Say **Phase 3 complete** in chat — not ticket finished or handoff done.
+3. **Phase 4 — functional-test** — **Same conversation, same turn** after Phase 3. Read and follow **functional-test** immediately. No turn that ends with only implement/review summary. Harness runner question inside **functional-test**. Artifacts in `{workstore}/Tickets/{code}/validation/`. Say **Phase 4 complete / acceptance passed** when done.
+4. **Phase 5 — PR handoff** — When the human is ready, follow `docs/agents/phase-5-pr-handoff.md`: push only when asked (**commit and push** = push permission); **pr** skill; keep slice commits unless human asks to squash.
+5. **Complete** — `bluesurf ticket-done` only when **Phase 4** passed, **Phase 5** PR exists if your process requires it, and every **AGENTS.md** **Ticket done** gate is true.
 
-Do not delete the vault folder until **functional-test** has passed and every **Ticket done** gate is true.
+On Phase 4 fail: **functional-test** failure loop (max 3 cycles) → re-enter Phase 3.
 
-**One chat for this ticket:** pull → Phase 2 plan → implement → functional-test → complete. Do not start a new chat after code-review; the harness runner question is part of this session.
+Do not delete the workstore folder until **Ticket done** gates pass and ticket-done succeeds (config may delete folder).
+
+**One chat for this ticket:** Phase 1 pull → Phase 2 plan → Phase 3 → Phase 4 → Phase 5 → complete when gates allow. Do not start a new chat after Phase 3 code-review; Phase 4 starts in that turn.
 
 ## Complete
 
 **Complete** runs `bluesurf ticket-done` when **AGENTS.md** **Ticket done** gates are true. Whether the workstore folder is deleted is config (`ticket.done.delete_folder`); check with `bluesurf config get ticket.done.delete_folder` when unclear.
 
-When functional-test has just passed, the human asks to mark the ticket done, or the human says to commit and push:
+When the human asks to mark the ticket done, or says **commit and push**:
 
 1. Take the ticket key (the one just pulled, or the one they name).
 2. If they said commit and push: commit any uncommitted fixes with `({code})` on the subject, then push the implementation repo branch. That phrase is push permission for this ticket. It does not by itself run ticket-done.
-3. If **functional-test** has not passed, run it before ticket-done. A push they already asked for in step 2 stays a push.
-4. Read **Ticket done** in the implementation repo **AGENTS.md**. If the file, the section, or any cell is still `FILL`, stop and ask the human to fill it from `bluesurf-tools/templates/AGENTS.md.template`. Leave the vault folder in place.
-5. When functional-test has passed and every gate in that section is true: `bluesurf ticket-done PRY-XXX` (with `--cwd` when needed).
-6. Done when ticket-done succeeds. If `delete_folder` is true, `Tickets/PRY-XXX/` should be gone. If a gate is still false, name that gate and leave the workstore folder in place.
+3. If **Phase 4** has not passed, run **functional-test** before ticket-done.
+4. If **Phase 5** PR is required by **Ticket done** or team practice, complete Phase 5 before ticket-done.
+5. Read **Ticket done** in the implementation repo **AGENTS.md**. If the file, the section, or any cell is still `FILL`, stop and ask the human to fill it from `bluesurf-tools/templates/AGENTS.md.template`. Leave the workstore folder in place.
+6. When Phase 4 has passed, Phase 5 satisfied when required, and every gate in that section is true: `bluesurf ticket-done PRY-XXX` (with `--cwd` when needed).
+7. Done when ticket-done succeeds. If `delete_folder` is true, `Tickets/PRY-XXX/` should be gone. If a gate is still false, name that gate and leave the workstore folder in place.

@@ -12,7 +12,7 @@ Phase 2 turns pulled Surf material into a **durable contract** before any produc
 
 ## Phase 2 start — AGENTS preflight (early)
 
-As soon as Phase 2 begins (before grilling, diagnosing, or drafting `plan.md`), read the implementation repo **AGENTS.md**. If **Verify**, **Functional testing**, or **Ticket done** is missing or any cell is `FILL`, **stop** and send the human to `bluesurf-tools/templates/AGENTS.md.template` or **wizard**. Do not spend grill rounds on a ticket you cannot verify or close.
+As soon as Phase 2 begins (before grilling, diagnosing, or drafting `plan.md`), read the implementation repo **AGENTS.md**. If **Verify**, **Functional testing**, **Flaky tests**, or **Ticket done** is missing or any cell is `FILL`, **stop** and send the human to `bluesurf-tools/templates/AGENTS.md.template` or **wizard**. Do not spend grill rounds on a ticket you cannot verify or close.
 
 Re-check the same sections immediately before Phase 3; the hard block still applies at implement time.
 
@@ -44,14 +44,19 @@ Use the template headings. When a section does not apply, write **`None`** (Depe
 | --- | --- |
 | Summary | Always |
 | In scope / Out of scope | Always |
+| Requirements | Always — numbered IDs (`R1`, `R2`, …) for Spec review and slice commits |
+| Touch map | Always — packages/paths; Phase 3 cwd and Verify |
+| Test seams | Always — public boundaries for **tdd** (harness only for new seams) |
 | Approach | Always |
 | Evidence | Always when attachments exist under `attachments/` |
-| Traceability | Always — table mapping Source → Functional check # |
+| Traceability | Always — Source → Functional check # → Req ID |
+| Env deps | Always (`None` if empty) — services, CI-only Verify, attestation rules |
 | Dependencies | Always (`None` if empty) |
 | Security / migrations | Always — checklist; harness confirm if any box checked |
 | Repro | When `next_step` was `diagnose` |
 | Functional checks | Always — numbered, observable pass/fail |
-| Verify | Always — commands from implementation repo **AGENTS.md** |
+| Verify | Always — full table from implementation repo **AGENTS.md** |
+| Review baseline | Always — PR target branch (default merge-base for Phase 3 review) |
 | Preflight | Always — Phase 2 gates checklist |
 
 ### Traceability (Bugs Detected)
@@ -110,7 +115,7 @@ If Security / migrations has any box checked, harness-confirm with the human bef
 
 ## AGENTS.md preflight (hard block)
 
-Same bar as **Phase 2 start** above. Before starting **implement**, confirm again that **Verify**, **Functional testing**, and **Ticket done** have no `FILL` cells. If anything regressed, stop and ask the human to fill from `bluesurf-tools/templates/AGENTS.md.template` (or **wizard** for auth capture). Do not start Phase 3.
+Same bar as **Phase 2 start** above. Before starting **implement**, confirm again that **Verify**, **Functional testing**, **Flaky tests**, and **Ticket done** have no `FILL` cells. If anything regressed, stop and ask the human to fill from `bluesurf-tools/templates/AGENTS.md.template` (or **wizard** for auth capture). Do not start Phase 3.
 
 ## Bugs Detected — repo edits before `plan.md`
 
@@ -147,7 +152,7 @@ All must be true:
 - [ ] If `pull.json` has `plan_stale`, plan revised after re-pull
 - [ ] **Read-back in chat** — three bullets (scope, approach, how you will verify) plus the absolute path to `plan.md`
 
-Then proceed to Phase 3 (**implement** skill in **bluesurf-ticket** Work ticket).
+Then proceed to Phase 3: [`phase-3-implement.md`](phase-3-implement.md) (**bluesurf-ticket** Work ticket).
 
 ## Agent must not (Phase 2)
 

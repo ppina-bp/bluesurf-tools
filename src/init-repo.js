@@ -15,7 +15,7 @@ description: Bluesurf project verify commands
 alwaysApply: false
 ---
 
-Run the commands in **AGENTS.md** (Verify section) before marking implement done.
+Run **AGENTS.md** **Verify** per Phase 3 (fast subset per slice, full table before Phase 3 complete). See \`bluesurf-tools/docs/agents/phase-3-implement.md\`.
 Use \`bluesurf\` for Surf ticket workflows; workstore paths follow \`.surf/project.toml\`.
 `;
 

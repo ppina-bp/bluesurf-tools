@@ -77,6 +77,6 @@ Agents should treat `next_step` as the harness routing hint, then **stop**. Do n
 
 ## Next phase
 
-Phase 2 — Plan: [`phase-2-plan.md`](phase-2-plan.md) (`plan.md`, sign-off, Functional checks).
+Phase 2 — Plan: [`phase-2-plan.md`](phase-2-plan.md) (`plan.md`, sign-off, Functional checks). Later phases: [`phase-3-implement.md`](phase-3-implement.md) → [`phase-4-functional-test.md`](phase-4-functional-test.md) → [`phase-5-pr-handoff.md`](phase-5-pr-handoff.md).
 
 See **bluesurf-ticket** skill (Pull section) and `docs/cli-spec.md`.
