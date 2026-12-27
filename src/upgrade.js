@@ -2,7 +2,7 @@ import os from "node:os";
 import { readFile } from "node:fs/promises";
 import { packageRoot, globalConfigPath, pathExists } from "./paths.js";
 import { loadMergedConfig } from "./config/load.js";
-import { linkBlueSurfSkills, HARNESS_ORDER } from "./setup.js";
+import { linkBlueSurfSkills, linkCursorAgents, HARNESS_ORDER } from "./setup.js";
 import { installMcpForHarnesses } from "./mcp/install.js";
 import { readTomlFile } from "./config/toml.js";
 
@@ -20,7 +20,9 @@ export async function runUpgrade({ home = os.homedir(), withMatt = false } = {})
   const { config } = await loadMergedConfig({ home });
   const skillsRoot = config.skills?.source?.trim() || packageRoot();
   await linkBlueSurfSkills({ repoRoot: skillsRoot, home, harnesses });
+  const cursorAgents = await linkCursorAgents({ repoRoot: skillsRoot, home, harnesses });
   notes.push(`Refreshed skill symlinks from ${skillsRoot}`);
+  if (cursorAgents.length) notes.push(`Refreshed Cursor agents: ${cursorAgents.join(", ")}`);
   const mcpPaths = await installMcpForHarnesses({ home, harnesses });
   for (const filePath of mcpPaths) {
     notes.push(`Refreshed MCP config: ${filePath}`);

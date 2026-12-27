@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { globalConfigPath } from "../src/paths.js";
 import { readTomlFile } from "../src/config/toml.js";
 import { writeTomlFile } from "../src/config/toml.js";
-import { linkBlueSurfSkills, setup } from "../src/setup.js";
+import { linkBlueSurfSkills, linkCursorAgents, setup } from "../src/setup.js";
 
 const RULES = {
   "no-push-until-i-say-so.md": `---
@@ -93,6 +93,9 @@ describe("setup", () => {
     await mkdir(path.join(repoRoot, "skills", "bluesurf-mine"), { recursive: true });
     await mkdir(path.join(repoRoot, "skills", "functional-test"), { recursive: true });
     await mkdir(path.join(repoRoot, "skills", "other-skill"), { recursive: true });
+    await mkdir(path.join(repoRoot, "cursor-agents"), { recursive: true });
+    await writeFile(path.join(repoRoot, "cursor-agents", "surf-phase3-gate.md"), "---\nname: surf-phase3-gate\n---\n");
+    await writeFile(path.join(repoRoot, "cursor-agents", "surf-phase3-verify.md"), "---\nname: surf-phase3-verify\n---\n");
     await mkdir(path.join(repoRoot, "rules"), { recursive: true });
     await writeFile(path.join(repoRoot, "skills", "bluesurf-ticket", "SKILL.md"), "# ticket\n");
     await writeFile(path.join(repoRoot, "skills", "bluesurf-mine", "SKILL.md"), "# mine\n");
@@ -120,8 +123,21 @@ describe("setup", () => {
     assert.equal(await readlink(path.join(home, ".cursor", "skills", "bluesurf-ticket")), ticket);
     assert.equal(await readlink(path.join(home, ".claude", "skills", "bluesurf-mine")), mine);
     assert.equal(await readlink(path.join(home, ".agents", "skills", "bluesurf-ticket")), ticket);
+    assert.equal(
+      await readlink(path.join(home, ".cursor", "agents", "surf-phase3-gate.md")),
+      path.join(repoRoot, "cursor-agents", "surf-phase3-gate.md"),
+    );
     await assert.rejects(lstat(path.join(home, ".codex", "skills", "bluesurf-ticket")));
     await assert.rejects(lstat(path.join(home, ".cursor", "skills", "other-skill")));
+  });
+
+  it("linkCursorAgents links only when cursor harness is selected", async () => {
+    const linked = await linkCursorAgents({ repoRoot, home, harnesses: ["codex"] });
+    assert.deepEqual(linked, []);
+    await assert.rejects(lstat(path.join(home, ".cursor", "agents", "surf-phase3-gate.md")));
+
+    const names = await linkCursorAgents({ repoRoot, home, harnesses: ["cursor"] });
+    assert.deepEqual(names, ["surf-phase3-gate", "surf-phase3-verify"]);
   });
 
   it("linkBlueSurfSkills links every bluesurf-* directory including new skills", async () => {

@@ -53,7 +53,7 @@ Routing:
 
 Main flow after grilling: if a question needs a runnable answer, `prototype` (with `handoff`). If multi-session, `to-spec` then `to-tickets`, then `implement` each ticket in a fresh chat. If single-session, `implement` here. `implement` drives `tdd`, then `code-review`, then commit only if I asked. Never push unless I explicitly asked to push.
 
-Matt Pocock skills are immutable — do not edit them. On a pulled Surf ticket, `bluesurf-ticket` runs Phase 3 (`phase-3-implement.md`: slice commits, Verify, code-review), then in the **same turn** Phase 4 `functional-test`, then Phase 5 PR when asked. Say **Phase 3 complete** / **Phase 4 complete** — not ticket finished until `ticket-done` gates pass.
+Matt Pocock skills are immutable — do not edit them. On a pulled Surf ticket, `bluesurf-ticket` runs Phase 3 (`phase-3-implement.md`: slice commits, code-review). On Cursor: Task `surf-phase3-verify` `full` before review; `surf-phase3-gate` (PASS) after review. Then in the **same turn** Phase 4 `functional-test`, then Phase 5 PR when asked. Say **Phase 3 complete** / **Phase 4 complete** — not ticket finished until `ticket-done` gates pass.
 
 Keep grill → spec → tickets in one chat. For `bluesurf-ticket`: one chat through Phase 4; do not open a new chat between Phase 3 review and `functional-test`.
 

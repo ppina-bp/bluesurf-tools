@@ -54,6 +54,37 @@ Log each full Verify run in **implementation-log.md**.
 
 Append review outcome to **implementation-log.md**.
 
+## Phase 3 verify subagent (Cursor)
+
+Run **`surf-phase3-verify`** to execute **AGENTS.md** Verify commands ([Cursor custom subagents](https://cursor.com/docs/subagents)).
+
+**Install:** `bluesurf setup --cursor` / `bluesurf upgrade` symlinks `cursor-agents/*.md` → `~/.cursor/agents/`.
+
+| When | Task `mode` |
+| --- | --- |
+| After each vertical-slice commit (optional but recommended) | `fast` — include `changed_paths` when known |
+| Once all slices done, **before** end-of-phase **code-review** | `full` — every runnable **Verify** row |
+
+**Prompt fields:** `ticket_code`, `implementation_repo`, `workstore`, `mode`.
+
+**Pass:** Report `## Phase 3 verify — PASS`. Append to **implementation-log.md**.  
+**Fail:** Fix, re-run verify; do not run **code-review** on a failed **full** verify.
+
+Non-Cursor harnesses: parent runs **Verify** commands manually and records them in **implementation-log.md**.
+
+## Phase 3 gate subagent (Cursor)
+
+After **full** verify **PASS** and **code-review** clear (zero BLOCKER/HIGH), run read-only **`surf-phase3-gate`** — **same turn** as Phase 4.
+
+**How:** Task `subagent_type: "surf-phase3-gate"` with:
+
+- `ticket_code`, `implementation_repo`, `workstore`, `pr_target_branch`
+- `verify_report` — paste full **`surf-phase3-verify`** (`mode: full`) output
+- `review_gate_attestation` — `BLOCKER: 0 | HIGH: 0 | NIT: n`, merge-base used
+
+**Pass:** `## Phase 3 gate — PASS`, no blockers; append gate table to **implementation-log.md**.  
+**Fail:** Fix, re-run verify and/or review as needed; do not start **functional-test**.
+
 ## Re-pull / `plan_stale` during Phase 3
 
 **Hard stop.** Do not continue slices on a stale plan.
@@ -68,10 +99,12 @@ All must be true before saying **Phase 3 complete** and starting Phase 4 in the 
 
 - [ ] Every in-scope **Requirement** in `plan.md` implemented (or explicitly deferred in chat + plan)
 - [ ] **Test seams** covered by tests at agreed boundaries
-- [ ] Fast Verify after each slice; **full** Verify table passed
+- [ ] Fast Verify after each slice (`surf-phase3-verify` `fast` on Cursor, or parent); **full** verify passed (`surf-phase3-verify` `full` or manual)
 - [ ] All slice commits on branch; subjects end with `({CODE})`; bodies cite requirement IDs
 - [ ] **code-review** at merge-base vs PR target: no BLOCKER/HIGH
 - [ ] **implementation-log.md** updated (slices, Verify, review)
+- [ ] **`surf-phase3-verify` `full`** PASS (Cursor Task) or manual Verify logged
+- [ ] **`surf-phase3-gate`** PASS (Cursor Task) with `verify_report` pasted
 - [ ] Chat: **“Phase 3 complete”** — then immediately read and run **functional-test** (do not end the turn)
 
 ## Agent must not (Phase 3)

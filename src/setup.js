@@ -102,6 +102,7 @@ export async function setup({
   await runStep(run, "npx", mattPocockArgs(harnesses, skillsCli), repoRoot, onStep, "Installing Matt Pocock skills");
   const skillsRoot = skillsRepoRoot ?? repoRoot;
   const skills = await linkBlueSurfSkills({ repoRoot: skillsRoot, home, harnesses });
+  const cursorAgents = await linkCursorAgents({ repoRoot: skillsRoot, home, harnesses });
   const mcpPaths = await installMcpForHarnesses({ home, harnesses });
   for (const filePath of mcpPaths) {
     warnings.push(`Registered Surf MCP: ${filePath}`);
@@ -109,7 +110,7 @@ export async function setup({
   await installRules({ repoRoot, home, harnesses, warnings });
   await removeHarnessInstall({ repoRoot: skillsRoot, home, harnesses: answers.removedHarnesses });
   const loggedIn = await loginIfNeeded({ repoRoot, run, home });
-  return { harnesses, warnings, loggedIn, skills };
+  return { harnesses, warnings, loggedIn, skills, cursorAgents };
 }
 
 function mattPocockArgs(harnesses, skillsCli) {
@@ -205,6 +206,9 @@ async function removeHarnessInstall({ repoRoot, home, harnesses }) {
     for (const fileName of RULE_FILES) {
       await rm(path.join(home, ".cursor", "rules", fileName.replace(/\.md$/, ".mdc")), { force: true });
     }
+    for (const file of await listCursorAgents(repoRoot)) {
+      await unlinkIfSymlink(path.join(home, ".cursor", "agents", file));
+    }
   }
   if (harnesses.includes("codex")) await stripManagedFile(path.join(home, ".codex", "AGENTS.md"));
   if (harnesses.includes("claude")) await stripManagedFile(path.join(home, ".claude", "CLAUDE.md"));
@@ -286,6 +290,32 @@ export async function listBlueSurfSkills(repoRoot) {
     )
     .map((entry) => entry.name)
     .sort();
+}
+
+export async function listCursorAgents(repoRoot) {
+  const dir = path.join(repoRoot, "cursor-agents");
+  try {
+    const entries = await readdir(dir, { withFileTypes: true });
+    return entries.filter((entry) => entry.isFile() && entry.name.endsWith(".md")).map((entry) => entry.name).sort();
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
+
+/** Symlink cursor-agents/*.md into ~/.cursor/agents/ when Cursor is enabled. */
+export async function linkCursorAgents({ repoRoot, home, harnesses }) {
+  if (!harnesses.includes("cursor")) return [];
+  const files = await listCursorAgents(repoRoot);
+  const names = [];
+  for (const file of files) {
+    const target = path.join(repoRoot, "cursor-agents", file);
+    const dest = path.join(home, ".cursor", "agents", file);
+    await assertSkillLinkable(dest);
+    await linkSkill(dest, target);
+    names.push(file.replace(/\.md$/, ""));
+  }
+  return names;
 }
 
 /** Symlink every bluesurf-* skill from this repo into ~/.agents/skills and selected harnesses. */
