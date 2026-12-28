@@ -1,0 +1,33 @@
+# Validation report — {{CODE}} — run-{{NNN}}
+
+## Summary
+
+<!-- PASS or FAIL; one paragraph -->
+
+## Harness and runner
+
+<!-- Cursor / Claude / Codex; detection notes; chosen runner -->
+
+## Smoke commands
+
+<!-- CLI from step 1 -->
+
+## Coverage matrix
+
+| Check # | Tags | Req | Result | Evidence |
+| --- | --- | --- | --- | --- |
+| 1 | [smoke] | R1 | PASS | — |
+
+## Failures
+
+<!-- None or bullet list with links to screenshots/traces -->
+
+## Recordings
+
+| Check # | File | Waiver |
+| --- | --- | --- |
+| 2 | recordings/check-02.webm | — |
+
+## Exploration (≤3 steps)
+
+<!-- Optional ad-hoc intents after scripted checks; gaps → plan.md -->

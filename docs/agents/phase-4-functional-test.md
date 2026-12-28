@@ -1,6 +1,6 @@
 # Phase 4 — Functional-test (agentic SDLC)
 
-Phase 4 is Surf **acceptance**: run **Functional checks** from `plan.md`, write artifacts under `{workstore}/Tickets/{CODE}/validation/`, and exit with **Phase 4 complete / acceptance passed**.
+Phase 4 is Surf **acceptance**: QA-shaped execution of **Functional checks** from `plan.md` (happy + negative), rich evidence under `{workstore}/Tickets/{CODE}/validation/run-NNN/`, and exit with **Phase 4 complete / acceptance passed**.
 
 That is **still not** PR handoff (Phase 5) or `bluesurf ticket-done`.
 
@@ -16,28 +16,48 @@ When Phase 3 checklist is satisfied:
 2. Human must have dev running when checks include `[browser]`; fail fast on health check per **AGENTS.md**.
 3. If anything changed after Phase 3’s last full Verify, re-run **Verify** before acceptance steps.
 
-Follow **functional-test** skill steps 1–10 (smoke matrix, harness runner question, browser/Playwright, `report.md`, `manual-reproduction.md`, screenshots).
+## Run layout
+
+| Path | Purpose |
+| --- | --- |
+| `validation/run-NNN/` | One Phase 4 attempt; **NNN** matches `implementation-log` **phase3_phase4_cycle** when incremented |
+| `validation/latest-run.txt` | Single line: `run-NNN` pointer to the latest attempt |
+| `validation/run-NNN/report.md` | Structured report (see skill) |
+| `validation/run-NNN/manual-reproduction.md` | Human-runnable replay |
+| `validation/run-NNN/surf-comment-draft.md` | Phase 4 comment draft (YAML `attach_paths` + body); preview only |
+| `validation/run-NNN/comment-preview.txt` | Output of `bluesurf comment` preview (no `--yes`) |
+| `validation/escalation.md` | After 3 failed cycles when human chooses split ticket |
+
+Artifacts inside each run: `screenshots/`, `recordings/` (webm/mp4 when required).
 
 ## Phase 4 exit
 
-- All applicable **Functional checks** pass.
-- `validation/report.md`, `manual-reproduction.md`, and screenshots for the latest run exist.
-- Chat: **“Phase 4 complete / acceptance passed”** — then proceed to Phase 5 when the human is ready for PR handoff (**bluesurf-ticket** Work ticket step 4).
+- All applicable **Functional checks** pass (including `[negative]` / **Expect fail:** outcomes).
+- Recordings: required for passing **`[browser]`** checks without `[negative]` unless waived in **report.md** (reason + screenshot substitute).
+- Bounded **exploration** (≤3 user-intent steps) documented; gaps filed in `plan.md` before next Phase 3 loop if needed.
+- `implementation-log.md` **Phase 4 runs** row appended.
+- `surf-comment-draft.md` + `comment-preview.txt` exist; **do not publish** (Phase 5).
+- Chat: **“Phase 4 complete / acceptance passed”** — then proceed to Phase 5 when the human is ready (**bluesurf-ticket** Work ticket step 4).
 
 ## Failure loop
 
 On fail:
 
-1. Update `validation/report.md`; summarize in chat.
-2. Re-enter [phase-3-implement.md](phase-3-implement.md) (**implement** + **tdd**, per-slice commits, Verify, end **code-review**).
-3. Re-run Phase 4 from **functional-test** step 1.
+1. Update `validation/run-NNN/report.md`; summarize in chat; append **implementation-log** row as FAIL.
+2. Update `plan.md` **only** when the gap is a missing/wrong scenario (new Functional check or Req), not for pure code typos.
+3. Re-enter [phase-3-implement.md](phase-3-implement.md) (**implement** + **tdd**, per-slice commits, Verify, end **code-review**).
+4. Re-run Phase 4 from **functional-test** step 0 (new `run-NNN`, increment cycle).
 
-Stop after **3** full Phase 3→4 cycles; ask the human how to proceed.
+After **3** full Phase 3→4 cycles: harness **AskQuestion** — **split new Surf ticket** (write `validation/escalation.md`, human files ticket) / **continue same ticket** / **defer in Traceability**.
 
 ## Agent must not (Phase 4)
 
 - Call ticket finished or handoff done
 - Run `bluesurf ticket-done` (Phase 5 PR + **Ticket done** gates first)
-- Push or open PR unless Phase 5 and human permission apply
+- Push, open PR, or **`bluesurf comment --yes`** (draft + preview only)
 
 See **functional-test** skill and **bluesurf-ticket**.
+
+Report section template: [`../../templates/validation-report.md.template`](../../templates/validation-report.md.template).
+
+Comment attachment spike: [spike-comment-attach.md](spike-comment-attach.md).

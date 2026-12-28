@@ -90,7 +90,7 @@ Auth is a cookie session after `POST /api/login` (the SPA does this; **we do not
 | `moveWorkItemOnBoard(id, statusId, position)` | `POST /api/WorkItem/{workItemId}/moveOnBoard/{statusId}/{position}` | No body. `position` is the slot in the target column (UI drops sent 2 and 3; we send 0 = top). Returns the updated work item. Captured 2026-09-28 moving RLD-387 and RLD-388. |
 | `listProjectTags(projectId)` | `GET /api/projectTag?projectId={uuid}` | Project tag catalog (`id`, `name`, …). |
 | `setWorkItemTag(workItemId, tagId, add)` | `POST /api/WorkItem/{workItemId}/tag/{tagId}/{true\|false}` | `true` adds, `false` removes. Returns updated work item. Captured 2026-12-09. |
-| `publishWorkItemComment(workItemId, html)` | `POST /api/WorkItem/{workItemId}/comment` | Multipart field `comment` = `JSON.stringify({ comment: html })`. No files in v1. Captured 2026-12-09. |
+| `publishWorkItemComment(workItemId, html, files?)` | `POST /api/WorkItem/{workItemId}/comment` | Multipart: `comment` = `JSON.stringify({ comment: html })`; file parts use field name from spike (`BLUESURF_COMMENT_FILE_FIELD`, default `files`). CLI: `bluesurf comment --attach`, `--attach-validation-dir`. Capture: [agents/spike-comment-attach.md](agents/spike-comment-attach.md). |
 | project hub | SignalR `wss://…/api/hub/projectHub` | After a move the UI invokes `JoinGroup [code]` then `ProjectUpdated [code, workItemId]` so other open boards refresh. |
 
 Kanban filter body (empty arrays mean “all”):

@@ -11,6 +11,10 @@ import {
   toTicketNote,
 } from "./model.js";
 import { plainTextToCommentHtml } from "./plain-comment.js";
+import {
+  buildCommentMultipartFields,
+  loadAttachmentPayloads,
+} from "./comment-attachments.js";
 import { planTagChanges } from "./tag-plan.js";
 
 const emptyKanbanFilter = {
@@ -185,26 +189,30 @@ export function createClient({ request, postMultipart, origin = "https://surf.bl
       }
       return item;
     },
-    async planComment(code, plainText) {
+    async planComment(code, plainText, { attachmentPaths = [] } = {}) {
       const { projectCode } = parseTicketKey(code);
       const html = plainTextToCommentHtml(plainText);
       const item = await this.getWorkItem(code);
       const excerpt = plainText.trim().replace(/\s+/g, " ").slice(0, 160);
+      const payloads = await loadAttachmentPayloads(attachmentPaths);
       return {
         code,
         projectCode,
         workItemId: item.id,
         html,
         excerpt,
+        attachmentPaths: payloads.map((p) => p.absolutePath),
+        attachmentNames: payloads.map((p) => p.name),
+        _payloads: payloads,
       };
     },
     async publishComment(plan) {
       if (typeof postMultipart !== "function") {
         throw new Error("publishComment requires a session client with multipart support");
       }
-      return postMultipart(`/api/WorkItem/${plan.workItemId}/comment`, {
-        comment: JSON.stringify({ comment: plan.html }),
-      });
+      const payloads = plan._payloads ?? (await loadAttachmentPayloads(plan.attachmentPaths ?? []));
+      const fields = buildCommentMultipartFields({ comment: plan.html }, payloads);
+      return postMultipart(`/api/WorkItem/${plan.workItemId}/comment`, fields);
     },
     getMyDailyReport(date) {
       return api("GET", `/api/effort/myDailyReport/${date}`);

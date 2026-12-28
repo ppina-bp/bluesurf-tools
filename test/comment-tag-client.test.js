@@ -26,6 +26,37 @@ describe("comment and tag client", () => {
     assert.equal(calls[0].fields.comment, JSON.stringify({ comment: plan.html }));
   });
 
+  it("publishes a comment with file attachments in multipart", async () => {
+    const calls = [];
+    const postMultipart = async (path, fields) => {
+      calls.push({ path, fields });
+      return { id: "wi-1" };
+    };
+    const api = createClient({
+      request: async (method, path) => {
+        if (path === "/api/workItem/RLD-3") {
+          return { id: "wi-1", projectId: "proj-1" };
+        }
+        throw new Error(`unexpected ${method} ${path}`);
+      },
+      postMultipart,
+    });
+    const plan = await api.planComment("RLD-3", "See attach", {
+      attachmentPaths: [],
+    });
+    plan._payloads = [
+      {
+        absolutePath: "/tmp/a.png",
+        name: "a.png",
+        mimeType: "image/png",
+        buffer: Buffer.from("png"),
+      },
+    ];
+    await api.publishComment(plan);
+    assert.ok(calls[0].fields.files);
+    assert.equal(calls[0].fields.files.name, "a.png");
+  });
+
   it("applies tag changes in remove-then-add order", async () => {
     const calls = [];
     const api = createClient({

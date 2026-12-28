@@ -89,6 +89,7 @@ Preview team-visible writes, then `--yes` (skills must confirm first).
 
 ```bash
 bluesurf comment RLD-388 "Shipped to staging for QA"
+bluesurf comment RLD-388 --body-file validation/run-001/surf-comment-draft.md --attach-validation-dir validation/run-001
 bluesurf tag RLD-388 --add Loader --remove "Old Tag"
 ```
 

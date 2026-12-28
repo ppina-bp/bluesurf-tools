@@ -46,7 +46,8 @@ Use the template headings. When a section does not apply, write **`None`** (Depe
 | In scope / Out of scope | Always |
 | Requirements | Always — numbered IDs (`R1`, `R2`, …) for Spec review and slice commits |
 | Touch map | Always — packages/paths; Phase 3 cwd and Verify |
-| Test seams | Always — public boundaries for **tdd** (harness only for new seams) |
+| Test seams | Always — table with **Covers Req** per seam (**tdd** / unit layer) |
+| UI surface | Always — `api_consumes_ui`, **Touched API → UI flow** (browser coupling gate) |
 | Approach | Always |
 | Evidence | Always when attachments exist under `attachments/` |
 | Traceability | Always — Source → Functional check # → Req ID |
@@ -78,10 +79,16 @@ Every row in `## Comments` must appear in the Traceability table with a Function
 
 Each numbered check must be executable without invention:
 
-1. **Type** — suffix one of `[smoke]`, `[browser]`, or `[HITL]` (helps **functional-test** choose smoke matrix vs UI runner vs human loop).
+1. **Type** — one primary tag: `[smoke]`, `[browser]`, or `[HITL]`. Optional modifier: `[negative]` (stack after primary, e.g. `[browser][negative]`).
 2. **Steps** — what to do (navigate, call API, run script).
 3. **Signal** — command, URL, selector, or exit code to observe.
-4. **Pass** — exact expected outcome.
+4. **Pass** — exact expected outcome. For `[negative]`, pass line **must** start with **`Expect fail:`** (observable error UI, status code, or message).
+
+Group **Happy path** and **Negative / validation** subsections when it helps QA readability.
+
+**Traceability gate (hard block at sign-off):** every **R#** maps to ≥1 Functional check #; every check # maps to ≥1 **R#**.
+
+**UI surface gate:** when `api_consumes_ui` is **yes**, each row in **Touched API → UI flow** must have a corresponding `[browser]` check (Phase 2 sign-off and Phase 3 exit re-check).
 
 **Good:** `curl -sf http://localhost:3000/api/health` exits 0. **Bad:** “App works.”
 
@@ -90,6 +97,7 @@ More examples:
 | Good | Bad |
 | --- | --- |
 | Check 2 `[browser]`: Log in as `E2E_USER`; `/dashboard` shows heading `Projects`. | Check 2: Login flow works. |
+| Check 3 `[browser][negative] Expect fail:` Submit empty email; inline `Email required`; no network POST. | Check 3: Validation works. |
 | Check 1 `[smoke]`: `pnpm test:smoke` exits 0. | Check 1: Tests pass. |
 
 functional-test runs smoke (step 1) when any check is `[smoke]` or non-browser; `[browser]` checks use the harness runner question in Phase 4; `[HITL]` is documented in `manual-reproduction.md`.
@@ -145,8 +153,9 @@ Document the trigger in chat; split follow-up work into new tickets. No new `pul
 All must be true:
 
 - [ ] `plan.md` exists with required sections
-- [ ] Functional checks are numbered, tagged (`[smoke]` / `[browser]` / `[HITL]`), and observable
-- [ ] Traceability table complete (Bugs: every comment row)
+- [ ] Functional checks are numbered, tagged (`[smoke]` / `[browser]` / `[HITL]`, optional `[negative]`), and observable
+- [ ] Traceability complete: bidirectional **R#** ↔ check #; Bugs: every comment row
+- [ ] **UI surface** filled; if `api_consumes_ui` is yes, every touched API has a `[browser]` check
 - [ ] Sign-off per path (grill: shared understanding in chat; diagnose / implement-skipped: harness **Yes**)
 - [ ] AGENTS.md preflight: no `FILL` blockers
 - [ ] If `pull.json` has `plan_stale`, plan revised after re-pull

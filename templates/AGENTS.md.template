@@ -85,7 +85,18 @@ Used by the **functional-test** skill after **implement**. The human keeps the d
 
 If browser login is required and no storageState exists yet, use the **wizard** skill once; document the path above after capture.
 
-For Surf tickets, validation artifacts go in the project workstore (`Tickets/{code}/validation/` — see `.surf/project.toml`), not in this repo unless workstore is in-repo: `report.md`, `manual-reproduction.md`, and screenshots.
+For Surf tickets, validation artifacts go in the project workstore (`Tickets/{code}/validation/` — see `.surf/project.toml`), not in this repo unless workstore is in-repo: per-run folders `run-NNN/`, `latest-run.txt`, `report.md`, `manual-reproduction.md`, screenshots, recordings, `surf-comment-draft.md`.
+
+### Fixtures (negative paths & E2E)
+
+Document how agents reach error states in the browser or API without inventing steps. Names only for secrets.
+
+| Fixture | Value |
+| --- | --- |
+| Seed / reset data | FILL: e.g. `pnpm db:seed:test` or `—` |
+| Force error / fault injection | FILL: e.g. dev toolbar “Simulate 500”, MSW route, or `—` |
+| Invalid input examples | FILL: e.g. empty email, over-max length string |
+| Dedicated test users (names) | FILL: env var names from table above or `—` |
 
 ## Environments & branches
 
@@ -123,8 +134,8 @@ When working a ticket pulled with **bluesurf-ticket**:
 
 - **Phases:** 2 plan → 3 implement → 4 functional-test → 5 PR handoff → **Ticket done** (`bluesurf ticket-done`).
 - Phase 3: **one commit per vertical slice**; every subject ends with FILL: e.g. `(PRY-123)`; say **Phase 3 complete** (not ticket finished).
-- Phase 4: **functional-test** in the **same turn** after Phase 3; say **Phase 4 complete / acceptance passed** (not handoff done).
-- Phase 5: push only when asked; open/update PR via **pr** skill.
+- Phase 4: **functional-test** in the **same turn** after Phase 3; `validation/run-NNN/` + draft Surf comment preview; say **Phase 4 complete / acceptance passed** (not handoff done).
+- Phase 5: push only when asked; open/update PR via **pr** skill; publish Surf comment with attachments when ready (**bluesurf-comment**).
 - Mark the ticket done only under **Ticket done** (after Phase 5 when gates require it).
 - Phase docs: `bluesurf-tools/docs/agents/phase-3-implement.md` through `phase-5-pr-handoff.md`.
 

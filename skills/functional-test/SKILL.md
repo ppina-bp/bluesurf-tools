@@ -1,181 +1,133 @@
 ---
 name: functional-test
-description: Phase 4 after Phase 3 complete on a bluesurf-ticket — same agent turn, no waiting for a new user prompt. Run harness AskQuestion for UI runner choice, then smoke matrix and harness-aware browser (Cursor integrated browser, Claude in Chrome, Codex browser MCP) or Playwright fallback; write report, screenshots, and manual-reproduction under the workstore Tickets/{code}/validation/. Not PR handoff (Phase 5) or ticket-done.
+description: Phase 4 after Phase 3 complete on a bluesurf-ticket — same agent turn. QA-shaped run of plan.md Functional checks (happy + [negative]), run-NNN validation artifacts, recordings, report, manual-reproduction, surf-comment-draft preview (no publish). Harness AskQuestion for UI runner. Failure loop max 3 Phase 3→4 cycles.
 ---
 
-Blue Surf **Phase 4** acceptance after **Phase 3 complete** (vertical-slice commits, full Verify, end **code-review** with no BLOCKER/HIGH). Hard gate before **Phase 5** PR handoff and **ticket-done**.
+Blue Surf **Phase 4** acceptance after **Phase 3 complete**. Hard gate before **Phase 5** and **ticket-done**.
 
-Do not edit Matt Pocock skills; this skill only adds Surf verification. Phase doc: `docs/agents/phase-4-functional-test.md`.
+Phase doc: `docs/agents/phase-4-functional-test.md`. Report template: `templates/validation-report.md.template`.
+
+Do not edit Matt Pocock skills.
 
 ## Entry (same turn as Phase 3)
 
-When **bluesurf-ticket** step 3 (Phase 3) just finished with **Phase 3 complete**:
-
-1. **Do not stop.** Ending the turn after code-review without starting this skill is incorrect.
-2. **Do not ask in chat** which functional-test runner to use — use the harness question tool in **step 3** below.
-3. Read this skill and continue through **step 10** (or failure loop). Say **Phase 4 complete / acceptance passed** when done — not handoff done.
+1. **Do not stop** after code-review.
+2. Harness runner question in **step 3** — not chat-only.
+3. Continue through **step 12** (or failure loop). Say **Phase 4 complete / acceptance passed** — not handoff done.
 
 ## Prerequisites
 
-Settled before you start:
+1. **Spec** — `detail.md` + `plan.md` (**Functional checks**, **UI surface**, **Traceability**). Chat loses to `plan.md`.
+2. **Phase 3 complete** — slice commits; code-review no BLOCKER/HIGH.
+3. **Verify** — full **AGENTS.md** table; re-run if anything changed post–Phase 3.
+4. **Dev server** — human runs app for `[browser]`; fail fast on **AGENTS.md** health check.
+5. **Ticket key** — `PRY-XXX` paths.
+6. **implementation-log.md** — increment `phase3_phase4_cycle`; next folder `validation/run-NNN` matches **NNN**.
 
-1. **Spec** — `{workstore}/Tickets/{code}/detail.md` plus `{workstore}/Tickets/{code}/plan.md` (especially **Functional checks**). Chat is not the source of truth if `plan.md` exists.
-2. **Phase 3 complete** — all slice commits on branch; **code-review** at merge-base vs PR target had no BLOCKER/HIGH (NIT may remain).
-3. **Verify** — full **AGENTS.md** **Verify** table passed at Phase 3 exit; re-run full Verify if anything changed since.
-4. **Dev server** — the human runs the app for `[browser]` checks. Read **AGENTS.md** **Functional testing**. Fail fast if health check fails; tell the human to start dev per AGENTS.md.
-5. **Ticket key** — e.g. `PRY-XXX` for workstore paths.
-6. **Validation folder** — workstore `Tickets/{code}/validation/` (create when saving artifacts).
+## Step 0 — Open run folder
 
-## Process
+Under `{workstore}/Tickets/{code}/validation/`:
 
-### 1. Smoke matrix (CLI/API)
+1. Determine **NNN** (match `phase3_phase4_cycle` in implementation-log).
+2. Create `run-NNN/` with `screenshots/`, `recordings/`.
+3. Write `latest-run.txt` containing `run-NNN` only.
 
-Run first when any **Functional checks** line is tagged `[smoke]` or `[HITL]`, or is untagged non-browser work. Skip to step 2 only when **every** check is `[browser]`.
+All steps below write into **`run-NNN/`**, not validation root.
 
-In the implementation workspace (use **plan.md** **Touch map** / **Monorepo** cwd):
+## Step 1 — Smoke matrix (CLI/API)
 
-1. If `package.json` defines `test:smoke`, run it.
-2. Else if the plan names a CLI entry, run `--help` or the documented smoke command.
-3. Else if AGENTS.md names a health URL, `curl -sf` it (or equivalent).
-4. Else run the repo’s full test script (`npm test` / documented equivalent).
+When any check is `[smoke]`, `[HITL]`, `[negative]` with smoke-primary, or untagged non-browser. **Skip** only if **every** check is `[browser]`.
 
-Done when the chosen command exits 0. On failure, go to **Failure loop**.
+Implementation cwd = **Touch map** / **Monorepo**:
 
-### 2. Detect harness and browser capabilities
+1. `test:smoke` if defined
+2. Else plan CLI `--help` / documented smoke
+3. Else **AGENTS.md** health `curl`
+4. Else full test script
 
-Before UI testing, determine **where this session runs** and **which agent-driven browser paths are actually available**. Do not offer “integrated browser” on Codex or Claude Code — those harnesses use different first-party tools.
+Execute **every** applicable smoke-tagged check (including `[negative]` expecting CLI/API failure). On failure → **Failure loop**.
 
-| Harness | How to recognize | Agent-driven browser (if available) | Never call it |
-| --- | --- | --- | --- |
-| **Cursor** | `AskQuestion` tool; **cursor-ide-browser** MCP in the tool catalog | **Cursor integrated browser** — `browser_navigate`, `browser_take_screenshot`, etc. | N/A here |
-| **Claude Code** | `AskUserQuestion` tool; Claude Code docs / `--chrome` | **Claude in Chrome** — extension drives Chrome/Edge when connected (`claude --chrome`) | “Integrated browser” |
-| **Codex** | Codex CLI session; `~/.codex/config.toml` | **Browser MCP** — e.g. Playwright MCP, `browser-automation-skill`, or other `mcp_servers.*` browser tools present in the session | “Integrated browser” |
+## Step 2 — Detect harness and browser capabilities
 
-**Detection (your job — do not ask the user which harness):**
+Same table as before (Cursor integrated browser, Claude in Chrome, Codex browser MCP, computer use, Playwright fallback). Record in **report.md** draft.
 
-1. **Cursor:** Inspect dynamic tools (e.g. `GetDynamicTools` for `cursor-ide-browser` or `browser_navigate`). If browser MCP tools exist → Cursor integrated browser is **available**.
-2. **Claude Code:** If Chrome integration tools are available, or the human already launched with `--chrome` and `/chrome` (or equivalent) shows connected → **Claude in Chrome** is **available**. If not, browser automation is **not** available until they reconnect; do not offer Claude in Chrome in the question.
-3. **Codex:** Read `~/.codex/config.toml` for browser-related MCP servers and confirm matching tools appear in the session. If yes → **Codex browser MCP** is **available** (record the server name in `report.md`). If no MCP browser tools → agent-driven browser is **not** available.
+## Step 3 — Choose UI runner (harness — required)
 
-**Computer use** (Cursor only): available when **cursor-computer-use** tools exist — for desktop/SSO outside the integrated browser tab.
+When any `[browser]` check exists:
 
-**Playwright subagent:** always available as fallback (step 6).
+- **AskQuestion** / **AskUserQuestion** with viable runners only + **Playwright** fallback + **Other**.
+- Record choice in report.
 
-Record in `report.md`: harness, detection result, and tools checked.
+CLI/API-only with no `[browser]`: skip; smoke was the functional run.
 
-### 3. Choose UI runner (harness question — required)
+## Steps 4–8 — Execute UI checks
 
-When **Functional checks** need a browser or interactive UI (or the plan is UI-only and step 1 was skipped):
+Run **every** `[browser]` line (happy and `[negative]` / **Expect fail:**).
 
-- Build the **option list only from step 2** — never offer a dead path.
-- **Always** call the harness question tool (`AskQuestion` in Cursor, `AskUserQuestion` in Claude Code) **before** any browser automation or Playwright subagent. **Never** list runner choices only in chat. **Never** end the turn without this call when UI checks apply.
-- If the harness question tool is unavailable, say so in one sentence, then ask in chat once — that is the only exception.
-- When only one runner is viable (e.g. Playwright only), still use the harness with that single option marked **Recommended**, plus **Other** for a custom answer.
-- In Codex with multiple options and no AskQuestion, use the same option labels in chat once, then proceed.
+**Evidence per check:**
 
-**Completion criterion for this step:** the developer’s runner choice is recorded (harness answer received) before step 4–8.
+- Screenshots in `screenshots/` (pass and fail).
+- **Recordings:** for each **passing** `[browser]` check **without** `[negative]`, save `recordings/check-NN-slug.webm` (or mp4). Playwright: enable video. If runner cannot record, **report.md** waiver row (reason + extra screenshot) — otherwise block exit.
 
-**Options to include (when available):**
+**Negative browser checks:** assert **Expect fail:** signal (message, disabled submit, status code in network tab documented in report).
 
-| Option label | Include when |
-| --- | --- |
-| **Cursor integrated browser** (Recommended) | Cursor + browser MCP detected |
-| **Claude in Chrome** (Recommended) | Claude Code + Chrome integration detected |
-| **Codex browser MCP** (Recommended) | Codex + browser MCP tools detected — use the configured name in the label, e.g. “Playwright MCP” |
-| **Computer use** | Cursor + computer-use MCP detected |
-| **Playwright subagent** | Always — label as fallback when a first-party browser option exists |
+On runner failure: harness once for fallback; then continue or loop.
 
-Rules:
+## Step 9 — Bounded exploration (≤3 steps)
 
-- On **Codex** or **Claude Code**, if agent-driven browser was **not** detected, **do not** show integrated browser or Claude in Chrome / MCP browser — offer **Playwright subagent** (and **Computer use** on Cursor only). Tell the human how to enable browser support (e.g. `claude --chrome` + extension, or add browser MCP to `~/.codex/config.toml`) if they expected a browser option.
-- Record the chosen method in `report.md`.
+After scripted checks **pass**, optional **3** ad-hoc steps (one **user intent** each — e.g. empty submit, refresh on error, navigate away and back).
 
-When **Functional checks** are CLI/API-only (no UI), skip this step and say in chat that smoke matrix (step 1) is the functional run.
+- Document in report **Exploration**.
+- If a gap is found, **append Functional checks / Req to plan.md** before the next Phase 3 loop (do not rely on exploration alone).
 
-### 4. Cursor integrated browser
+## Step 10 — report.md
 
-Cursor only. Use **cursor-ide-browser** tools:
+Use `templates/validation-report.md.template` sections:
 
-- `browser_navigate` to AGENTS.md base URL (and login route if needed).
-- `browser_lock` during a multi-step flow; `browser_unlock` when done.
-- `browser_snapshot` / interactions for each **Functional checks** bullet.
-- **`browser_take_screenshot`** at key steps (pass and fail).
+**Summary**, **Harness and runner**, **Smoke commands**, **Coverage matrix** (check # | tags | Req | result | evidence paths | redact secrets), **Failures**, **Recordings**, **Exploration**.
 
-Copy screenshots into `validation/` (e.g. `01-login.png`, `02-feature.png`).
+## Step 11 — manual-reproduction.md
 
-On MCP errors, ask once via harness: **Computer use** or **Playwright**, then continue.
+Human-runnable steps; accurate runner name; mirror latest run.
 
-### 5. Claude in Chrome
+## Step 12 — Surf comment draft (no publish)
 
-Claude Code only, when Chrome integration is connected. Use the session’s **Chrome / browser tools** (extension-driven Chrome or Edge — visible window, shared login).
+1. Write `surf-comment-draft.md`:
 
-- Drive the same **Functional checks** as the plan.
-- Capture **screenshots** at key steps into `validation/` (use whatever screenshot or capture tool the integration exposes).
+```yaml
+---
+attach_paths:
+  - screenshots/01-example.png
+  - recordings/check-02.webm
+---
+Phase 4 acceptance passed for {code}.
+Summary: …
+PR branch: …
+Latest report: validation/run-NNN/report.md
+```
 
-If connection drops, tell the human to fix `/chrome` / extension, or fall back to **Playwright** via harness.
+2. From implementation repo (or bluesurf-tools cwd with `--cwd`):
 
-### 6. Codex browser MCP
+`bluesurf comment {code} --body-file …/surf-comment-draft.md --attach-validation-dir …/run-NNN` (**no** `--yes`).
 
-Codex only. Use the **browser tools from the configured MCP** (discovered in step 2 — e.g. `browser_open`, `browser_snapshot`, Playwright MCP equivalents).
+3. Save stdout to `comment-preview.txt`.
 
-- Same **Functional checks**; save screenshots into `validation/`.
-- Name the MCP server and commands in `report.md`.
+4. Append **implementation-log.md** **Phase 4 runs** row (SHA, runner, PASS/FAIL, path to `run-NNN/`).
 
-If MCP fails, fall back to **Playwright subagent** (step 7).
+Chat: **Phase 4 complete / acceptance passed** + path to `manual-reproduction.md`.
 
-### 7. Computer use
-
-Cursor only when **cursor-computer-use** is available and selected (or as fallback from step 4).
-
-- `computer_apps` / `computer_resolve_app`, then drive checks with **`computer_screenshot`** into `validation/`.
-
-Human may need SSO or permissions; use **wizard** if blocked. On failure, offer **Playwright** via harness.
-
-### 8. Playwright subagent (fallback)
-
-When the human chose Playwright, no first-party browser was available, or steps 4–7 failed:
-
-Spawn a **Task** subagent (generalPurpose or equivalent):
-
-- Work in the **implementation repo** cwd.
-- Do **not** start or stop the dev server; use the base URL from AGENTS.md.
-- Reuse **storageState** or env test credentials when AGENTS.md documents them; otherwise call **wizard** once to capture auth.
-- Use **`npx playwright`** with an ephemeral script if the repo has no Playwright dependency (do not add `@playwright/test` unless the human asks).
-- Execute every UI **Functional checks** bullet; copy screenshots (and trace zip on failure) into `validation/`.
-
-Return pass/fail, commands run, screenshot paths, and detail for **Manual reproduction**.
-
-### 9. Validation folder (workstore)
-
-Under the resolved workstore (`bluesurf config get` / `.surf/project.toml`):
-
-`Tickets/{code}/validation/`
-
-Write regardless of runner:
-
-- `report.md` — harness, detection notes, pass/fail, chosen runner, smoke commands, links to **local screenshot files** (redact secrets).
-- **Screenshots** in this folder (not chat-only).
-
-### 10. Manual reproduction (last step)
-
-Write `manual-reproduction.md` in the same `validation/` folder — human-runnable steps mirroring the run (prerequisites, numbered steps, expected results). Name the runner accurately (Cursor integrated browser, Claude in Chrome, Codex MCP name, computer use, or Playwright).
-
-Give a **brief summary in chat**: **Phase 4 complete / acceptance passed**, and point to `manual-reproduction.md`.
-
-Done when `validation/report.md`, `validation/manual-reproduction.md`, and screenshots for the latest run exist in `validation/`.
+**Done when:** all applicable checks pass; report + manual-reproduction + required recordings/waivers; draft + preview exist.
 
 ## Failure loop
 
-On fail:
+1. Chat summary; **report.md** FAIL; implementation-log row FAIL.
+2. **plan.md** only if scenario gap (new check / Req).
+3. Re-enter Phase 3: implement + tdd, slices, full Verify, code-review.
+4. Phase 4 from **step 0** (new run folder, re-detect, re-ask runner).
 
-1. Summarize failures (chat + update `validation/report.md`; keep or mark stale `manual-reproduction.md` until a passing rerun completes step 10).
-2. Re-enter **Phase 3** (`docs/agents/phase-3-implement.md`): **implement** + **tdd**, per-slice commits, full Verify, end **code-review** (no BLOCKER/HIGH).
-3. Re-run Phase 4 from step 1 (re-detect harness and browser in step 2 before asking in step 3).
-
-Stop after **3** full Phase 3→4 cycles. Then stop and ask the human how to proceed.
+**After 3 cycles:** harness — **split ticket** (`validation/escalation.md`, human creates Surf item) / **continue** / **defer in Traceability**.
 
 ## Out of scope
 
-- Replacing unit/integration tests (**tdd** still owns those).
-- Git commit (**Phase 3** owns per-slice commits unless fixups before push).
-- **Phase 5** push/PR, and **ticket-done**. **Ticket done** in **AGENTS.md** is the gate list for ticket-done after Phase 5 when required.
+- Unit/integration ownership (**tdd**); **Verify** table (Phase 3).
+- Git commit except Phase 3 fixups; **push**, PR, **`bluesurf comment --yes`** (Phase 5), **ticket-done**.

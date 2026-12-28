@@ -74,7 +74,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf sprint-review [--sprint N]` | Previous or named sprint |
 | `bluesurf mine [--json] [--all]` | List assigned tickets |
 | `bluesurf move <CODE> <status> [--yes]` | Preview unless `--yes` (skill must preview first); prefix must match `project_code` |
-| `bluesurf comment <CODE> [message] [--body-file path] [--yes] [--json]` | Publish comment; plain text → `<p>` HTML; stdin if no message; prefix must match |
+| `bluesurf comment <CODE> [message] [--body-file path] [--attach path]… [--attach-validation-dir path] [--yes] [--json]` | Preview or publish comment; plain text → `<p>` HTML; attachments images/video (max 10×25MB); `--body-file` may be `surf-comment-draft.md` with YAML `attach_paths`; prefix must match |
 | `bluesurf tag <CODE> --add TAG [--add …] [--remove TAG] [--yes] [--json]` | Add/remove project tags; preview unless `--yes`; prefix must match |
 | `bluesurf daily-report fetch\|plan\|apply <date> [--json] [--ticket CODE:hours]` | Daily report flow |
 

@@ -38,6 +38,14 @@ NIT: 0
 
 <!-- Paste surf-phase3-gate report (## Phase 3 gate — PASS) or phase-3-manual equivalent. -->
 
+## Phase 4 runs
+
+<!-- One row per functional-test attempt. run-NNN should match phase3_phase4_cycle when incremented. -->
+
+| Run | Git SHA | Runner | Result | Artifacts |
+| --- | --- | --- | --- | --- |
+| run-001 | | | PASS/FAIL | `{workstore}/Tickets/{{CODE}}/validation/run-001/` |
+
 ## Notes
 
 <!-- plan_stale stops, env attestation, deferred requirements, failure-loop summaries. -->

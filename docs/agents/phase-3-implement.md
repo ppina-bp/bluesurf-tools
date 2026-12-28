@@ -27,9 +27,11 @@ The Matt **implement** skill says commit once when done. On Surf tickets, **this
 
 ## tdd and seams
 
-- Test only at seams listed in plan.md **Test seams**.
+- Test only at seams listed in plan.md **Test seams** (**Covers Req** column ties unit/integration work to **R#**).
 - New seams discovered during Phase 3: harness **AskQuestion** before writing tests.
 - One vertical slice at a time (Matt **tdd** rules). Refactoring belongs in review, not mid-loop speculation.
+
+**Optional pattern (not required v1):** OpenAPI/consumer **contract tests** for API-heavy tickets — document in plan **Env deps** if adopted; acceptance remains Phase 4 **Functional checks**.
 
 ## Verify cadence
 
@@ -105,6 +107,7 @@ All must be true before saying **Phase 3 complete** and starting Phase 4 in the 
 - [ ] **implementation-log.md** updated (slices, Verify, review)
 - [ ] **`surf-phase3-verify` `full`** PASS (Cursor Task) or manual Verify logged
 - [ ] **`surf-phase3-gate`** PASS (Cursor Task) with `verify_report` pasted
+- [ ] **UI surface:** `plan.md` **UI surface** satisfied — if `api_consumes_ui` is **yes**, every **Touched API → UI flow** row has a `[browser]` Functional check
 - [ ] Chat: **“Phase 3 complete”** — then immediately read and run **functional-test** (do not end the turn)
 
 ## Agent must not (Phase 3)

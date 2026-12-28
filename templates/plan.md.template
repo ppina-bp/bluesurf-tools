@@ -30,9 +30,11 @@
 
 ## Test seams
 
-<!-- Public boundaries for tdd in Phase 3. New seams need harness confirmation. -->
+<!-- Public boundaries for tdd in Phase 3. New seams need harness confirmation. List Covers Req for each seam (unit/integration layer). -->
 
-- 
+| Seam | Covers Req |
+| --- | --- |
+| <!-- e.g. POST /api/widgets --> | <!-- R1, R2 --> |
 
 ## Approach
 
@@ -73,11 +75,32 @@ None
 <!-- Required when pull.json next_step was diagnose (Bugs Detected). -->
 <!-- One tight, agent-runnable command; must match Functional check #1. -->
 
+## UI surface
+
+<!-- Required. Phase 2 sign-off and Phase 3 exit block when api_consumes_ui is yes and a touched API lacks a [browser] check. -->
+
+| Field | Value |
+| --- | --- |
+| api_consumes_ui | <!-- yes \| no --> |
+| Notes | <!-- e.g. mobile-only, admin UI only --> |
+
+### Touched API → UI flow
+
+| API / route / command | UI flow to verify in browser |
+| --- | --- |
+| <!-- e.g. POST /api/widgets --> | <!-- e.g. Create widget form on /widgets/new --> |
+
 ## Functional checks
 
-<!-- Numbered. Each line ends with a type tag: [smoke], [browser], or [HITL]. Include steps, signal, expected pass. See docs/agents/phase-2-plan.md. -->
+<!-- Numbered. Primary tag: [smoke], [browser], or [HITL]. Optional modifier: [negative] (pass line must start with Expect fail:). Group Happy / Negative if helpful. Every R# appears in Traceability with a check #; every check maps to at least one R#. -->
 
-1. [smoke]
+### Happy path
+
+1. [smoke] <!-- steps; signal; pass -->
+
+### Negative / validation
+
+<!-- 2. [browser][negative] Expect fail: … -->
 
 ## Verify
 
@@ -96,4 +119,6 @@ PR target branch: <!-- e.g. dev -->
 - [ ] `plan.md` written and signed off
 - [ ] AGENTS.md **Verify**, **Functional testing**, **Ticket done**, and **Flaky tests** have no `FILL` cells (hard block if any)
 - [ ] If any Functional check is `[browser]`: human will run dev before Phase 4 (note URL from AGENTS.md)
+- [ ] **Traceability:** every **R#** has ≥1 Functional check #; every check # maps to ≥1 **R#**
+- [ ] **UI surface:** if `api_consumes_ui` is **yes**, every row in **Touched API → UI flow** has a matching `[browser]` check
 - [ ] Branch name and PR target noted (from AGENTS.md Environments & branches)
