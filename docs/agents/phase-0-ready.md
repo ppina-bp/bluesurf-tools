@@ -2,12 +2,12 @@
 
 Phase 0 confirms the **machine and target implementation repo** can run **`bluesurf ticket`** without wasting an agent turn on missing init, session, or workstore configuration. No Surf ticket code is required yet.
 
-Phase 1 ([phase-1-pull.md](phase-1-pull.md)) begins when you run `bluesurf ticket <CODE>`.
+Phase 1 ([phase-1-pull.md](phase-1-pull.md)) begins when you run `bluesurf ticket <CODE> pull`.
 
 ## Done when
 
 ```bash
-bluesurf doctor --cwd <implementation-repo> --json
+bluesurf repo doctor --cwd <implementation-repo> --json
 ```
 
 - Exits **0**
@@ -21,9 +21,9 @@ Agents may use human `bluesurf doctor` (no `--json`) in a pinch; JSON is preferr
 | --- | --- |
 | `bluesurf` on PATH | Install or `npm link` the CLI |
 | Config merges | Fix `~/.config/bluesurf/config.toml` / `.surf/project.toml` |
-| Git worktree → `project.toml` at **git root** | `bluesurf init` at repo root |
+| Git worktree → `project.toml` at **git root** | `bluesurf repo init` at repo root |
 | `project_code` set | Edit `project.toml` or re-run init |
-| **`AGENTS.md` present** at project root | `bluesurf init` |
+| **`AGENTS.md` present** at project root | `bluesurf repo init` |
 | **`AGENTS.md` Phase 3** (Verify, fast Verify, Flaky tests) | Warnings in doctor when still `FILL` or missing |
 | Workstore root exists and is readable | Run `setup`, fix `workstore` in config |
 | Session cookie file | `bluesurf login` (human finishes SSO) |
@@ -54,7 +54,7 @@ Pulls using only **global/local workstore** and `--project` / env use **machine-
 }
 ```
 
-For ticket file paths (and `*_exists` when a ticket code is passed), prefer **`bluesurf paths --ticket <CODE> --json`** — no session required. After pull, `pull.json` also includes a `paths` object with the same absolute paths.
+For workstore root: **`bluesurf repo paths --json`**. Per ticket: **`bluesurf ticket <CODE> paths --json`** (no session). After pull, `pull.json` includes a `paths` object.
 
 ## Human setup (once)
 
@@ -62,7 +62,7 @@ For ticket file paths (and `*_exists` when a ticket code is passed), prefer **`b
 | --- | --- |
 | Machine | `bluesurf setup` |
 | Session | `bluesurf login` |
-| Each implementation repo | `bluesurf init` (defaults `.bluesurf/` workstore), then **`bluesurf-project-setup`** skill to fill `AGENTS.md` |
+| Each implementation repo | `bluesurf repo init` (defaults `.bluesurf/` workstore), then **`bluesurf-project-setup`** skill to fill `AGENTS.md` |
 
 See [setup.md](../setup.md) and [cli-spec.md](../cli-spec.md).
 
@@ -72,6 +72,6 @@ See [setup.md](../setup.md) and [cli-spec.md](../cli-spec.md).
 
 ## Agent must not (Phase 0)
 
-- Glob or search the home directory for workstore vault names or `Tickets/<CODE>/` — use `bluesurf paths`
+- Glob or search the home directory for workstore vault names or `Tickets/<CODE>/` — use `bluesurf repo paths` / `bluesurf ticket <CODE> paths`
 - Pull a ticket to “discover” missing init — run doctor first when errors are environmental
 - Treat **Ticket done** gates in AGENTS.md as Phase 0 (those matter at **complete**, not before pull)

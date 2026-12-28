@@ -30,7 +30,7 @@ export async function pathsCommand(argv) {
       console.log(JSON.stringify(formatPathsError(error, { json: true }), null, 2));
     } else {
       console.error(error.message ?? error);
-      console.error("Usage: bluesurf paths [--ticket <CODE>] [--cwd path] [--json]");
+      console.error("Usage: bluesurf repo paths [--cwd path] [--json]");
     }
     return 1;
   }

@@ -50,36 +50,54 @@ $(npm root -g)/@bluepeople/bluesurf/
 
 ## 3. Command surface
 
-### 3.1 Lifecycle
+### 3.1 Machine & docs
 
 | Command | Purpose |
 | --- | --- |
-| `bluesurf setup` | Interactive wizard: harnesses, Matt Pocock skills, Blue Surf skill links, rules, workstore, personalization defaults, login if no session |
-| `bluesurf init` | Implementation repo: `AGENTS.md`, `.surf/project.toml`, `.cursor/rules`, optional repo workstore + `.gitignore`; prints **`bluesurf-project-setup`** next step |
-| `bluesurf doctor [--cwd path] [--json]` | Config, PATH, workstore, session, **AGENTS.md** when project resolves, Phase 3 `FILL` warnings, Node/MCP warnings; see [agents/phase-0-ready.md](agents/phase-0-ready.md) |
-| `bluesurf paths [--ticket CODE] [--cwd path] [--json]` | Resolved workstore layout and absolute ticket paths (`exists` flags when `--ticket`); **no session** required |
-| `bluesurf agents phase <id>` | Print bundled phase doc or `plan-template` markdown on stdout (no `--json`) |
-| `bluesurf ticket read <CODE> <detail\|plan\|pull\|implementation-log> [--cwd path] [--json]` | Print workstore file bytes on stdout; missing files exit 1 with `{ ok: false, error, path }` when `--json` |
-| `bluesurf pr-gates [--cwd path] [--base origin/dev] [--mode full\|fast] [--skip-verify] [--json]` | PR/CI: `(CODE)` commit suffixes since merge-base + run Verify commands parsed from **AGENTS.md** |
-| `bluesurf upgrade` | `npm update -g @bluepeople/bluesurf`, relink bundled skills, refresh managed rule sections (no Matt Pocock unless `--with-matt`) |
-| `bluesurf config get <dot.key>` | Print merged value (optional cwd) for agents |
-| `bluesurf mcp` | stdio MCP server (query-only tools; see [mcp-spec.md](mcp-spec.md)) |
-| `bluesurf --version` | CLI + bundled skills version |
+| `bluesurf setup` | Harnesses, skills links, rules, workstore defaults, login if no session |
+| `bluesurf login` | Headed SSO; session under `~/.local/share/bluesurf/session/` |
+| `bluesurf upgrade [--with-matt]` | Relink bundled skills and managed rules |
+| `bluesurf config get <dot.key> [--cwd path]` | Merged config value |
+| `bluesurf mcp` | stdio MCP server ([mcp-spec.md](mcp-spec.md)) |
+| `bluesurf guide <id>` | Bundled phase markdown on stdout (`ready`, `pull`, `plan`, `implement`, `acceptance`, `deliver`, `plan-template`, `manual`; `0`–`5` aliases) |
+| `bluesurf daily-report fetch\|plan\|apply <date> …` | Daily report flow |
 
-### 3.2 Session & Surf client
+### 3.2 Repo (implementation repo scope)
 
-| Command | Notes |
+| Command | Purpose |
 | --- | --- |
-| `bluesurf login` | Headed SSO; writes session under `~/.local/share/bluesurf/session/` |
-| `bluesurf ticket <CODE> [--json]` | Pull ticket into workstore; writes `detail.md` + `pull.json`; honors `--cwd`; `CODE` prefix must match `project_code` |
-| `bluesurf ticket-done <CODE>` | After gates (skill); honors `ticket.done.delete_folder` |
-| `bluesurf sprint` | Current sprint note |
-| `bluesurf sprint-review [--sprint N]` | Previous or named sprint |
-| `bluesurf mine [--json] [--all]` | List assigned tickets |
-| `bluesurf move <CODE> <status> [--yes]` | Preview unless `--yes` (skill must preview first); prefix must match `project_code` |
-| `bluesurf comment <CODE> [message] [--body-file path] [--attach path]… [--attach-validation-dir path] [--yes] [--json]` | Preview or publish comment; plain text → `<p>` HTML; attachments images/video (max 10×25MB); `--body-file` may be `surf-comment-draft.md` with YAML `attach_paths`; prefix must match |
-| `bluesurf tag <CODE> --add TAG [--add …] [--remove TAG] [--yes] [--json]` | Add/remove project tags; preview unless `--yes`; prefix must match |
-| `bluesurf daily-report fetch\|plan\|apply <date> [--json] [--ticket CODE:hours]` | Daily report flow |
+| `bluesurf repo init` | `AGENTS.md`, `.surf/project.toml`, `.cursor/rules`, optional `.bluesurf/`; hints **`bluesurf-project-setup`** |
+| `bluesurf repo paths [--cwd path] [--json]` | `workstore_root`, `implementation_repo`, layout (**no ticket**; no session) |
+| `bluesurf repo doctor [--cwd path] [--json]` | PATH, session, MCP, **AGENTS.md** FILL, phase 0–2 readiness ([phase-0-ready.md](agents/phase-0-ready.md)) |
+
+**Deprecated aliases:** `bluesurf init`, `bluesurf doctor`, `bluesurf paths` (without ticket).
+
+### 3.3 Ticket (`<CODE>` always first)
+
+| Command | Purpose |
+| --- | --- |
+| `bluesurf ticket <CODE> pull [--json]` | Pull into workstore; `detail.md` + `pull.json` |
+| `bluesurf ticket <CODE> read <detail\|plan\|pull\|implementation-log>` | File bytes on stdout |
+| `bluesurf ticket <CODE> paths [--json]` | Ticket-dir + validation paths + `exists` |
+| `bluesurf ticket <CODE> status [--json]` | Artifacts + `implement` / `acceptance` / `deliver` checks + `next_action` |
+| `bluesurf ticket <CODE> check implement\|acceptance\|deliver [--json]` | Single-stage gate (implements former **`pr-gates`** for implement/deliver) |
+| `bluesurf ticket <CODE> done` | Workstore lifecycle; honors `ticket.done.delete_folder` |
+| `bluesurf ticket <CODE> move <status> [--yes]` | Board move (preview unless `--yes`) |
+| `bluesurf ticket <CODE> comment … [--yes]` | Surf comment + attachments |
+| `bluesurf ticket <CODE> tag --add … [--yes]` | Project tags |
+
+**Deprecated aliases:** bare `ticket <CODE>` (implies `pull`), `ticket-done`, `ticket read`, `paths --ticket`, `move`, `comment`, `tag`, `agents phase`, `pr-gates`.
+
+### 3.4 Sprint (`<selector>` then subcommand; default selector `current`)
+
+| Command | Purpose |
+| --- | --- |
+| `bluesurf sprint [current\|previous\|<N>] note` | Write sprint markdown note |
+| `bluesurf sprint … mine [--json]` | Your tickets in that sprint |
+| `bluesurf sprint all mine [--json]` | Cross-sprint list (`all` only with `mine`) |
+| `bluesurf sprint previous\|<N> review` | Sprint review note |
+
+**Deprecated aliases:** `bluesurf sprint`, `sprint-review`, `mine`.
 
 **`--cwd <path>`** (v1): all workstore-aware commands resolve `project.toml` from this directory (default: `process.cwd()`).
 
@@ -88,11 +106,11 @@ Flags (non-exhaustive):
 - `--project <code>` — override `[surf].project_code` for one invocation
 - `--json` — machine-readable output where supported
 
-Wizard flags skip that question even in a terminal. `setup` and `init` are the only commands that prompt. Agent commands stay flags and `--json`.
+Wizard flags skip that question even in a terminal. `setup` and `repo init` are the only commands that prompt. Agent commands stay flags and `--json`.
 
 `bluesurf setup` flags, beside `--cursor`, `--codex`, `--claude`, and `--all`:
 
-- `--workstore path|local` — `repo` is rejected; that choice is `bluesurf init --in-repo`
+- `--workstore path|local` — `repo` is rejected; that choice is `bluesurf repo init --in-repo`
 - `--workstore-root <path>` — not valid with `--workstore local`
 - `--tickets-dir <name>`, `--sprints-dir <name>`
 - `--delete-folder` / `--no-delete-folder`
@@ -101,7 +119,7 @@ Wizard flags skip that question even in a terminal. `setup` and `init` are the o
 
 A harness flag adds to the saved list. `--all` enables Cursor, Codex, and Claude Code. Only the terminal multiselect can remove a harness.
 
-`bluesurf init` flags: `--cwd <path>`, `--project <code>`, `--in-repo`, `--tracked` / `--no-tracked` (`--tracked` requires `--in-repo`).
+`bluesurf repo init` flags: `--cwd <path>`, `--project <code>`, `--in-repo`, `--tracked` / `--no-tracked` (`--tracked` requires `--in-repo`).
 
 Contradictory flags exit before any prompt or write. Resolution order for an answer that was not flagged: process environment (`OBSIDIAN_VAULT`, `BLUESURF_WORKSTORE_ROOT`, `BLUESURF_WORKSTORE_KIND`), then the existing config file. The clone `.env` does not answer the wizard.
 
@@ -113,7 +131,7 @@ Contradictory flags exit before any prompt or write. Resolution order for an ans
 | --- | --- | --- |
 | `path` | setup → global; override in project.toml | `<absolute-root>/<project_code>/` (shared vault; per-Surf-project slice) |
 | `local` | setup default; override per repo | `~/.local/share/bluesurf/workstore/<project_code>/` |
-| `repo` | **`bluesurf init` default**; override in project.toml | `<repo_root>/<workstore.root>` e.g. `.bluesurf/` |
+| `repo` | **`bluesurf repo init` default**; override in project.toml | `<repo_root>/<workstore.root>` e.g. `.bluesurf/` |
 
 **Precedence:** merge config for `cwd` (or `--cwd`):
 
@@ -121,13 +139,13 @@ Contradictory flags exit before any prompt or write. Resolution order for an ans
 2. `~/.config/bluesurf/config.toml`
 3. Built-in defaults
 
-**Project context (workstore commands):** When `cwd` is inside a **git worktree**, `.surf/project.toml` must live at the **git repository root** (not a nested package). Workstore-aware commands require it; `--project` / `BLUESURF_PROJECT` are ignored in git. Outside git, walk up for `project.toml` or use `--project` / env. **`bluesurf login`** and **`bluesurf doctor`** load global config without requiring init.
+**Project context (workstore commands):** When `cwd` is inside a **git worktree**, `.surf/project.toml` must live at the **git repository root** (not a nested package). Workstore-aware commands require it; `--project` / `BLUESURF_PROJECT` are ignored in git. Outside git, walk up for `project.toml` or use `--project` / env. **`bluesurf login`** and **`bluesurf repo doctor`** load global config without requiring init.
 
 **Path layout migration:** Older flat vaults (`Tickets/CODE` directly under the vault root) are not read automatically. Move notes to `<vault>/<project_code>/Tickets/CODE/` once per Surf project code.
 
-**Phase 1 pull manifest:** On success, `Tickets/{CODE}/pull.json` (`schema_version` 1) records `note_path` / `manifest_path`, nested **`paths`** (workstore + ticket absolute paths), Surf status/sprint, `next_step` routing, `plan_stale` when `plan.md` already exists, and `warnings` (e.g. `validation_dir_present`, `plan_stale`). With `--json`, the same document is printed on stdout; failures print `{ ok: false, error }`. **`bluesurf paths --json`** returns the same resolution without pulling (optional `--ticket`). Phase 2 plan: [agents/phase-2-plan.md](agents/phase-2-plan.md). Pull: [agents/phase-1-pull.md](agents/phase-1-pull.md).
+**Phase 1 pull manifest:** On success, `Tickets/{CODE}/pull.json` (`schema_version` 1) records `note_path` / `manifest_path`, nested **`paths`**, Surf status/sprint, `next_step`, `plan_stale`, `warnings`. With `--json`, stdout is the manifest. **`bluesurf repo paths`** / **`bluesurf ticket <CODE> paths`** resolve layout without pulling.
 
-**Agents:** never Glob or ripgrep for Obsidian vault names or `phase-*-plan.md` under home — use `bluesurf paths`, `bluesurf agents phase`, and `bluesurf ticket read`.
+**Agents:** never Glob vault names under home — use **`bluesurf guide`**, **`bluesurf repo paths`**, **`bluesurf ticket <CODE> paths|read|status`**.
 
 **Safety (repo kind):** read/write/delete only under:
 
@@ -352,7 +370,7 @@ functional-test passed
 AGENTS.md Ticket done — all gates true?
         │ no ──► stop (folder unchanged)
         ▼ yes
-bluesurf ticket-done CODE [--cwd repo]
+bluesurf ticket CODE done [--cwd repo]
         │
         ├─ ticket.done.delete_folder = true  ──► remove Tickets/CODE/
         └─ ticket.done.delete_folder = false ──► exit 0, message: workstore kept
@@ -366,15 +384,15 @@ bluesurf ticket-done CODE [--cwd repo]
 
 | Skill | Commands |
 | --- | --- |
-| bluesurf-ticket | `bluesurf ticket CODE`, `bluesurf login`, `bluesurf ticket-done CODE` |
-| bluesurf-sprint | `bluesurf sprint` |
-| bluesurf-sprint-review | `bluesurf sprint-review`, `bluesurf sprint-review --sprint N` |
-| bluesurf-mine | `bluesurf mine --json`, `--all` if needed |
-| bluesurf-move | preview without `--yes`, then `bluesurf move … --yes` |
-| bluesurf-comment | preview without `--yes`, then `bluesurf comment … --yes` |
-| bluesurf-tag | preview without `--yes`, then `bluesurf tag … --yes` |
+| bluesurf-ticket | `bluesurf repo doctor`, `bluesurf ticket CODE pull`, `read`, `paths`, `status`, `check`, `done`, `bluesurf guide` |
+| bluesurf-sprint | `bluesurf sprint current note` |
+| bluesurf-sprint-review | `bluesurf sprint previous review`, `bluesurf sprint N review` |
+| bluesurf-mine | `bluesurf sprint current mine --json`, `bluesurf sprint all mine --json` |
+| bluesurf-move | preview then `bluesurf ticket CODE move … --yes` |
+| bluesurf-comment | preview then `bluesurf ticket CODE comment … --yes` |
+| bluesurf-tag | preview then `bluesurf ticket CODE tag … --yes` |
 | bluesurf-daily-report | `bluesurf daily-report fetch\|plan\|apply …` |
-| functional-test | validation under workstore; session: `bluesurf login` |
+| functional-test | validation under workstore; `ticket CODE paths`; session: `bluesurf login` |
 
 **Session block (all skills):** on auth failure, run `bluesurf login` (up to ~6 min), retry once.
 

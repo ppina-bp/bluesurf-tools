@@ -16,8 +16,8 @@ Repo: `~/Projects/bluesurf-tools`. Session is `.surf-cookies.json` there, loaded
 ## Move
 
 1. Work out the ticket key and the target status. Loose names are fine (`dev done`, `testing in progress`, `val blocked`). "I finished X" usually means the DONE column of X's current stage; if that is unclear, ask.
-2. **Preview:** `bluesurf move RLD-388 "dev done"` (no `--yes`). It prints `Would move RLD-388: <from> → <to>` and changes nothing. If it says the name is ambiguous or unknown, show the options it lists and ask. If it says the ticket is already there, tell the user and stop.
+2. **Preview:** `bluesurf ticket RLD-388 move "dev done"` (no `--yes`). It prints `Would move RLD-388: <from> → <to>` and changes nothing. If it says the name is ambiguous or unknown, show the options it lists and ask. If it says the ticket is already there, tell the user and stop.
 3. **Confirm:** ask with the harness question tool (`AskUserQuestion` in Claude Code, `AskQuestion` in Cursor), showing the exact from → to line. One question per ticket; the user can approve several in one form. Never skip this step, even if the user sounded sure.
-4. **Move:** `bluesurf move RLD-388 "dev done" --yes`. Done when it prints `Moved RLD-388: <from> → <to>`. A "board refresh notice not sent" line is fine; the move still happened.
+4. **Move:** `bluesurf ticket RLD-388 move "dev done" --yes`. Done when it prints `Moved RLD-388: <from> → <to>`. A "board refresh notice not sent" line is fine; the move still happened.
 
 Never move a ticket the user did not name. Moving tickets is the only write this skill makes; it does not pull notes or touch the vault.

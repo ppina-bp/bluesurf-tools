@@ -39,7 +39,25 @@ Implementation verified locally.
       { comment: "<p>Hi</p>" },
       [{ name: "a.png", mimeType: "image/png", buffer: Buffer.from("x"), absolutePath: "/x/a.png" }],
     );
-    assert.equal(fields.comment, JSON.stringify({ comment: "<p>Hi</p>" }));
-    assert.equal(fields.files.name, "a.png");
+    assert.ok(fields instanceof FormData);
+    assert.equal(fields.get("comment"), JSON.stringify({ comment: "<p>Hi</p>" }));
+    const file = fields.get("files");
+    assert.ok(file instanceof File);
+    assert.equal(file.name, "a.png");
+  });
+
+  it("builds multipart with multiple files via FormData", () => {
+    const fields = buildCommentMultipartFields(
+      { comment: "<p>Hi</p>" },
+      [
+        { name: "a.png", mimeType: "image/png", buffer: Buffer.from("a"), absolutePath: "/x/a.png" },
+        { name: "b.png", mimeType: "image/png", buffer: Buffer.from("b"), absolutePath: "/x/b.png" },
+      ],
+    );
+    assert.ok(fields instanceof FormData);
+    const files = fields.getAll("files");
+    assert.equal(files.length, 2);
+    assert.equal(files[0].name, "a.png");
+    assert.equal(files[1].name, "b.png");
   });
 });

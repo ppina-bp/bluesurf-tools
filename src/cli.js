@@ -1,25 +1,22 @@
 import { readFile } from "node:fs/promises";
 import { packageRoot } from "./paths.js";
 import { setupCommand } from "./commands/setup.js";
-import { initCommand } from "./commands/init.js";
 import { loginCommand } from "./commands/login.js";
-import { ticketCommand } from "./commands/ticket.js";
-import { ticketReadCommand } from "./commands/ticket-read.js";
+import { configGetCommand } from "./commands/config-get.js";
+import { mcpCommand } from "./commands/mcp.js";
+import { prGatesCommand } from "./commands/pr-gates.js";
+import { dailyReportCommand } from "./commands/daily-report.js";
+import { runUpgrade } from "./upgrade.js";
+import { guideCommand } from "./commands/guide.js";
+import { repoCommand } from "./commands/repo.js";
+import { ticketRouterCommand, ticketDoneAliasCommand } from "./commands/ticket-router.js";
+import { sprintRouterCommand } from "./commands/sprint-router.js";
 import { agentsPhaseCommand } from "./commands/agents-phase.js";
-import { ticketDoneCommand } from "./commands/ticket-done.js";
-import { sprintCommand } from "./commands/sprint.js";
-import { sprintReviewCommand } from "./commands/sprint-review.js";
-import { mineCommand } from "./commands/mine.js";
 import { moveCommand } from "./commands/move.js";
 import { commentCommand } from "./commands/comment.js";
 import { tagCommand } from "./commands/tag.js";
-import { dailyReportCommand } from "./commands/daily-report.js";
-import { configGetCommand } from "./commands/config-get.js";
-import { mcpCommand } from "./commands/mcp.js";
-import { doctorCommand } from "./commands/doctor.js";
-import { pathsCommand } from "./commands/paths.js";
-import { prGatesCommand } from "./commands/pr-gates.js";
-import { runUpgrade } from "./upgrade.js";
+import { deprecate } from "./legacy-cli.js";
+import { parseTicketKey } from "./model.js";
 
 export async function main(argv) {
   const args = argv.slice(2);
@@ -37,11 +34,7 @@ export async function main(argv) {
 
   try {
     if (command === "setup") return await setupCommand(rest);
-    if (command === "init") return await initCommand(rest);
     if (command === "login") return await loginCommand();
-    if (command === "doctor") return await doctorCommand(rest);
-    if (command === "paths") return await pathsCommand(rest);
-    if (command === "pr-gates") return await prGatesCommand(rest);
     if (command === "upgrade") {
       const withMatt = rest.includes("--with-matt");
       const { notes } = await runUpgrade({ withMatt });
@@ -50,17 +43,38 @@ export async function main(argv) {
     }
     if (command === "config" && rest[0] === "get") return await configGetCommand(rest.slice(1));
     if (command === "mcp") return await mcpCommand();
+    if (command === "guide") return await guideCommand(rest);
+    if (command === "repo") return await repoCommand(rest);
+
+    if (command === "init") return await repoCommand(["init", ...rest], { deprecatedFrom: "bluesurf init" });
+    if (command === "doctor") return await repoCommand(["doctor", ...rest], { deprecatedFrom: "bluesurf doctor" });
+    if (command === "paths") return await legacyPathsCommand(rest);
+
     if (command === "agents" && rest[0] === "phase") return await agentsPhaseCommand(rest.slice(1));
-    if (command === "ticket" && rest[0] === "read") return await ticketReadCommand(rest.slice(1));
-    if (command === "ticket") return await ticketCommand(rest);
-    if (command === "ticket-done") return await ticketDoneCommand(rest);
-    if (command === "sprint") return rest[0] === "review" ? await sprintReviewCommand(rest.slice(1)) : await sprintCommand(rest);
-    if (command === "sprint-review") return await sprintReviewCommand(rest);
-    if (command === "mine") return await mineCommand(rest);
-    if (command === "move") return await moveCommand(rest);
-    if (command === "comment") return await commentCommand(rest);
-    if (command === "tag") return await tagCommand(rest);
+
+    if (command === "ticket") return await ticketRouterCommand(rest);
+    if (command === "ticket-done") return await ticketDoneAliasCommand(rest);
+
+    if (command === "sprint") {
+      if (rest.length === 0) {
+        deprecate("bluesurf sprint current note", "bluesurf sprint");
+        return sprintRouterCommand(["current", "note"]);
+      }
+      return await sprintRouterCommand(rest);
+    }
+    if (command === "sprint-review") return await legacySprintReviewCommand(rest);
+    if (command === "mine") return await legacyMineCommand(rest);
+
+    if (command === "pr-gates") {
+      deprecate("bluesurf ticket <CODE> check implement|deliver", "bluesurf pr-gates");
+      return await prGatesCommand(rest);
+    }
+    if (command === "move") return await legacyTicketWriteCommand("move", moveCommand, rest);
+    if (command === "comment") return await legacyTicketWriteCommand("comment", commentCommand, rest);
+    if (command === "tag") return await legacyTicketWriteCommand("tag", tagCommand, rest);
+
     if (command === "daily-report") return await dailyReportCommand(rest);
+
     console.error(`Unknown command: ${command}`);
     printHelp();
     return 1;
@@ -70,21 +84,74 @@ export async function main(argv) {
   }
 }
 
+async function legacyPathsCommand(argv) {
+  let ticketCode;
+  const filtered = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--ticket" && argv[i + 1]) {
+      ticketCode = argv[++i];
+      continue;
+    }
+    filtered.push(argv[i]);
+  }
+  if (ticketCode) {
+    deprecate(`bluesurf ticket ${ticketCode} paths`, "bluesurf paths --ticket");
+    try {
+      parseTicketKey(ticketCode);
+    } catch (error) {
+      console.error(error.message);
+      return 1;
+    }
+    return ticketRouterCommand([ticketCode, "paths", ...filtered]);
+  }
+  deprecate("bluesurf repo paths", "bluesurf paths");
+  return repoCommand(["paths", ...argv]);
+}
+
+async function legacySprintReviewCommand(argv) {
+  deprecate("bluesurf sprint previous review (or sprint <N> review)", "bluesurf sprint-review");
+  let sprintNum;
+  const flags = [];
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === "--sprint" && argv[i + 1]) {
+      sprintNum = argv[++i];
+      continue;
+    }
+    if (!argv[i].startsWith("-") && sprintNum === undefined && /^\d+$/.test(argv[i])) {
+      sprintNum = argv[i];
+      continue;
+    }
+    flags.push(argv[i]);
+  }
+  return sprintRouterCommand([sprintNum ?? "previous", "review", ...flags]);
+}
+
+async function legacyMineCommand(argv) {
+  const all = argv.includes("--all");
+  deprecate(all ? "bluesurf sprint all mine" : "bluesurf sprint current mine", "bluesurf mine");
+  const passthrough = argv.filter((a) => a !== "--all");
+  return sprintRouterCommand([all ? "all" : "current", "mine", ...passthrough]);
+}
+
+async function legacyTicketWriteCommand(verb, fn, argv) {
+  const code = argv.find((a) => !a.startsWith("-") && /^[A-Z]+-\d+$/.test(a));
+  if (code) deprecate(`bluesurf ticket ${code} ${verb}`, `bluesurf ${verb}`);
+  return fn(argv);
+}
+
 function printHelp() {
   console.log(`bluesurf — Blue Surf CLI
 
-  bluesurf setup [--all | --cursor --codex --claude] [--workstore path|local]
-               [--workstore-root path] [--tickets-dir name] [--sprints-dir name]
-               [--project code] [--delete-folder | --no-delete-folder]
-               [--download-attachments | --no-download-attachments]
-               [--after-pull ask|grill|implement]
-  bluesurf init [--cwd path] [--project code] [--in-repo] [--tracked | --no-tracked]
-  bluesurf login | doctor | paths [--ticket CODE] [--cwd path] [--json] | pr-gates [--cwd path] [--base origin/dev] [--json] | upgrade [--with-matt]
-  bluesurf config get <dot.key> [--cwd path]
-  bluesurf agents phase <0-5|name|plan-template>
-  bluesurf mcp
-  bluesurf ticket <CODE> | ticket read <CODE> <detail|plan|pull|implementation-log> | ticket-done <CODE>
-  bluesurf sprint | sprint-review | mine | move | comment | tag | daily-report
-  Use --cwd <path> on workstore-aware commands. Global flags: --project, --json, --yes, --all, --headed
+  bluesurf setup | login | upgrade [--with-matt] | config get <key> [--cwd path]
+  bluesurf guide <id>                    # ready, pull, plan, implement, acceptance, deliver, …
+  bluesurf repo init | paths | doctor [--cwd path] [--json]
+
+  bluesurf ticket <CODE> pull|read|paths|status|check|done|move|comment|tag …
+  bluesurf sprint [current|previous|<N>|all] note|mine|review
+
+  bluesurf daily-report fetch|plan|apply <date> …
+  Deprecated aliases: init, doctor, paths, ticket-done, sprint, sprint-review, mine, move, comment, tag, agents phase, pr-gates
+
+  Use --cwd <path> on workstore-aware commands. Flags: --project, --json, --yes, --all, --headed
 `);
 }

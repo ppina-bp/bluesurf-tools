@@ -32,7 +32,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
   const { projectRoot, inGitWorktree } = await resolveProjectContext(cwd);
   if (inGitWorktree && !projectRoot) {
     issues.push(
-      "No .surf/project.toml at the git repository root — run bluesurf init in the repo root",
+      "No .surf/project.toml at the git repository root — run bluesurf repo init in the repo root",
     );
   }
   const projectPath = projectRoot ? projectConfigPath(projectRoot) : null;
@@ -56,7 +56,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
 
   if (projectRoot) {
     if (!hasProjectToml) {
-      issues.push("No .surf/project.toml in this repo — run bluesurf init");
+      issues.push("No .surf/project.toml in this repo — run bluesurf repo init");
     } else {
       try {
         const doc = await readTomlFile(projectPath);
@@ -86,7 +86,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
         warnings.push(`AGENTS.md audit failed: ${error.message ?? error}`);
       }
     } else {
-      issues.push("AGENTS.md missing at project root — run bluesurf init");
+      issues.push("AGENTS.md missing at project root — run bluesurf repo init");
     }
   }
 

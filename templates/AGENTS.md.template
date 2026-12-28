@@ -132,7 +132,7 @@ Defaults (override in the table or here if this repo differs):
 
 When working a ticket pulled with **bluesurf-ticket**:
 
-- **Phases:** 2 plan → 3 implement → 4 functional-test → 5 deliver → **Ticket done** (`bluesurf ticket-done`).
+- **Phases:** 2 plan → 3 implement → 4 functional-test → 5 deliver → **Ticket done** (`bluesurf ticket <CODE> done`).
 - Phase 3: **one commit per vertical slice**; every subject ends with FILL: e.g. `(PRY-123)`; say **Phase 3 complete** (not ticket finished). Feature branch per **Environments & branches** + **plan.md**.
 - Phase 4: **functional-test** in the **same turn** after Phase 3; `validation/run-NNN/` + draft Surf comment preview; say **Phase 4 complete / acceptance passed** — then Phase 5 continues in that turn.
 - Phase 5 deliver: conditional full **Verify** → Surf comment per `ticket.comment.on_handoff` in TOML (`ask` \| `publish` \| `skip`; default `ask`); PR title `{CODE} - {type}({scope}): {summary}` + **pr** skill body; **push** only when asked; PR **must** exist on remote before deliver exit. Say **Phase 5 deliver complete** (not ticket finished).
@@ -141,7 +141,7 @@ When working a ticket pulled with **bluesurf-ticket**:
 
 ## Ticket done
 
-This section is the only definition of when an agent may run `bluesurf ticket-done`. **bluesurf-ticket** reads it after **Phase 5 deliver** (PR on remote) when the human asks to mark the ticket done, or after **commit and push** on that ticket. Whether the workstore folder is deleted is controlled by config (`ticket.done.delete_folder`), not this table.
+This section is the only definition of when an agent may run `bluesurf ticket <CODE> done`. **bluesurf-ticket** reads it after **Phase 5 deliver** (PR on remote) when the human asks to mark the ticket done, or after **commit and push** on that ticket. Whether the workstore folder is deleted is controlled by config (`ticket.done.delete_folder`), not this table.
 
 Phase 4 passing and PR on remote at deliver exit are enforced in **bluesurf-ticket** / phase docs. Use rows below for **merge**, **CI**, **Surf comment attestation** (when not covered by `ticket.comment.on_handoff`), **bluesurf-move** / **bluesurf-tag**, and human phrases — not for delete-folder (config only).
 

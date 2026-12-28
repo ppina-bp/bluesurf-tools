@@ -13,7 +13,7 @@ const READ_TARGETS = {
 };
 
 function usage(json) {
-  const message = "Usage: bluesurf ticket read <CODE> <detail|plan|pull|implementation-log> [--cwd path] [--json]";
+  const message = "Usage: bluesurf ticket <CODE> read <detail|plan|pull|implementation-log> [--cwd path] [--json]";
   if (json) {
     console.log(JSON.stringify({ ok: false, error: message }, null, 2));
   } else {

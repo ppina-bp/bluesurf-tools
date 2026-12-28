@@ -14,7 +14,7 @@ Repo: `~/Projects/bluesurf-tools`. Session is `.surf-cookies.json` there, loaded
 ## Tags
 
 1. Work out the ticket key, tags to **add**, and tags to **remove**. Tag names are case-insensitive exact matches to the project's tag list.
-2. **Preview:** `bluesurf tag RLD-388 --add Loader --remove "Old Tag"` (no `--yes`). It prints `Would update RLD-388 tags: +Loader, -Old Tag` and changes nothing. Unknown tag names fail with project options. Already-present adds and absent removes show as skipped in the preview.
+2. **Preview:** `bluesurf ticket RLD-388 tag --add Loader --remove "Old Tag"` (no `--yes`). It prints `Would update RLD-388 tags: +Loader, -Old Tag` and changes nothing. Unknown tag names fail with project options. Already-present adds and absent removes show as skipped in the preview.
 3. **Confirm:** ask with the harness question tool (`AskUserQuestion` in Claude Code, `AskQuestion` in Cursor), showing the exact `+`/`-` list for that ticket. One question per ticket batch; never skip this step.
 4. **Apply:** same command with `--yes`. Done when it prints `Updated RLD-388 tags: …`.
 

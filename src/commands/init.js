@@ -5,7 +5,7 @@ import { createInitAsk, wizardIntro, wizardOutro } from "../wizard-prompts.js";
 import { PROJECT_SETUP_INIT_HINT } from "../project-setup-hint.js";
 
 export async function initCommand(argv) {
-  wizardIntro("bluesurf init");
+  wizardIntro("bluesurf repo init");
   let result;
   try {
     result = await initRepo({

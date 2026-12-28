@@ -161,21 +161,17 @@ export function commentFileFieldName() {
  */
 export function buildCommentMultipartFields(jsonFields, payloads) {
   const fieldName = commentFileFieldName();
-  const fields = {
-    comment: JSON.stringify(jsonFields),
-  };
+  const comment = JSON.stringify(jsonFields);
   if (!payloads.length) {
-    return fields;
+    return { comment };
   }
-  const fileParts = payloads.map((p) => ({
-    name: p.name,
-    mimeType: p.mimeType,
-    buffer: p.buffer,
-  }));
-  if (fileParts.length === 1) {
-    fields[fieldName] = fileParts[0];
-  } else {
-    fields[fieldName] = fileParts;
+  // Playwright multipart only accepts string fields or single FilePayload objects per
+  // key — not an array of payloads (arrays fall through to readStreamToJson → stream.on).
+  // Multiple `files` parts must use FormData.append with the same field name.
+  const form = new FormData();
+  form.set("comment", comment);
+  for (const p of payloads) {
+    form.append(fieldName, new File([p.buffer], p.name, { type: p.mimeType }));
   }
-  return fields;
+  return form;
 }

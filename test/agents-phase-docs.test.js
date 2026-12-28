@@ -14,6 +14,7 @@ describe("resolvePhaseDoc", () => {
 
   it("resolves names and plan-template", () => {
     assert.ok(resolvePhaseDoc(root, "pull").label.includes("phase-1"));
+    assert.ok(resolvePhaseDoc(root, "acceptance").label.includes("phase-4"));
     assert.ok(resolvePhaseDoc(root, "plan-template").absPath.endsWith("plan.md.template"));
   });
 

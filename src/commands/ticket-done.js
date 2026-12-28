@@ -7,7 +7,7 @@ export async function ticketDoneCommand(argv) {
   const { options, positional } = parseCommonArgs(argv);
   const code = positional.find((a) => !a.startsWith("-"));
   if (!code) {
-    console.error("Usage: bluesurf ticket-done <CODE> [--cwd path]");
+    console.error("Usage: bluesurf ticket <CODE> done [--cwd path]");
     return 1;
   }
   parseTicketKey(code);

@@ -20,7 +20,7 @@ Repo: `~/Projects/bluesurf-tools`. Session under `~/.local/share/bluesurf/sessio
 ## Phase 4 (draft only — functional-test)
 
 1. Write `{workstore}/Tickets/{code}/validation/run-NNN/surf-comment-draft.md` (YAML front matter + body).
-2. **Preview:** `bluesurf comment {code} --body-file …/surf-comment-draft.md --attach-validation-dir …/run-NNN` (**no** `--yes`).
+2. **Preview:** `bluesurf ticket {code} comment {code} --body-file …/surf-comment-draft.md --attach-validation-dir …/run-NNN` (**no** `--yes`).
 3. Save output to `comment-preview.txt`. **Do not** harness-publish in Phase 4.
 
 ## Phase 5 deliver
@@ -41,7 +41,7 @@ Steps when publishing:
 4. **Publish:** same command with **`--yes`**.
 
 ```bash
-bluesurf comment RLD-388 --yes --body-file …/surf-comment-draft.md \
+bluesurf ticket {code} comment RLD-388 --yes --body-file …/surf-comment-draft.md \
   --attach-validation-dir …/validation/run-003
 ```
 

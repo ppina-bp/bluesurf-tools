@@ -18,11 +18,11 @@ const VALIDATION_WARNING =
 const PLAN_STALE_WARNING =
   "plan.md already exists under this ticket; re-pull updated detail.md — revise plan.md and re-confirm before implement (plan_stale).";
 
-export async function ticketCommand(argv) {
+export async function ticketPullCommand(argv) {
   const { options, positional } = parseCommonArgs(argv);
   const code = positional.find((a) => !a.startsWith("-"));
   if (!code) {
-    const message = "Usage: bluesurf ticket <CODE> [--cwd path] [--json]";
+    const message = "Usage: bluesurf ticket <CODE> pull [--cwd path] [--json]";
     if (options.json) emitPullJson(buildPullError(new Error(message)));
     else console.error(message);
     return 1;

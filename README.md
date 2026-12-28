@@ -6,7 +6,7 @@ This workflow is **opinionated to me (Pato Piña / patopiña)**. After a ticket 
 
 Agents call **`bluesurf` on PATH** (skills do not use `npm run` from a clone). Harnesses load rules from [`rules/`](rules/) and skills from `~/.agents/skills` after setup. Use a **new chat** after install. Expired session: **`bluesurf login`**.
 
-**Implementation repos:** `bluesurf init` (or copy [`templates/AGENTS.md.template`](templates/AGENTS.md.template)) → `AGENTS.md` + `.surf/project.toml`. Complements `setup-matt-pocock-skills` in that repo; does not replace it.
+**Implementation repos:** `bluesurf repo init` (or copy [`templates/AGENTS.md.template`](templates/AGENTS.md.template)) → `AGENTS.md` + `.surf/project.toml`. Complements `setup-matt-pocock-skills` in that repo; does not replace it.
 
 Docs: [docs/setup.md](docs/setup.md) · **[docs/setup-windows.md](docs/setup-windows.md)** (Windows) · [docs/cli-spec.md](docs/cli-spec.md) · [docs/platform.md](docs/platform.md) · [docs/design.md](docs/design.md)
 
@@ -18,12 +18,12 @@ cd ~/Projects/bluesurf-tools
 npm install
 npm link                    # installs bluesurf on PATH from this clone
 bluesurf setup --all        # harnesses, workstore, skills, rules, login if needed
-bluesurf doctor
+bluesurf repo doctor
 ```
 
 On **Windows**, follow **[docs/setup-windows.md](docs/setup-windows.md)** (Developer Mode / symlinks) instead of the bash block below.
 
-Open a **new chat** in your harness. In each app repo: **`bluesurf init`**.
+Open a **new chat** in your harness. In each app repo: **`bluesurf repo init`**.
 
 ## Workstore (where notes live)
 
@@ -32,7 +32,7 @@ Ticket and sprint notes go in a **workstore** — any folder you choose (Obsidia
 | Config | Path |
 | --- | --- |
 | Machine defaults | `~/.config/bluesurf/config.toml` (`bluesurf setup`) |
-| Per repo | `.surf/project.toml` (`bluesurf init`) |
+| Per repo | `.surf/project.toml` (`bluesurf repo init`) |
 | Session (cookies + Chromium profile) | `~/.local/share/bluesurf/session/` |
 
 Legacy dev clone: repo `.env` and `.surf-cookies.json` still work until you rely on config only. See [docs/cli-spec.md](docs/cli-spec.md).
@@ -52,11 +52,11 @@ Pull one Surf work item into the workstore, then stop. **Bugs Detected** → imp
 
 **Work ticket:** Phase 2 plan → Phase 3 implement (slice commits + Verify + review) → Phase 4 **functional-test** (`validation/`) → Phase 5 **deliver** (same turn; PR on remote) → **ticket-done** when **AGENTS.md** **Ticket done** gates are true. See `docs/agents/phase-3-implement.md` … `phase-5-deliver.md`.
 
-**Complete:** `bluesurf ticket-done PRY-XXX` (use `--cwd <impl-repo>` when workstore comes from that repo’s `project.toml`). **AGENTS.md** lists implementation gates; whether the workstore folder is **deleted** is config: `ticket.done.delete_folder` (`bluesurf config get ticket.done.delete_folder`).
+**Complete:** `bluesurf ticket PRY-XXX done` (use `--cwd <impl-repo>` when needed). **AGENTS.md** lists implementation gates; folder deletion: `ticket.done.delete_folder` (`bluesurf config get ticket.done.delete_folder`).
 
 ```bash
 bluesurf ticket PRY-XXX
-bluesurf ticket-done PRY-XXX
+bluesurf ticket PRY-XXX done
 ```
 
 ## `/bluesurf-sprint`
@@ -118,9 +118,9 @@ bluesurf daily-report apply 2026-11-05 --ticket RLD-100:2
 | Command | Purpose |
 | --- | --- |
 | `bluesurf setup` | Wizard: workstore, harnesses, Matt Pocock skills, Blue Surf symlinks, rules, login if needed |
-| `bluesurf init` | Implementation repo: `AGENTS.md`, `.surf/project.toml`, `.cursor/rules` |
+| `bluesurf repo init` | Implementation repo: `AGENTS.md`, `.surf/project.toml`, `.cursor/rules` |
 | `bluesurf login` | SSO in a window; session under `~/.local/share/bluesurf/session/` |
-| `bluesurf doctor` | PATH, config, workstore, session, Node version |
+| `bluesurf repo doctor` | PATH, config, workstore, session, Node version |
 | `bluesurf upgrade` | Relink bundled skills (+ optional `--with-matt`) |
 | `bluesurf config get <key>` | Merged config value (e.g. `ticket.done.delete_folder`) |
 | `bluesurf ticket`, `ticket-done`, `sprint`, `sprint-review`, `mine`, `move`, `comment`, `tag`, `daily-report` | Surf client (see `--cwd`, `--project`, `--json`) |
@@ -140,6 +140,6 @@ Full spec: [docs/cli-spec.md](docs/cli-spec.md).
 
 ### For colleagues
 
-Clone → `npm install` → `npm link` (or `npm i -g` when published) → **`bluesurf setup`**. Tune behavior in `~/.config/bluesurf/config.toml`. Per repo: **`bluesurf init`** and fill **AGENTS.md**.
+Clone → `npm install` → `npm link` (or `npm i -g` when published) → **`bluesurf setup`**. Tune behavior in `~/.config/bluesurf/config.toml`. Per repo: **`bluesurf repo init`** and fill **AGENTS.md**.
 
 After `git pull` here: `bluesurf upgrade` or re-link skills (`npm run link-skills`). New skill directory? Re-run setup for your harnesses.

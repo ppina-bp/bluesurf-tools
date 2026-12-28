@@ -1,24 +1,15 @@
 ---
 name: bluesurf-sprint-review
 description: >-
-  Writes or rewrites the previous-sprint review note (pending and done tables
-  of the user's assigned Surf tickets on Sprint N−1) in the workstore via
-  bluesurf sprint-review. Use when the user wants a past sprint captured or
-  reviewed, in any wording: "/bluesurf-sprint-review", "sprint review", "review
-  last sprint", or "how did last sprint go". Optional sprint number (e.g.
-  sprint review for 13). Not the current sprint — that is bluesurf-sprint.
+  Writes the sprint review note for a past sprint in the workstore. Use for
+  sprint review, review last sprint, or /bluesurf-sprint-review.
 ---
 
-Repo: `~/Projects/bluesurf-tools`. Session is `.surf-cookies.json` there, loaded into headless Chromium.
+**CLI:** `bluesurf sprint previous review` (default target: sprint N−1). Explicit: `bluesurf sprint <N> review`.
 
-**Expired session:** if a command fails with "session expired", sign in again yourself; don't just tell the user to. Run `bluesurf login` from the CLI (allow up to 6 minutes). It opens a Chromium window and exits by itself once the user is signed in; no Enter needed. Tell the user to finish SSO in that window. When it prints `Signed in`, retry the original command once. If login exits non-zero (window closed or timed out), stop and tell the user.
+**Expired session:** run `bluesurf login` (up to 6 minutes); retry once.
 
-1. If they name a sprint number (e.g. "sprint review for 13"): `bluesurf sprint-review --sprint 13` (use `--project` or config `surf.project_code` when not default).
-2. Otherwise: `bluesurf sprint-review` (uses highest sprint on your assigned cards minus 1).
-3. Done when `Sprints/Sprint N.md` exists under the workstore with H1 `# Sprint N Review` (past sprint), **Pending Tickets** and **Done Tickets** tables, or the command prints that there are no assigned tickets on that sprint. If you override to the **current** sprint number, the H1 is `# Sprint N` without Review.
+1. Run `bluesurf sprint previous review` or name a sprint number.
+2. Done when `Sprints/Sprint N.md` has H1 `# Sprint N Review`, or the command reports no tickets on that sprint.
 
-Tickets are those assigned to you whose **current** Surf sprint name matches that sprint number (moved tickets won't appear under the old sprint).
-
-For "how did last sprint go", after the note exists (or after a no-ticket message), read the file and answer from the tables. Stop there unless they ask to pull tickets.
-
-Pull a single ticket only if they ask (`bluesurf-sprint` is for the **current** sprint only).
+Answer "how did last sprint go" from the note tables. Current sprint note: **bluesurf-sprint**.

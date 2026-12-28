@@ -53,8 +53,10 @@ describe("comment and tag client", () => {
       },
     ];
     await api.publishComment(plan);
-    assert.ok(calls[0].fields.files);
-    assert.equal(calls[0].fields.files.name, "a.png");
+    assert.ok(calls[0].fields instanceof FormData);
+    const file = calls[0].fields.get("files");
+    assert.ok(file instanceof File);
+    assert.equal(file.name, "a.png");
   });
 
   it("applies tag changes in remove-then-add order", async () => {

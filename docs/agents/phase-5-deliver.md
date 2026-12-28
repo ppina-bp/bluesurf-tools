@@ -8,7 +8,7 @@ Phase 5 **delivers** the implementation branch for human review: acceptance comm
 - Surf comment handled per **`ticket.comment.on_handoff`** (`ask` \| `publish` \| `skip`),
 - **Pull request exists on the remote** targeting the **AGENTS.md** PR base branch.
 
-Deliver is **not** merge, **not** board move/tag, and **not** `bluesurf ticket-done` unless the human later triggers **Complete** and every **Ticket done** gate is true.
+Deliver is **not** merge, **not** board move/tag, and **not** `bluesurf ticket <CODE> done` unless the human later triggers **Complete** and every **Ticket done** gate is true.
 
 **Prerequisites:** [phase-4-functional-test.md](phase-4-functional-test.md) exit — acceptance passed.
 
@@ -50,13 +50,13 @@ When Phase 4 checklist is satisfied:
 | PR on remote at deliver exit | **bluesurf-ticket** Phase 5 (hard) |
 | PR merged, CI, move, tag, human phrase | **AGENTS.md** **Ticket done** rows only |
 | Lint/typecheck/build/test cadence | **AGENTS.md** **Verify** (+ Phase 3 fast table) |
-| Delete workstore folder | Config **`ticket.done.delete_folder`** after **`bluesurf ticket-done`** |
+| Delete workstore folder | Config **`ticket.done.delete_folder`** after **`bluesurf ticket <CODE> done`** |
 
 Optional board operations (**bluesurf-move**, **bluesurf-tag**) belong in **Ticket done** rows when your process requires them — preview + harness per those skills; never inside `ticket-done` CLI.
 
 ## After Phase 5 — Complete (`ticket-done`)
 
-`bluesurf ticket-done` runs only when:
+`bluesurf ticket <CODE> done` runs only when:
 
 - Phase 4 acceptance has passed,
 - Phase 5 deliver has finished (PR on remote),

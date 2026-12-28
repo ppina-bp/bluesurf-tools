@@ -10,7 +10,7 @@ Phase 3 **complete** is **not** ticket finished, **not** PR handoff, and **not**
 
 ## Phase 3 start
 
-1. Read the plan: `bluesurf ticket read <CODE> plan --cwd <implementation-repo>` (or Read tool on `paths.plan_path` from `bluesurf paths --json`).
+1. Read the plan: `bluesurf ticket <CODE> read plan --cwd <implementation-repo>` (or `bluesurf ticket <CODE> paths --json`).
 2. Create `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML); append each slice, verify, review, and gate report.
 3. If any **Functional check** is `[browser]`, remind the human: dev server must run before **Phase 4** (per implementation repo **AGENTS.md** **Functional testing**). A failed health check blocks Phase 4, not Phase 3 exit.
 4. Work on a **feature branch** from **AGENTS.md**; cwd for commands = **Touch map** package(s) or **Monorepo** table.
@@ -118,7 +118,7 @@ All must be true before saying **Phase 3 complete** and starting Phase 4 in the 
 - Skip full Verify before exit
 - Stop after code-review without starting Phase 4
 - Open a PR or push (Phase 5; push only when human asks)
-- Run `bluesurf ticket-done` (after Phase 5 + **Ticket done** gates)
+- Run `bluesurf ticket <CODE> done` (after Phase 5 + **Ticket done** gates)
 
 ## Failure re-entry (from Phase 4)
 
@@ -128,10 +128,10 @@ When **functional-test** fails, its failure loop re-enters Phase 3 (max **3** fu
 
 | Layer | What |
 | --- | --- |
-| **PR template** | `.github/PULL_REQUEST_TEMPLATE.md` from `bluesurf init` — gate excerpt + implementation-log path |
+| **PR template** | `.github/PULL_REQUEST_TEMPLATE.md` from `bluesurf repo init` — gate excerpt + implementation-log path |
 | **CI** | `.github/workflows/surf-pr-gates.yml` runs `bluesurf pr-gates` on pull requests |
-| **Cursor hooks** | `bluesurf setup --cursor` merges Phase 3 hooks into `~/.cursor/hooks.json`; `bluesurf init` installs project `.cursor/hooks/` |
-| **Doctor** | `bluesurf doctor --cwd` warns when **Verify — fast** or **Flaky tests** still `FILL` |
+| **Cursor hooks** | `bluesurf setup --cursor` merges Phase 3 hooks into `~/.cursor/hooks.json`; `bluesurf repo init` installs project `.cursor/hooks/` |
+| **Doctor** | `bluesurf repo doctor --cwd` warns when **Verify — fast** or **Flaky tests** still `FILL` |
 
 Phase 3 marker: `{implementation_repo}/.cursor/bluesurf-phase3-active` (orchestration skill) until gate PASS.
 

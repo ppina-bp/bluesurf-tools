@@ -60,7 +60,7 @@ export async function setupCommand(argv) {
   for (const warning of result.warnings) wizardWarn(warning);
   if (result.loggedIn) wizardWarn("Signed in during setup.");
   wizardOutro(
-    `Wrote ${path.join(home, ".config", "bluesurf", "config.toml")}\n\nAfter bluesurf init in each app repo:\n${PROJECT_SETUP_INIT_HINT}`,
+    `Wrote ${path.join(home, ".config", "bluesurf", "config.toml")}\n\nAfter bluesurf repo init in each app repo:\n${PROJECT_SETUP_INIT_HINT}`,
   );
   return 0;
 }

@@ -16,6 +16,8 @@ const ALIASES = new Map([
   ["implement", 3],
   ["functional-test", 4],
   ["functional_test", 4],
+  ["acceptance", 4],
+  ["test", 4],
   ["deliver", 5],
   ["phase-0", 0],
   ["phase-1", 1],
@@ -42,6 +44,7 @@ export function listPhaseDocIds() {
     "plan",
     "implement",
     "functional-test",
+    "acceptance",
     "deliver",
     "phase-0",
     "phase-5",
@@ -57,7 +60,7 @@ export function listPhaseDocIds() {
 export function resolvePhaseDoc(packageRoot, rawId) {
   const id = String(rawId ?? "").trim();
   if (!id) {
-    throw new Error("Usage: bluesurf agents phase <0-5|name|plan-template>");
+    throw new Error("Usage: bluesurf guide <id>  (ids: ready, pull, plan, implement, acceptance, deliver, plan-template, manual, 0-5)");
   }
 
   if (/^[0-5]$/.test(id)) {

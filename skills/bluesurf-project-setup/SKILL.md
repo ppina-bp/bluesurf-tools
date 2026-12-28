@@ -1,15 +1,15 @@
 ---
 name: bluesurf-project-setup
 description: >-
-  After bluesurf init, explore an implementation repo and fill AGENTS.md (Verify,
+  After bluesurf repo init, explore an implementation repo and fill AGENTS.md (Verify,
   fast Verify, Flaky tests, Functional testing, Ticket done, PR target) via harness
-  grilling until bluesurf doctor has no Phase 3 FILL blockers. Use for complete Surf
+  grilling until bluesurf repo doctor has no Phase 3 FILL blockers. Use for complete Surf
   setup, post-init AGENTS, or doctor FILL warnings.
 ---
 
 Prompt-driven skill (like **setup-matt-pocock-skills**), scoped to **Surf + this repo’s AGENTS.md**. Do not edit Matt Pocock skills or bluesurf-tools itself.
 
-**Template:** `bluesurf agents phase plan-template` is for `plan.md`; for **AGENTS.md** use the bundled `templates/AGENTS.md.template` from the installed `@bluepeople/bluesurf` package (same content `bluesurf init` copied).
+**Template:** `bluesurf guide plan-template` is for `plan.md`; for **AGENTS.md** use the bundled `templates/AGENTS.md.template` from the installed `@bluepeople/bluesurf` package (same content `bluesurf repo init` copied).
 
 **Harness:** decisions use **AskQuestion** / **AskUserQuestion** — not chat polls. Content structure follows **grilling** (frontier rounds, recommended answers).
 
@@ -17,11 +17,11 @@ Prompt-driven skill (like **setup-matt-pocock-skills**), scoped to **Surf + this
 
 ## When to run
 
-- Immediately after **`bluesurf init`** in a repo (AGENTS.md is mostly `FILL`)
-- When **`bluesurf doctor --cwd <repo> --json`** reports `AGENTS.md` issues/warnings about `FILL` or missing Verify sections
+- Immediately after **`bluesurf repo init`** in a repo (AGENTS.md is mostly `FILL`)
+- When **`bluesurf repo doctor --cwd <repo> --json`** reports `AGENTS.md` issues/warnings about `FILL` or missing Verify sections
 - When the human asks to “complete Surf setup” or “fill AGENTS for tickets”
 
-Stop and send them to **`bluesurf init`** if `.surf/project.toml` or `AGENTS.md` is missing.
+Stop and send them to **`bluesurf repo init`** if `.surf/project.toml` or `AGENTS.md` is missing.
 
 ## 1. Explore (you do this — not the human)
 
@@ -35,7 +35,7 @@ From the **implementation repo root** (`--cwd` if the shell is elsewhere):
 | `CONTEXT.md` or `docs/` | link from AGENTS intro if present — do not duplicate a full glossary here |
 | `git remote -v` | PR target host (GitHub vs Origin); default branch name |
 
-Run **`bluesurf doctor --cwd <repo> --json`** once at start; note `AGENTS.md` lines in `checks.issues` / `checks.warnings`.
+Run **`bluesurf repo doctor --cwd <repo> --json`** once at start; note `AGENTS.md` lines in `checks.issues` / `checks.warnings`.
 
 ## 2. Present gaps
 
@@ -73,11 +73,11 @@ Optional: one-line pointer under the title to `CONTEXT.md` when it exists. Do no
 
 ## 5. Done
 
-Run **`bluesurf doctor --cwd <repo> --json`** again. Exit when:
+Run **`bluesurf repo doctor --cwd <repo> --json`** again. Exit when:
 
 - `ok: true` **or** no `checks.issues` mentioning `AGENTS.md` / `FILL`
 - `checks.warnings` about Verify — fast or Flaky are acceptable if the human explicitly deferred them — say what is still weak
 
-Paste the doctor JSON summary in chat. Remind: **`bluesurf ticket <CODE>`** is safe once Phase 2/3 blockers are gone.
+Paste the doctor JSON summary in chat. Remind: **`bluesurf ticket <CODE> pull`** is safe once Phase 2/3 blockers are gone.
 
 Do not run **`bluesurf ticket`** yourself unless the human asks to pull a ticket after setup.

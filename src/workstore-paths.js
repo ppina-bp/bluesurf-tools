@@ -1,4 +1,4 @@
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import { parseTicketKey } from "./model.js";
 
@@ -15,7 +15,7 @@ async function pathExists(filePath) {
 /**
  * Absolute paths bundle for pull.json (no exists flags).
  */
-function resolveImplementationRepo(ctx) {
+export function resolveImplementationRepo(ctx) {
   const { workstore, projectRoot } = ctx;
   if (workstore.repoRoot) return path.resolve(workstore.repoRoot);
   if (projectRoot) return path.resolve(projectRoot);
@@ -86,6 +86,71 @@ export async function buildWorkstorePathsReport({ ctx, code }) {
     implementation_log_exists: logExists,
     validation_dir: validationDir,
     validation_exists: validationExists,
+  };
+}
+
+export async function readLatestValidationRunName(validationDir) {
+  try {
+    const latestPath = path.join(validationDir, "latest-run.txt");
+    const name = (await readFile(latestPath, "utf8")).trim();
+    return name || null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Ticket-scoped paths (no workstore_root); includes latest validation run when present.
+ */
+export async function buildTicketOnlyPathsReport({ ctx, code }) {
+  parseTicketKey(code);
+  const { vault } = ctx;
+  const validationDir = vault.validationDir(code);
+  const latestRun = await readLatestValidationRunName(validationDir);
+  const validationRunDir = latestRun ? path.join(validationDir, latestRun) : null;
+
+  const paths = {
+    detail_path: vault.notePath(code),
+    pull_path: vault.pullManifestPath(code),
+    plan_path: vault.planPath(code),
+    implementation_log_path: vault.implementationLogPath(code),
+    validation_dir: validationDir,
+  };
+  if (validationRunDir) {
+    paths.validation_run_dir = validationRunDir;
+    paths.report_path = path.join(validationRunDir, "report.md");
+    paths.surf_comment_draft_path = path.join(validationRunDir, "surf-comment-draft.md");
+    paths.comment_preview_path = path.join(validationRunDir, "comment-preview.txt");
+  }
+
+  const detail_exists = await pathExists(paths.detail_path);
+  const pull_exists = await pathExists(paths.pull_path);
+  const plan_exists = await pathExists(paths.plan_path);
+  const implementation_log_exists = await pathExists(paths.implementation_log_path);
+  const validation_exists = await pathExists(paths.validation_dir);
+  let report_exists = false;
+  let surf_comment_draft_exists = false;
+  let comment_preview_exists = false;
+  if (validationRunDir) {
+    report_exists = await pathExists(paths.report_path);
+    surf_comment_draft_exists = await pathExists(paths.surf_comment_draft_path);
+    comment_preview_exists = await pathExists(paths.comment_preview_path);
+  }
+
+  return {
+    schema_version: 1,
+    ok: true,
+    ticket_dir: vault.ticketDir(code),
+    latest_validation_run: latestRun,
+    ...paths,
+    detail_exists,
+    pull_exists,
+    plan_exists,
+    implementation_log_exists,
+    validation_exists,
+    report_exists,
+    surf_comment_draft_exists,
+    comment_preview_exists,
   };
 }
 

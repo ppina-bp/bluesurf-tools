@@ -2,7 +2,7 @@
 
 This is **Pato Piña / patopiña’s** agent setup, not a generic Surf or Blue People process. After a ticket is pulled, agents follow [Matt Pocock’s engineering skills](https://github.com/mattpocock/skills) (grill → spec → tickets → implement with TDD → review → **functional-test**) plus the Blue Surf skills in this repo.
 
-Machine settings live in **`~/.config/bluesurf/config.toml`**. Implementation repos use **`bluesurf init`** → `AGENTS.md` + `.surf/project.toml`.
+Machine settings live in **`~/.config/bluesurf/config.toml`**. Implementation repos use **`bluesurf repo init`** → `AGENTS.md` + `.surf/project.toml`.
 
 Docs: [cli-spec.md](cli-spec.md) · **[setup-windows.md](setup-windows.md)** (Windows) · [platform.md](platform.md) · [design.md](design.md).
 
@@ -27,7 +27,7 @@ Check:
 
 ```bash
 bluesurf --version
-bluesurf doctor
+bluesurf repo doctor
 ```
 
 ## 2. `bluesurf setup` (once per machine)
@@ -40,14 +40,14 @@ bluesurf setup --all
 bluesurf setup --cursor --claude
 ```
 
-In a terminal, setup asks for anything you did not pass as a flag: harnesses, workstore kind, ticket and sprint folder names, whether ticket-done deletes the folder, whether to download attachments, and what to do after a pull. **Project code is not part of setup** — set `project_code` per implementation repo with `bluesurf init`. A flag or an existing `OBSIDIAN_VAULT` / `BLUESURF_WORKSTORE_ROOT` / `BLUESURF_WORKSTORE_KIND` in the process environment skips that question. Esc cancels before anything is written.
+In a terminal, setup asks for anything you did not pass as a flag: harnesses, workstore kind, ticket and sprint folder names, whether ticket-done deletes the folder, whether to download attachments, and what to do after a pull. **Project code is not part of setup** — set `project_code` per implementation repo with `bluesurf repo init`. A flag or an existing `OBSIDIAN_VAULT` / `BLUESURF_WORKSTORE_ROOT` / `BLUESURF_WORKSTORE_KIND` in the process environment skips that question. Esc cancels before anything is written.
 
 **Workstore:**
 
 1. **Folder on disk** — any path (Obsidian vault, `~/Notes`, etc.). A missing folder is created.
 2. **Local per project** — `~/.local/share/bluesurf/workstore/<project_code>/` (default layout `Tickets/`, `Sprints/`).
 
-Repo-local workstore (`.bluesurf/`) is **not** set here; use **`bluesurf init`** in each implementation repo.
+Repo-local workstore (`.bluesurf/`) is **not** set here; use **`bluesurf repo init`** in each implementation repo.
 
 Setup then:
 
@@ -85,13 +85,13 @@ npm run link-skills           # optional: refresh symlinks only
 
 New Blue Surf skill folder? Re-run `bluesurf setup` for the harnesses you use (or `link-skills`).
 
-## 3. Implementation repo: `bluesurf init`
+## 3. Implementation repo: `bluesurf repo init`
 
 From the app repo root:
 
 ```bash
 cd ~/Projects/my-app
-bluesurf init
+bluesurf repo init
 ```
 
 Run it from the git root. Init confirms that root, then asks for the project code and whether notes stay in the global workstore or in `.bluesurf/`. For an in-repo workstore it asks whether git should track that folder. `--cwd <path>` skips the root confirm. `--in-repo` and `--tracked` / `--no-tracked` skip those questions. Esc cancels before any file is written. A later init rewrites `.surf/project.toml` only; an existing `AGENTS.md` and `.cursor/rules/bluesurf-project.mdc` stay.
@@ -122,7 +122,7 @@ When skills see “session expired”, they run **`bluesurf login`** and retry.
 
 ```bash
 cd ~/Projects/bluesurf-tools && npm test
-bluesurf doctor
+bluesurf repo doctor
 
 test -f ~/.agents/skills/bluesurf-ticket/SKILL.md && echo "ticket skill ok"
 test -f ~/.agents/skills/functional-test/SKILL.md && echo "functional-test skill ok"
@@ -141,7 +141,7 @@ New chat: `/bluesurf-sprint` or “pull PRY-XXX”.
 - Hand off the **git repo** (clone), not a zip of someone’s tree. Keep **session**, **config**, and **`.env`** on each machine (gitignored in the clone).
 - Everyone runs their **own** `bluesurf setup` and **`bluesurf login`**.
 - Use **skills** in chat (`bluesurf-move`, `bluesurf-comment`, and `bluesurf-tag` preview writes; blind `… --yes` skips that).
-- **Ticket done** in each repo’s **AGENTS.md** defines when agents may run **`bluesurf ticket-done`**. Folder deletion is **`ticket.done.delete_folder`** in TOML, not the table.
+- **Ticket done** in each repo’s **AGENTS.md** defines when agents may run **`bluesurf ticket <CODE> done`**. Folder deletion is **`ticket.done.delete_folder`** in TOML, not the table.
 - Do not edit Matt Pocock skills locally. Surf orchestration stays in **bluesurf-ticket** and **functional-test**.
 - **Bugs Detected** (or your `ticket.bugs_detected_tag`) skips grill; comments land in the pulled note.
 - Attachments download when `pull.download_attachments` is true — only pull work you would open in Surf.
@@ -152,7 +152,7 @@ New chat: `/bluesurf-sprint` or “pull PRY-XXX”.
 | --- | --- |
 | `[workstore]` | `kind`, `root`, `layout.tickets` / `sprints` |
 | `ticket.comment.on_handoff` | Phase 5 deliver: `ask` \| `publish` \| `skip` acceptance comment (default `ask`) |
-| `ticket.done.delete_folder` | `bluesurf ticket-done` removes ticket dir (default `true`) |
+| `ticket.done.delete_folder` | `bluesurf ticket <CODE> done` removes ticket dir (default `true`) |
 | `pull.download_attachments` | Pull downloads files (default `true`) |
 | `ticket.description` | `html` \| `strip_html` \| `markdown` |
 | `daily_report.hours_cap` | Plan trim target (default `8`) |
