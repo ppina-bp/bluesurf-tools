@@ -2,7 +2,7 @@
 
 Phase 4 is Surf **acceptance**: QA-shaped execution of **Functional checks** from `plan.md` (happy + negative), rich evidence under `{workstore}/Tickets/{CODE}/validation/run-NNN/`, and exit with **Phase 4 complete / acceptance passed**.
 
-That is **still not** PR handoff (Phase 5) or `bluesurf ticket-done`.
+Phase 4 exit is **not** `bluesurf ticket-done`. **Phase 5 deliver** starts in the **same turn** immediately after Phase 4 (see [phase-5-deliver.md](phase-5-deliver.md)).
 
 **Ground truth skill:** **functional-test** (immutable Matt layer untouched).
 
@@ -37,7 +37,7 @@ Artifacts inside each run: `screenshots/`, `recordings/` (webm/mp4 when required
 - Bounded **exploration** (≤3 user-intent steps) documented; gaps filed in `plan.md` before next Phase 3 loop if needed.
 - `implementation-log.md` **Phase 4 runs** row appended.
 - `surf-comment-draft.md` + `comment-preview.txt` exist; **do not publish** (Phase 5).
-- Chat: **“Phase 4 complete / acceptance passed”** — then proceed to Phase 5 when the human is ready (**bluesurf-ticket** Work ticket step 4).
+- Chat: **“Phase 4 complete / acceptance passed”** — then **continue Phase 5 deliver** in the same turn (**bluesurf-ticket** Work ticket step 4).
 
 ## Failure loop
 

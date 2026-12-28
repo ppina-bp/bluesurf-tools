@@ -151,6 +151,7 @@ New chat: `/bluesurf-sprint` or “pull PRY-XXX”.
 | Key | Meaning |
 | --- | --- |
 | `[workstore]` | `kind`, `root`, `layout.tickets` / `sprints` |
+| `ticket.comment.on_handoff` | Phase 5 deliver: `ask` \| `publish` \| `skip` acceptance comment (default `ask`) |
 | `ticket.done.delete_folder` | `bluesurf ticket-done` removes ticket dir (default `true`) |
 | `pull.download_attachments` | Pull downloads files (default `true`) |
 | `ticket.description` | `html` \| `strip_html` \| `markdown` |

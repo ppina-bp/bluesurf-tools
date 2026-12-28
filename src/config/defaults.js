@@ -29,6 +29,9 @@ export function defaultConfig() {
       after_pull: "ask",
       commit_subject_prefix: true,
       description: "html",
+      comment: {
+        on_handoff: "ask",
+      },
       done: {
         delete_folder: true,
       },

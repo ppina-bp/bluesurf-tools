@@ -29,6 +29,13 @@ describe("config resolve", () => {
     await rm(tmp, { recursive: true, force: true });
   });
 
+  it("defaults ticket.comment.on_handoff to ask", async () => {
+    const globalPath = path.join(home, ".config", "bluesurf", "config.toml");
+    await writeTomlFile(globalPath, defaultConfig());
+    const { config } = await loadMergedConfig({ cwd: repo, home });
+    assert.equal(getConfigValue(config, "ticket.comment.on_handoff"), "ask");
+  });
+
   it("merges project.toml overrides over global config", async () => {
     const globalPath = path.join(home, ".config", "bluesurf", "config.toml");
     await writeTomlFile(globalPath, {

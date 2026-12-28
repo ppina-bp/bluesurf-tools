@@ -181,6 +181,7 @@ Types and defaults. Keys omitted in `project.toml` inherit from global.
 | `ticket.after_pull` | enum | `ask` | `ask` \| `grill` \| `implement` when not bugs-detected |
 | `ticket.commit_subject_prefix` | bool | `true` | Skill expects `(CODE)` in commit subjects |
 | `ticket.description` | enum | `html` | `html` \| `strip_html` \| `markdown` in `detail.md` |
+| `ticket.comment.on_handoff` | enum | `ask` | Phase 5 deliver: `ask` \| `publish` \| `skip` Surf acceptance comment |
 | `ticket.done.delete_folder` | bool | `true` | `ticket-done` removes ticket dir when true |
 | `pull.download_attachments` | bool | `true` | Download attachment bytes on pull |
 
@@ -227,6 +228,9 @@ bugs_detected_tag = "Bugs Detected"
 after_pull = "ask"
 commit_subject_prefix = true
 description = "html"
+
+[ticket.comment]
+on_handoff = "ask"   # ask | publish | skip
 
 [ticket.done]
 delete_folder = true

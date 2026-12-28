@@ -13,7 +13,7 @@ Do not edit Matt Pocock skills.
 
 1. **Do not stop** after code-review.
 2. Harness runner question in **step 3** — not chat-only.
-3. Continue through **step 12** (or failure loop). Say **Phase 4 complete / acceptance passed** — not handoff done.
+3. Continue through **step 12** (or failure loop). Say **Phase 4 complete / acceptance passed** — then **bluesurf-ticket** continues **Phase 5 deliver** in the same turn (not handoff done until deliver exit).
 
 ## Prerequisites
 
@@ -130,4 +130,4 @@ Chat: **Phase 4 complete / acceptance passed** + path to `manual-reproduction.md
 ## Out of scope
 
 - Unit/integration ownership (**tdd**); **Verify** table (Phase 3).
-- Git commit except Phase 3 fixups; **push**, PR, **`bluesurf comment --yes`** (Phase 5), **ticket-done**.
+- Git commit except Phase 3 fixups; **push**, PR, **`bluesurf comment --yes`** (Phase 5 deliver), **ticket-done** (Complete).
