@@ -24,6 +24,7 @@ Agents may use human `bluesurf doctor` (no `--json`) in a pinch; JSON is preferr
 | Git worktree → `project.toml` at **git root** | `bluesurf init` at repo root |
 | `project_code` set | Edit `project.toml` or re-run init |
 | **`AGENTS.md` present** at project root | `bluesurf init` |
+| **`AGENTS.md` Phase 3** (Verify, fast Verify, Flaky tests) | Warnings in doctor when still `FILL` or missing |
 | Workstore root exists and is readable | Run `setup`, fix `workstore` in config |
 | Session cookie file | `bluesurf login` (human finishes SSO) |
 | Node / Cursor MCP | Warnings per `runDoctor` (Node &lt; 22, MCP not registered) |
@@ -47,7 +48,7 @@ Pulls using only **global/local workstore** and `--project` / env use **machine-
 {
   "schema_version": 1,
   "ok": true,
-  "checks": { "ok": ["…"], "issues": [] },
+  "checks": { "ok": ["…"], "issues": [], "warnings": ["…"] },
   "project_root": "/path/to/repo",
   "workstore_root": "/path/to/workstore/PRY"
 }

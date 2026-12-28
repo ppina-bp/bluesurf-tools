@@ -34,6 +34,9 @@ describe("initRepo", () => {
     assert.equal(doc.workstore.root, ".bluesurf");
     assert.match(await readFile(first.agentsPath, "utf8"), /Ticket done/);
     assert.equal((await lstat(path.join(repo, ".bluesurf"))).isDirectory(), true);
+    assert.match(await readFile(path.join(repo, ".github", "PULL_REQUEST_TEMPLATE.md"), "utf8"), /Phase 3 gate/);
+    assert.match(await readFile(path.join(repo, ".github", "workflows", "surf-pr-gates.yml"), "utf8"), /pr-gates/);
+    assert.match(await readFile(path.join(repo, ".cursor", "hooks.json"), "utf8"), /surf-phase3-gate-stop/);
 
     await writeFile(first.agentsPath, "KEEP\n");
     await writeFile(path.join(repo, ".cursor", "rules", "bluesurf-project.mdc"), "RULE\n");

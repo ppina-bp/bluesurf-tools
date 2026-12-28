@@ -119,4 +119,15 @@ All must be true before saying **Phase 3 complete** and starting Phase 4 in the 
 
 When **functional-test** fails, its failure loop re-enters Phase 3 (max **3** full Phase 3→4 cycles): new slices/commits, full Verify, end **code-review**, then Phase 4 again. See [phase-4-functional-test.md](phase-4-functional-test.md).
 
+## Enforcement (repo + harness)
+
+| Layer | What |
+| --- | --- |
+| **PR template** | `.github/PULL_REQUEST_TEMPLATE.md` from `bluesurf init` — gate excerpt + implementation-log path |
+| **CI** | `.github/workflows/surf-pr-gates.yml` runs `bluesurf pr-gates` on pull requests |
+| **Cursor hooks** | `bluesurf setup --cursor` merges Phase 3 hooks into `~/.cursor/hooks.json`; `bluesurf init` installs project `.cursor/hooks/` |
+| **Doctor** | `bluesurf doctor --cwd` warns when **Verify — fast** or **Flaky tests** still `FILL` |
+
+Phase 3 marker: `{implementation_repo}/.cursor/bluesurf-phase3-active` (orchestration skill) until gate PASS.
+
 See **bluesurf-ticket** (Work ticket), **surf-phase3-orchestration** skill, and [`../design.md`](../design.md).

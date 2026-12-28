@@ -1,0 +1,13 @@
+{
+  "subagentStop": [
+    {
+      "command": "./hooks/bluesurf/surf-phase3-gate-stop.mjs",
+      "matcher": "surf-phase3-gate"
+    }
+  ],
+  "stop": [
+    {
+      "command": "./hooks/bluesurf/surf-phase3-stop.mjs"
+    }
+  ]
+}

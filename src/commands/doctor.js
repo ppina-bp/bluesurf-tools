@@ -8,6 +8,7 @@ export async function doctorCommand(argv) {
     console.log(JSON.stringify(formatDoctorReport(report), null, 2));
   } else {
     for (const line of report.ok) console.log(`ok: ${line}`);
+    for (const line of report.warnings ?? []) console.warn(`warn: ${line}`);
     for (const line of report.issues) console.warn(`issue: ${line}`);
   }
   return report.issues.length > 0 ? 1 : 0;

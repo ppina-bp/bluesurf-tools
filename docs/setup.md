@@ -55,7 +55,7 @@ Setup then:
 2. Runs `npm install` (Playwright Chromium).
 3. Installs Matt Pocock skills globally (`npx skills add mattpocock/skills`, whole pack). **Do not** install the Claude Code plugin `mattpocock-skills` — duplicate skills.
 4. Symlinks Blue Surf skills from this package into harnesses you picked and **`~/.agents/skills`**. Source path: package install; dev override: `[skills].source` in config.
-5. **Cursor only:** symlinks `cursor-agents/*.md` (**`surf-phase3-verify`**, **`surf-phase3-gate`**) into **`~/.cursor/agents/`** for Phase 3 Verify + exit validation. Restart Cursor after first install if a subagent type is missing from Task.
+5. **Cursor only:** symlinks `cursor-agents/*.md` (**`surf-phase3-verify`**, **`surf-phase3-gate`**) into **`~/.cursor/agents/`**; installs Phase 3 **hooks** (`subagentStop` + `stop`) into **`~/.cursor/hooks.json`**. Restart Cursor after first install if types/hooks do not load.
 6. Registers the **query-only Surf MCP** (`bluesurf mcp`) for each harness you picked: `~/.cursor/mcp.json`, `~/.codex/config.toml` (`mcp_servers.bluesurf`), and `~/.claude.json` (`mcpServers.bluesurf`). Replaces legacy `user-bluesurf` entries. See [mcp-spec.md](mcp-spec.md). Use third-party Surf MCPs only if you accept duplicate sessions.
 7. Installs global rules:
    - **Cursor:** `~/.cursor/rules/*.mdc` — remove duplicate copies from Settings → User Rules if you pasted them before.

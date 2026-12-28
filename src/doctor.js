@@ -1,4 +1,4 @@
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { execSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -9,9 +9,11 @@ import { resolveProjectContext } from "./project-context.js";
 import { loadRuntimeContext } from "./runtime-context.js";
 import { sessionPaths } from "./runtime-context.js";
 import { cursorHasOfficialMcp } from "./mcp/query-actions.js";
+import { auditAgentsMdForPhase3 } from "./agents-md.js";
 
 export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {}) {
   const issues = [];
+  const warnings = [];
   const ok = [];
   let workstoreRoot;
 
@@ -42,7 +44,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     ok.push("configuration loaded");
   } catch (error) {
     issues.push(`config load failed: ${error.message}`);
-    return { ok, issues, projectRoot, workstoreRoot };
+    return { ok, issues, warnings, projectRoot, workstoreRoot };
   }
 
   if (deprecatedGlobalProjectCode) {
@@ -69,6 +71,17 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     const agentsPath = path.join(projectRoot, "AGENTS.md");
     if (await pathExists(agentsPath)) {
       ok.push("AGENTS.md present");
+      try {
+        const agentsMd = await readFile(agentsPath, "utf8");
+        const audit = auditAgentsMdForPhase3(agentsMd);
+        for (const line of audit.issues) issues.push(`AGENTS.md: ${line}`);
+        for (const line of audit.warnings) warnings.push(`AGENTS.md: ${line}`);
+        if (audit.issues.length === 0 && audit.warnings.length === 0) {
+          ok.push("AGENTS.md Phase 3 sections look filled");
+        }
+      } catch (error) {
+        warnings.push(`AGENTS.md audit failed: ${error.message ?? error}`);
+      }
     } else {
       issues.push("AGENTS.md missing at project root — run bluesurf init");
     }
@@ -119,16 +132,17 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     ok.push(`Node ${process.version}`);
   }
 
-  return { ok, issues, projectRoot, workstoreRoot };
+  return { ok, issues, warnings, projectRoot, workstoreRoot };
 }
 
 export const DOCTOR_SCHEMA_VERSION = 1;
 
 export function formatDoctorReport(report) {
+  const warnings = report.warnings ?? [];
   return {
     schema_version: DOCTOR_SCHEMA_VERSION,
     ok: report.issues.length === 0,
-    checks: { ok: report.ok, issues: report.issues },
+    checks: { ok: report.ok, issues: report.issues, warnings },
     project_root: report.projectRoot ?? null,
     workstore_root: report.workstoreRoot ?? null,
   };

@@ -1,0 +1,30 @@
+# Surf Phase 3 PR gates: (CODE) commit suffixes + AGENTS.md Verify commands.
+# Installed by bluesurf init — adjust base branch and package manager to match AGENTS.md.
+
+name: Surf PR gates
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+
+jobs:
+  surf-pr-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm ci
+        # Replace with pnpm install / yarn if your AGENTS.md Commands table says so.
+
+      - name: Bluesurf PR gates
+        run: npx --yes @bluepeople/bluesurf pr-gates --cwd . --base "origin/${{ github.base_ref }}" --json
+        # Commit subjects must end with (CODE). Runs Verify rows parsed from AGENTS.md.
