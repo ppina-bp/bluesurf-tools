@@ -15,6 +15,7 @@ import { dailyReportCommand } from "./commands/daily-report.js";
 import { configGetCommand } from "./commands/config-get.js";
 import { mcpCommand } from "./commands/mcp.js";
 import { doctorCommand } from "./commands/doctor.js";
+import { pathsCommand } from "./commands/paths.js";
 import { prGatesCommand } from "./commands/pr-gates.js";
 import { runUpgrade } from "./upgrade.js";
 
@@ -37,6 +38,7 @@ export async function main(argv) {
     if (command === "init") return await initCommand(rest);
     if (command === "login") return await loginCommand();
     if (command === "doctor") return await doctorCommand(rest);
+    if (command === "paths") return await pathsCommand(rest);
     if (command === "pr-gates") return await prGatesCommand(rest);
     if (command === "upgrade") {
       const withMatt = rest.includes("--with-matt");
@@ -73,7 +75,7 @@ function printHelp() {
                [--download-attachments | --no-download-attachments]
                [--after-pull ask|grill|implement]
   bluesurf init [--cwd path] [--project code] [--in-repo] [--tracked | --no-tracked]
-  bluesurf login | doctor | pr-gates [--cwd path] [--base origin/dev] [--json] | upgrade [--with-matt]
+  bluesurf login | doctor | paths [--ticket CODE] [--cwd path] [--json] | pr-gates [--cwd path] [--base origin/dev] [--json] | upgrade [--with-matt]
   bluesurf config get <dot.key> [--cwd path]
   bluesurf mcp
   bluesurf ticket <CODE> | ticket-done <CODE> | sprint | sprint-review | mine | move | comment | tag | daily-report

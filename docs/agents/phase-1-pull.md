@@ -19,6 +19,14 @@ Success criteria:
 - `{workstore}/Tickets/{CODE}/detail.md` exists
 - `{workstore}/Tickets/{CODE}/pull.json` exists (same schema as `--json` stdout on success)
 
+Resolve paths once per chat — do **not** Glob the filesystem for vault folders:
+
+```bash
+bluesurf paths --cwd <implementation-repo> --ticket <CODE> --json
+```
+
+Before the first pull in a repo, `bluesurf paths --json` (no `--ticket`) is enough to confirm `workstore_root`.
+
 ## pull.json (schema_version 1)
 
 Written **last**, after `detail.md` and attachments, so attachment paths are final.
@@ -31,6 +39,7 @@ Written **last**, after `detail.md` and attachments, so attachment paths are fin
 | `status_name` / `sprint_name` | From Surf at pull time |
 | `pulled_at` | ISO timestamp |
 | `note_path` / `manifest_path` | Absolute paths |
+| `paths` | Nested bundle: `implementation_repo`, `workstore_root`, `ticket_dir`, `detail_path`, `pull_path`, `plan_path`, `implementation_log_path`, `validation_dir` |
 | `attachments` | `[{ path, name }]` |
 | `tags` | Surf tag names |
 | `bugs_detected` | Whether bugs-detected tag is present |

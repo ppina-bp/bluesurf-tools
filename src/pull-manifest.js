@@ -33,6 +33,7 @@ export function buildPullManifest({
   attachmentEntries,
   config,
   warnings = [],
+  paths = null,
 }) {
   const bugsDetectedTag = config.ticket?.bugs_detected_tag ?? "Bugs Detected";
   const afterPull = config.ticket?.after_pull ?? "ask";
@@ -59,6 +60,7 @@ export function buildPullManifest({
     },
     warnings,
     plan_stale: warnings.includes("plan_stale"),
+    ...(paths ? { paths } : {}),
   };
 }
 

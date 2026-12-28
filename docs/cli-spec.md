@@ -57,6 +57,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf setup` | Interactive wizard: harnesses, Matt Pocock skills, Blue Surf skill links, rules, workstore, personalization defaults, login if no session |
 | `bluesurf init` | Implementation repo: `AGENTS.md`, `.surf/project.toml`, `.cursor/rules`, optional repo workstore + `.gitignore` |
 | `bluesurf doctor [--cwd path] [--json]` | Config, PATH, workstore, session, **AGENTS.md** when project resolves, Phase 3 `FILL` warnings, Node/MCP warnings; see [agents/phase-0-ready.md](agents/phase-0-ready.md) |
+| `bluesurf paths [--ticket CODE] [--cwd path] [--json]` | Resolved workstore layout and absolute ticket paths (`exists` flags when `--ticket`); **no session** required |
 | `bluesurf pr-gates [--cwd path] [--base origin/dev] [--mode full\|fast] [--skip-verify] [--json]` | PR/CI: `(CODE)` commit suffixes since merge-base + run Verify commands parsed from **AGENTS.md** |
 | `bluesurf upgrade` | `npm update -g @bluepeople/bluesurf`, relink bundled skills, refresh managed rule sections (no Matt Pocock unless `--with-matt`) |
 | `bluesurf config get <dot.key>` | Print merged value (optional cwd) for agents |
@@ -122,7 +123,9 @@ Contradictory flags exit before any prompt or write. Resolution order for an ans
 
 **Path layout migration:** Older flat vaults (`Tickets/CODE` directly under the vault root) are not read automatically. Move notes to `<vault>/<project_code>/Tickets/CODE/` once per Surf project code.
 
-**Phase 1 pull manifest:** On success, `Tickets/{CODE}/pull.json` (`schema_version` 1) records paths, Surf status/sprint, `next_step` routing, `plan_stale` when `plan.md` already exists, and `warnings` (e.g. `validation_dir_present`, `plan_stale`). With `--json`, the same document is printed on stdout; failures print `{ ok: false, error }`. Phase 2 plan: [agents/phase-2-plan.md](agents/phase-2-plan.md). Pull: [agents/phase-1-pull.md](agents/phase-1-pull.md).
+**Phase 1 pull manifest:** On success, `Tickets/{CODE}/pull.json` (`schema_version` 1) records `note_path` / `manifest_path`, nested **`paths`** (workstore + ticket absolute paths), Surf status/sprint, `next_step` routing, `plan_stale` when `plan.md` already exists, and `warnings` (e.g. `validation_dir_present`, `plan_stale`). With `--json`, the same document is printed on stdout; failures print `{ ok: false, error }`. **`bluesurf paths --json`** returns the same resolution without pulling (optional `--ticket`). Phase 2 plan: [agents/phase-2-plan.md](agents/phase-2-plan.md). Pull: [agents/phase-1-pull.md](agents/phase-1-pull.md).
+
+**Agents:** never Glob or ripgrep for Obsidian vault names or `phase-*-plan.md` under home — use `bluesurf paths` and (from PR2) `bluesurf agents phase` / `bluesurf ticket read`.
 
 **Safety (repo kind):** read/write/delete only under:
 

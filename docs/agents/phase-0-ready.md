@@ -54,6 +54,8 @@ Pulls using only **global/local workstore** and `--project` / env use **machine-
 }
 ```
 
+For ticket file paths (and `*_exists` when a ticket code is passed), prefer **`bluesurf paths --ticket <CODE> --json`** — no session required. After pull, `pull.json` also includes a `paths` object with the same absolute paths.
+
 ## Human setup (once)
 
 | Step | Command |
@@ -70,5 +72,6 @@ See [setup.md](../setup.md) and [cli-spec.md](../cli-spec.md).
 
 ## Agent must not (Phase 0)
 
+- Glob or search the home directory for workstore vault names or `Tickets/<CODE>/` — use `bluesurf paths`
 - Pull a ticket to “discover” missing init — run doctor first when errors are environmental
 - Treat **Ticket done** gates in AGENTS.md as Phase 0 (those matter at **complete**, not before pull)

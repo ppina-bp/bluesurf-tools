@@ -10,6 +10,7 @@ import {
   collectPullWarnings,
   emitPullJson,
 } from "../pull-manifest.js";
+import { buildTicketPathsBundle } from "../workstore-paths.js";
 
 const VALIDATION_WARNING =
   "validation/ already exists under this ticket; re-pull updated the note/attachments but left validation artifacts in place.";
@@ -90,6 +91,7 @@ export async function ticketCommand(argv) {
       attachmentEntries: result.attachmentEntries,
       config: ctx.config,
       warnings,
+      paths: buildTicketPathsBundle({ ctx, code }),
     });
     await ctx.vault.writePullManifest(code, manifest);
 

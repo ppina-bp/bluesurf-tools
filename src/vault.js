@@ -45,6 +45,10 @@ export function createVault({
     return path.join(ticketDir(code), "plan.md");
   }
 
+  function implementationLogPath(code) {
+    return path.join(ticketDir(code), "implementation-log.md");
+  }
+
   return {
     ticketsDir,
     ticketDir,
@@ -68,6 +72,7 @@ export function createVault({
     validationDir,
     pullManifestPath,
     planPath,
+    implementationLogPath,
     async hasPlanFile(code) {
       try {
         await access(planPath(code));

@@ -12,7 +12,9 @@ description: >-
 
 **CLI:** `bluesurf` on PATH. Use `--cwd <implementation-repo>` when workstore comes from `.surf/project.toml`. Session lives under `~/.local/share/bluesurf/session/`.
 
-**Phase docs:** `docs/agents/phase-0-ready.md` through `phase-5-deliver.md` in the **bluesurf-tools** package. Plan template: `templates/plan.md.template`.
+**Workstore paths:** `bluesurf paths --cwd <implementation-repo> [--ticket CODE] --json` — never Glob vault names or `Tickets/<CODE>/`. After pull, use `pull.json` → `paths` or `note_path`.
+
+**Phase docs:** bundled in the installed package; read via `bluesurf agents phase <N>` (PR2). Until then, resolve the package root with `npm root -g` + `@bluepeople/bluesurf` or `[skills].source` in config — do **not** ripgrep home for `phase-2-plan.md`.
 
 **Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill, phase docs, and **functional-test**.
 
@@ -21,8 +23,8 @@ description: >-
 ## Pull
 
 1. Take the ticket key from the user (`PRY-XXX` — project code plus work item number).
-2. `bluesurf ticket PRY-XXX --json` (add `--cwd` to the implementation repo when needed). Prefer `--json` so routing is machine-readable.
-3. Done when `detail.md` and `pull.json` exist under `Tickets/PRY-XXX/` in the resolved workstore.
+2. `bluesurf ticket PRY-XXX --json` (add `--cwd` to the implementation repo when needed). Prefer `--json` so routing and `paths` are machine-readable.
+3. Done when `pull.json` reports success (`paths.ticket_dir` / `note_path`).
 
 Then **stop**. Use `pull.json` **`next_step`** (Bugs Detected tag always → `diagnose`, else from `ticket.after_pull`):
 
