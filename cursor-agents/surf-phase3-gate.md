@@ -4,8 +4,9 @@ description: >-
   Read-only Surf Phase 3 exit gate. Use proactively on bluesurf-ticket Work
   ticket step 2 immediately after end-of-phase code-review and before Phase 4
   functional-test. Validates plan.md, slice commits with (CODE), requirement
-  coverage, implementation-log, merge-base review scope, review severity, and
-  the surf-phase3-verify report. Do not fix code or re-run Verify.
+  coverage, UI surface vs [browser] checks, bidirectional traceability, Test
+  seams Covers Req, implementation-log, merge-base review scope, review
+  severity, and the surf-phase3-verify report. Do not fix code or re-run Verify.
 readonly: true
 ---
 
@@ -31,22 +32,31 @@ If `verify_report` and `full_verify_attestation` are both missing, **FAIL** with
 
 ## Audit procedure
 
-1. Read `{workstore}/Tickets/{ticket_code}/plan.md`. Confirm sections exist: **Requirements**, **Touch map**, **Test seams**, **Verify**, **Review baseline** (warn if thin/empty, fail if missing file).
-2. List requirement IDs from **Requirements** (e.g. `R1`, `R2`).
-3. In `implementation_repo`:
+1. Read `{workstore}/Tickets/{ticket_code}/plan.md`. Confirm sections exist: **Requirements**, **Touch map**, **Test seams**, **UI surface**, **Functional checks**, **Traceability**, **Verify**, **Review baseline** (warn if thin/empty, fail if missing file or missing **UI surface** / **Functional checks** / **Traceability** on tickets created after the Phase 2 template update — if sections are absent but plan predates template, **WARN** “upgrade plan.md sections”).
+2. List requirement IDs from **Requirements** (e.g. `R1`, `R2`). List numbered **Functional check** IDs from **Functional checks** (e.g. checks `1`, `2`, …).
+3. **Traceability (bidirectional)** — parse the **Traceability** table:
+   - **FAIL** if any in-scope **R#** from **Requirements** has no row with that Req ID and a Functional check # (unless parent attests deferral in prompt).
+   - **FAIL** if any numbered **Functional check** has no **Traceability** row mapping to at least one **R#** (explicit **out of scope** in **Notes** is allowed).
+   - **WARN** on orphan Traceability rows pointing to non-existent check numbers or Req IDs.
+4. **Test seams** — expect a table with **Covers Req** (not a bare bullet list). **WARN** if legacy bullets only; **FAIL** if **Test seams** is empty/`None` while Requirements are non-trivial. **WARN** if any seam row has no **Covers Req** or references unknown **R#**.
+5. **UI surface** — read `api_consumes_ui` (yes/no) and **Touched API → UI flow** table:
+   - If **yes**: each API/route row must have at least one `[browser]` line in **Functional checks** that exercises the listed UI flow (by wording/route — use judgment; **FAIL** if a row has no plausible browser check).
+   - If **no** or **None**: **PASS** for this row unless Touch map clearly includes a frontend path and API changes are in scope without any `[browser]` check → **WARN** “consider api_consumes_ui yes”.
+6. **Functional checks shape** — numbered checks with `[smoke]`, `[browser]`, or `[HITL]`; `[negative]` optional. **WARN** if checks are vague (no observable pass line); **FAIL** if section empty while Phase 4 is imminent.
+7. In `implementation_repo`:
    - `git rev-parse --is-inside-work-tree`
    - `git status --porcelain` — uncommitted changes → **FAIL** unless parent explained WIP in prompt
    - `git merge-base HEAD <pr_target_branch>` — must succeed
    - `git log --oneline <merge-base>..HEAD` — slice commits since branch point
    - For each commit in that range: subject must end with `({ticket_code})` (case-sensitive per ticket key)
    - Scan commit bodies for requirement ID mentions; list **missing** req IDs with no reference in any body (WARN if partial; FAIL if any in-scope R* has zero commits referencing it and parent did not attest deferral in prompt)
-4. Read `{workstore}/Tickets/{ticket_code}/implementation-log.md` if present — expect mentions of slices, full Verify, review. Missing file → **WARN**; empty gate section → **WARN**.
-5. Read implementation repo **AGENTS.md** if path provided — flag `FILL` in **Verify**, **Flaky tests**, **Ticket done** as **FAIL**.
-6. Parse `review_gate_attestation`: **FAIL** if BLOCKER > 0 or HIGH > 0.
-7. **Verify evidence:**
+8. Read `{workstore}/Tickets/{ticket_code}/implementation-log.md` if present — expect mentions of slices, full Verify, review. Missing file → **WARN**; empty gate section → **WARN**.
+9. Read implementation repo **AGENTS.md** if path provided — flag `FILL` in **Verify**, **Functional testing**, **Flaky tests**, **Ticket done** as **FAIL**.
+10. Parse `review_gate_attestation`: **FAIL** if BLOCKER > 0 or HIGH > 0.
+11. **Verify evidence:**
    - If `verify_report` present: parse `## Phase 3 verify — PASS | FAIL`. Overall must be **PASS** with `mode: full`. **FAIL** if verify says FAIL or mode is not full.
    - Else parse `full_verify_attestation`: **FAIL** if non-zero or vague (**WARN** on vague).
-8. **Env deps / CI-only:** skipped rows in verify report must match plan **Env deps**; undocumented skips → **WARN**.
+12. **Env deps / CI-only:** skipped rows in verify report must match plan **Env deps**; undocumented skips → **WARN**.
 
 Do **not** re-run Verify commands (that is **`surf-phase3-verify`**).
 
@@ -61,6 +71,10 @@ Return **only** this markdown (no preamble):
 | --- | --- | --- |
 | plan.md present | PASS/FAIL/WARN | path |
 | Requirements / touch map / seams | PASS/FAIL/WARN | brief |
+| Traceability R# ↔ checks | PASS/FAIL/WARN | missing IDs |
+| Test seams Covers Req | PASS/FAIL/WARN | |
+| UI surface vs [browser] checks | PASS/FAIL/WARN | api_consumes_ui |
+| Functional checks (observable) | PASS/FAIL/WARN | count |
 | merge-base vs PR target | PASS/FAIL | sha, branch |
 | Slice commits `({ticket_code})` | PASS/FAIL/WARN | count, offending SHAs |
 | Requirement coverage | PASS/FAIL/WARN | missing IDs |

@@ -87,6 +87,8 @@ After **full** verify **PASS** and **code-review** clear (zero BLOCKER/HIGH), ru
 **Pass:** `## Phase 3 gate — PASS`, no blockers; append gate table to **implementation-log.md**.  
 **Fail:** Fix, re-run verify and/or review as needed; do not start **functional-test**.
 
+The gate also audits **Traceability** (R# ↔ Functional checks), **Test seams** (**Covers Req**), **UI surface** vs `[browser]` checks, and **Functional checks** observability — see `bluesurf-tools/cursor-agents/surf-phase3-gate.md`. Re-run `bluesurf setup --cursor` after pulling gate prompt changes.
+
 ## Re-pull / `plan_stale` during Phase 3
 
 **Hard stop.** Do not continue slices on a stale plan.
