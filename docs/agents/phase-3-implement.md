@@ -10,7 +10,7 @@ Phase 3 **complete** is **not** ticket finished, **not** PR handoff, and **not**
 
 ## Phase 3 start
 
-1. Read `{workstore}/Tickets/{CODE}/plan.md` (**Requirements**, **Test seams**, **Touch map**, **Env deps**, **Approach**).
+1. Read the plan: `bluesurf ticket read <CODE> plan --cwd <implementation-repo>` (or Read tool on `paths.plan_path` from `bluesurf paths --json`).
 2. Create `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML); append each slice, verify, review, and gate report.
 3. If any **Functional check** is `[browser]`, remind the human: dev server must run before **Phase 4** (per implementation repo **AGENTS.md** **Functional testing**). A failed health check blocks Phase 4, not Phase 3 exit.
 4. Work on a **feature branch** from **AGENTS.md**; cwd for commands = **Touch map** package(s) or **Monorepo** table.

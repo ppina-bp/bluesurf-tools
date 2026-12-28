@@ -4,6 +4,8 @@ import { setupCommand } from "./commands/setup.js";
 import { initCommand } from "./commands/init.js";
 import { loginCommand } from "./commands/login.js";
 import { ticketCommand } from "./commands/ticket.js";
+import { ticketReadCommand } from "./commands/ticket-read.js";
+import { agentsPhaseCommand } from "./commands/agents-phase.js";
 import { ticketDoneCommand } from "./commands/ticket-done.js";
 import { sprintCommand } from "./commands/sprint.js";
 import { sprintReviewCommand } from "./commands/sprint-review.js";
@@ -48,6 +50,8 @@ export async function main(argv) {
     }
     if (command === "config" && rest[0] === "get") return await configGetCommand(rest.slice(1));
     if (command === "mcp") return await mcpCommand();
+    if (command === "agents" && rest[0] === "phase") return await agentsPhaseCommand(rest.slice(1));
+    if (command === "ticket" && rest[0] === "read") return await ticketReadCommand(rest.slice(1));
     if (command === "ticket") return await ticketCommand(rest);
     if (command === "ticket-done") return await ticketDoneCommand(rest);
     if (command === "sprint") return rest[0] === "review" ? await sprintReviewCommand(rest.slice(1)) : await sprintCommand(rest);
@@ -77,8 +81,10 @@ function printHelp() {
   bluesurf init [--cwd path] [--project code] [--in-repo] [--tracked | --no-tracked]
   bluesurf login | doctor | paths [--ticket CODE] [--cwd path] [--json] | pr-gates [--cwd path] [--base origin/dev] [--json] | upgrade [--with-matt]
   bluesurf config get <dot.key> [--cwd path]
+  bluesurf agents phase <0-5|name|plan-template>
   bluesurf mcp
-  bluesurf ticket <CODE> | ticket-done <CODE> | sprint | sprint-review | mine | move | comment | tag | daily-report
+  bluesurf ticket <CODE> | ticket read <CODE> <detail|plan|pull|implementation-log> | ticket-done <CODE>
+  bluesurf sprint | sprint-review | mine | move | comment | tag | daily-report
   Use --cwd <path> on workstore-aware commands. Global flags: --project, --json, --yes, --all, --headed
 `);
 }

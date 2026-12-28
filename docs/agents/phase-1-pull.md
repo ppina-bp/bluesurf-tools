@@ -12,6 +12,7 @@ Use **`--cwd <implementation-repo>`** on ticket when the shell is not at the rep
 
 ```bash
 bluesurf ticket <CODE> [--cwd <implementation-repo>] [--json]
+bluesurf ticket read <CODE> detail [--cwd <implementation-repo>]   # after pull — same bytes as detail.md
 ```
 
 Success criteria:

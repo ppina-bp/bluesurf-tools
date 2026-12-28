@@ -14,7 +14,7 @@ description: >-
 
 **Workstore paths:** `bluesurf paths --cwd <implementation-repo> [--ticket CODE] --json` — never Glob vault names or `Tickets/<CODE>/`. After pull, use `pull.json` → `paths` or `note_path`.
 
-**Phase docs:** bundled in the installed package; read via `bluesurf agents phase <N>` (PR2). Until then, resolve the package root with `npm root -g` + `@bluepeople/bluesurf` or `[skills].source` in config — do **not** ripgrep home for `phase-2-plan.md`.
+**Phase docs:** `bluesurf agents phase <0-5|pull|plan|implement|…|plan-template>` — stdout is the full markdown. **Ticket notes:** `bluesurf ticket read <CODE> detail|plan|pull|implementation-log` (add `--cwd`). Never ripgrep home for `phase-2-plan.md` or vault folder names.
 
 **Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill, phase docs, and **functional-test**.
 
@@ -37,7 +37,7 @@ If `warnings` includes `validation_dir_present`, acknowledge that re-pull left `
 
 ## Phase 2 — Plan
 
-Follow `docs/agents/phase-2-plan.md`. Write `{workstore}/Tickets/{code}/plan.md` from `templates/plan.md.template` (agent-written; no CLI in v1).
+Run `bluesurf agents phase 2` (and `bluesurf agents phase plan-template` for the template). Write `{workstore}/Tickets/{code}/plan.md` from the template (agent-written).
 
 **Start:** Read implementation repo **AGENTS.md** first; if **Verify**, **Functional testing**, **Flaky tests**, or **Ticket done** has `FILL`, hard-block before grilling or diagnosing (same block before Phase 3).
 

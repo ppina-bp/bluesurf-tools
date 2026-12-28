@@ -8,7 +8,8 @@ Phase 2 turns pulled Surf material into a **durable contract** before any produc
 
 - Phase 1 complete: [`phase-1-pull.md`](phase-1-pull.md)
 - Routing read from `pull.json` → `next_step`
-- Template for the plan file: [`../../templates/plan.md.template`](../../templates/plan.md.template)
+- Template for the plan file: `bluesurf agents phase plan-template` (or [`../../templates/plan.md.template`](../../templates/plan.md.template))
+- This phase spec: `bluesurf agents phase 2` — do not search the filesystem for `phase-2-plan.md`
 
 ## Phase 2 start — AGENTS preflight (early)
 
