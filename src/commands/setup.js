@@ -6,6 +6,7 @@ import { packageRoot } from "../paths.js";
 import { setup as runSetup } from "../setup.js";
 import { spawnSpec } from "../spawn-command.js";
 import { createSetupAsk, createStepRunner, wizardIntro, wizardOutro, wizardWarn } from "../wizard-prompts.js";
+import { PROJECT_SETUP_INIT_HINT } from "../project-setup-hint.js";
 
 function run(command, args, { cwd, stdio = "inherit" }) {
   const spec = spawnSpec(command, args);
@@ -58,6 +59,8 @@ export async function setupCommand(argv) {
 
   for (const warning of result.warnings) wizardWarn(warning);
   if (result.loggedIn) wizardWarn("Signed in during setup.");
-  wizardOutro(`Wrote ${path.join(home, ".config", "bluesurf", "config.toml")}`);
+  wizardOutro(
+    `Wrote ${path.join(home, ".config", "bluesurf", "config.toml")}\n\nAfter bluesurf init in each app repo:\n${PROJECT_SETUP_INIT_HINT}`,
+  );
   return 0;
 }

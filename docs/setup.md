@@ -98,7 +98,7 @@ Run it from the git root. Init confirms that root, then asks for the project cod
 
 Creates (when missing):
 
-- **`AGENTS.md`** from [`templates/AGENTS.md.template`](../templates/AGENTS.md.template) — fill every `FILL:` (commands, Verify, functional testing, **Ticket done**).
+- **`AGENTS.md`** from [`templates/AGENTS.md.template`](../templates/AGENTS.md.template) — placeholders stay as `FILL` until you run the **`bluesurf-project-setup`** agent skill (explore + harness) or fill by hand.
 - **`.surf/project.toml`** — `project_code`, optional overrides (e.g. `ticket.done.delete_folder = false`, `workstore.kind = "repo"` + `.bluesurf/`).
 - **`.cursor/rules/bluesurf-project.mdc`** — short repo reminder.
 

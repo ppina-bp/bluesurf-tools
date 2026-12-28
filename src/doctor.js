@@ -10,6 +10,7 @@ import { loadRuntimeContext } from "./runtime-context.js";
 import { sessionPaths } from "./runtime-context.js";
 import { cursorHasOfficialMcp } from "./mcp/query-actions.js";
 import { auditAgentsMdForPhase3 } from "./agents-md.js";
+import { appendProjectSetupHint } from "./project-setup-hint.js";
 
 export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {}) {
   const issues = [];
@@ -78,6 +79,8 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
         for (const line of audit.warnings) warnings.push(`AGENTS.md: ${line}`);
         if (audit.issues.length === 0 && audit.warnings.length === 0) {
           ok.push("AGENTS.md Phase 3 sections look filled");
+        } else {
+          warnings.push(...appendProjectSetupHint([], audit));
         }
       } catch (error) {
         warnings.push(`AGENTS.md audit failed: ${error.message ?? error}`);

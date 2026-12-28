@@ -62,7 +62,7 @@ For ticket file paths (and `*_exists` when a ticket code is passed), prefer **`b
 | --- | --- |
 | Machine | `bluesurf setup` |
 | Session | `bluesurf login` |
-| Each implementation repo | `bluesurf init` (defaults `.bluesurf/` workstore) |
+| Each implementation repo | `bluesurf init` (defaults `.bluesurf/` workstore), then **`bluesurf-project-setup`** skill to fill `AGENTS.md` |
 
 See [setup.md](../setup.md) and [cli-spec.md](../cli-spec.md).
 

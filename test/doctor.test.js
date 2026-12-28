@@ -6,6 +6,7 @@ import path from "node:path";
 import { defaultConfig } from "../src/config/defaults.js";
 import { writeTomlFile } from "../src/config/toml.js";
 import { formatDoctorReport, runDoctor } from "../src/doctor.js";
+import { PROJECT_SETUP_DOCTOR_HINT } from "../src/project-setup-hint.js";
 
 describe("runDoctor", () => {
   let tmp;
@@ -122,6 +123,7 @@ describe("runDoctor", () => {
     try {
       const report = await runDoctor({ cwd: repo, home });
       assert.ok(report.warnings?.length > 0 || report.issues.some((l) => /FILL|Verify/.test(l)));
+      assert.ok(report.warnings.some((l) => l === PROJECT_SETUP_DOCTOR_HINT));
     } finally {
       if (previous === undefined) delete process.env.BLUESURF_HOME;
       else process.env.BLUESURF_HOME = previous;

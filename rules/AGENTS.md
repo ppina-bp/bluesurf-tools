@@ -37,6 +37,7 @@ Routing:
 - `/bluesurf-comment`, post or publish a comment on a Surf ticket → `bluesurf-comment`
 - `/bluesurf-tag`, add or remove tags on a Surf ticket → `bluesurf-tag`
 - `/bluesurf-daily-report`, capture or log hours, daily report, or report time on Surf → `bluesurf-daily-report`
+- After `bluesurf init`, complete Surf setup, fill `AGENTS.md` `FILL` cells, or doctor `AGENTS` warnings → `bluesurf-project-setup`
 - New/fuzzy feature or idea in a repo → `grill-with-docs`
 - Idea with no working repo → `grill-me`
 - Too big or foggy for one session → `wayfinder` (decisions only; then `to-spec`)

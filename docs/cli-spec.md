@@ -55,7 +55,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | Command | Purpose |
 | --- | --- |
 | `bluesurf setup` | Interactive wizard: harnesses, Matt Pocock skills, Blue Surf skill links, rules, workstore, personalization defaults, login if no session |
-| `bluesurf init` | Implementation repo: `AGENTS.md`, `.surf/project.toml`, `.cursor/rules`, optional repo workstore + `.gitignore` |
+| `bluesurf init` | Implementation repo: `AGENTS.md`, `.surf/project.toml`, `.cursor/rules`, optional repo workstore + `.gitignore`; prints **`bluesurf-project-setup`** next step |
 | `bluesurf doctor [--cwd path] [--json]` | Config, PATH, workstore, session, **AGENTS.md** when project resolves, Phase 3 `FILL` warnings, Node/MCP warnings; see [agents/phase-0-ready.md](agents/phase-0-ready.md) |
 | `bluesurf paths [--ticket CODE] [--cwd path] [--json]` | Resolved workstore layout and absolute ticket paths (`exists` flags when `--ticket`); **no session** required |
 | `bluesurf agents phase <id>` | Print bundled phase doc or `plan-template` markdown on stdout (no `--json`) |
