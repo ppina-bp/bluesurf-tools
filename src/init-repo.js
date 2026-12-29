@@ -6,7 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { readTomlFile, writeTomlFile } from "./config/toml.js";
 import { packageRoot, projectConfigPath } from "./paths.js";
-import { installGithubTemplates, installProjectCursorHooks } from "./cursor-hooks.js";
+import { installGithubTemplates } from "./github-templates.js";
 import { resolveInitAnswers, resolveUserPath } from "./wizard-answers.js";
 
 const execFileAsync = promisify(execFile);
@@ -90,7 +90,6 @@ export async function initRepo({
   if (!await exists(rulePath)) await writeFile(rulePath, CURSOR_RULE);
 
   await installGithubTemplates(repoRoot);
-  await installProjectCursorHooks(repoRoot);
 
   return { repoRoot, projectCode: answers.projectCode, agentsPath, projectPath: writtenProjectPath };
 }

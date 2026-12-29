@@ -8,7 +8,7 @@ import { globalConfigPath } from "./paths.js";
 import { skillsCliPackage } from "./skills-cli.js";
 import { resolveSetupAnswers } from "./wizard-answers.js";
 import { installMcpForHarnesses } from "./mcp/install.js";
-import { installUserCursorHooks } from "./cursor-hooks.js";
+import { removeBluesurfCursorHooks } from "./remove-bluesurf-cursor-hooks.js";
 
 const ORDER = ["cursor", "codex", "claude"];
 
@@ -106,8 +106,9 @@ export async function setup({
   const skills = await linkBlueSurfSkills({ repoRoot: skillsRoot, home, harnesses });
   const cursorAgents = await linkCursorAgents({ repoRoot: skillsRoot, home, harnesses });
   if (harnesses.includes("cursor")) {
-    const hookScripts = await installUserCursorHooks(home);
-    warnings.push(`Cursor Phase 3 hooks installed: ${hookScripts.join(", ")} (~/.cursor/hooks.json)`);
+    for (const note of await removeBluesurfCursorHooks({ home })) {
+      warnings.push(note);
+    }
   }
   const mcpPaths = await installMcpForHarnesses({ home, harnesses });
   for (const filePath of mcpPaths) {

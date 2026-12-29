@@ -15,8 +15,7 @@ Ground truth: `bluesurf-tools/docs/agents/phase-3-implement.md`. Non-Cursor: `do
 
 1. **Feature branch** — complete **phase-3-implement.md** Phase 3 start **step 2** (checkout/create; hard block if the current branch is wrong or names another ticket) **before** any slice work or `implementation-log.md`.
 2. Initialize `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML `implementation_repo`, `workstore`, `pr_target_branch`).
-3. Write `{implementation_repo}/.cursor/bluesurf-phase3-active` with the ticket code (one line). **Delete this file** after **`surf-phase3-gate`** PASS (Cursor stop hook blocks premature end-turn).
-4. Follow **bluesurf-ticket** and **phase-3-implement.md** for slices and commits.
+3. Follow **bluesurf-ticket** and **phase-3-implement.md** for slices and commits.
 
 ## Order (Cursor)
 
@@ -25,7 +24,7 @@ Ground truth: `bluesurf-tools/docs/agents/phase-3-implement.md`. Non-Cursor: `do
 | Per slice | **tdd** → commit `({CODE})` → optional Task **surf-phase3-verify** `fast` → append to log |
 | All slices done | Task **surf-phase3-verify** `full` → must **PASS** → append to log |
 | | Matt **code-review** (merge-base vs PR target) → paste review gate block in log |
-| | Task **surf-phase3-gate** → must **PASS** → append to log → **delete** `.cursor/bluesurf-phase3-active` |
+| | Task **surf-phase3-gate** → must **PASS** → append to log |
 | | Chat **Phase 3 complete** → **functional-test** same turn |
 
 Do not run **full** code-review before **full** verify **PASS**. Do not start **functional-test** before **gate** **PASS**.
