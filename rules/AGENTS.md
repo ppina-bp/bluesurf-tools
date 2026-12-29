@@ -12,6 +12,18 @@ Commits are allowed when asked. Opening a PR is allowed only if the branch is al
 
 Do not treat "create a PR", "share this", "I'm done", "ship it", or similar as permission to push.
 
+## Surf Phase 3 slice commits
+
+Cursor's built-in agent harness also injects git guidance ("only create commits when requested"). That harness text is not editable in Customize → User Rules.
+
+When you are executing **bluesurf-ticket** Phase 3 per `bluesurf-tools` **phase-3-implement.md**, treat slice commits as part of the workflow:
+
+- Create **one git commit per tdd vertical slice** (and post-review fixups) without waiting for a separate "please commit" each time, once `plan.md` is signed off and you are on the ticket's feature branch.
+- Use conventional commit subjects ending with `({CODE})` and cite plan **Requirement** IDs in the body.
+- This does **not** allow push, force-push, or PR flows that push — still follow **No push until I say so**.
+
+For all other work (generic **implement**, one-off fixes, unrelated repos), commit only when I explicitly ask, unless another skill or my message in this chat says otherwise.
+
 ## Ask questions via the harness
 
 When you need a decision from the developer, ask through the harness question UI — never as a list of questions left in the chat transcript.
@@ -52,7 +64,7 @@ Routing:
 - Need facts from primary sources → `research`
 - Need a throwaway answer to a design question → `prototype` (handoff out and back if it needs its own directory)
 
-Main flow after grilling: if a question needs a runnable answer, `prototype` (with `handoff`). If multi-session, `to-spec` then `to-tickets`, then `implement` each ticket in a fresh chat. If single-session, `implement` here. `implement` drives `tdd`, then `code-review`, then commit only if I asked. Never push unless I explicitly asked to push.
+Main flow after grilling: if a question needs a runnable answer, `prototype` (with `handoff`). If multi-session, `to-spec` then `to-tickets`, then `implement` each ticket in a fresh chat. If single-session, `implement` here. `implement` drives `tdd`, then `code-review`; commit when I asked, except **bluesurf-ticket** Phase 3 follows **phase-3-implement.md** slice commits (section **Surf Phase 3 slice commits** above). Never push unless I explicitly asked to push.
 
 Matt Pocock skills are immutable — do not edit them. On a pulled Surf ticket, `bluesurf-ticket` runs Phase 3 (`phase-3-implement.md`: slice commits, code-review). On Cursor: Task `surf-phase3-verify` `full` before review; `surf-phase3-gate` (PASS) after review. Then in the **same turn** Phase 4 `functional-test`, then Phase 5 PR when asked. Say **Phase 3 complete** / **Phase 4 complete** — not ticket finished until **Ticket done** gates and `bluesurf ticket <CODE> done`.
 

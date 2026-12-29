@@ -2,7 +2,7 @@ import os from "node:os";
 import { readFile } from "node:fs/promises";
 import { packageRoot, globalConfigPath, pathExists } from "./paths.js";
 import { loadMergedConfig } from "./config/load.js";
-import { linkBlueSurfSkills, linkCursorAgents, HARNESS_ORDER } from "./setup.js";
+import { installRules, linkBlueSurfSkills, linkCursorAgents, HARNESS_ORDER } from "./setup.js";
 import { installUserCursorHooks } from "./cursor-hooks.js";
 import { installMcpForHarnesses } from "./mcp/install.js";
 import { readTomlFile } from "./config/toml.js";
@@ -31,6 +31,12 @@ export async function runUpgrade({ home = os.homedir(), withMatt = false } = {})
   const mcpPaths = await installMcpForHarnesses({ home, harnesses });
   for (const filePath of mcpPaths) {
     notes.push(`Refreshed MCP config: ${filePath}`);
+  }
+  const ruleWarnings = [];
+  await installRules({ repoRoot: skillsRoot, home, harnesses, warnings: ruleWarnings });
+  notes.push(`Refreshed global rules from ${skillsRoot}`);
+  for (const warning of ruleWarnings) {
+    notes.push(warning);
   }
   if (withMatt) notes.push("Re-run bluesurf setup with Matt Pocock enabled to refresh Matt skills.");
 

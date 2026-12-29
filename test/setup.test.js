@@ -16,6 +16,12 @@ title: No push until I say so
 
 Never push until asked.
 `,
+  "surf-phase3-slice-commits.md": `---
+title: Surf Phase 3 slice commits
+---
+
+Slice commits during Phase 3.
+`,
   "ask-questions-via-the-harness.md": `---
 title: Ask questions via the harness
 ---
@@ -36,6 +42,10 @@ const LEGACY_AGENTS = `# Global agent rules
 
 Never push until asked.
 
+## Surf Phase 3 slice commits
+
+Slice commits during Phase 3.
+
 ## Ask questions via the harness
 
 Ask in the harness.
@@ -50,6 +60,10 @@ const MANAGED = `<!-- bluesurf-tools:start -->
 
 Never push until asked.
 
+## Surf Phase 3 slice commits
+
+Slice commits during Phase 3.
+
 ## Ask questions via the harness
 
 Ask in the harness.
@@ -61,15 +75,17 @@ Route skills.
 `;
 
 describe("checked-in rules", () => {
-  it("keeps rules/AGENTS.md in the same order as the three rule files", async () => {
+  it("keeps rules/AGENTS.md in the same order as the rule files", async () => {
     const rulesDir = fileURLToPath(new URL("../rules/", import.meta.url));
     const agents = await readFile(path.join(rulesDir, "AGENTS.md"), "utf8");
     const pushAt = agents.indexOf("## No push until I say so");
+    const sliceAt = agents.indexOf("## Surf Phase 3 slice commits");
     const askAt = agents.indexOf("## Ask questions via the harness");
     const routeAt = agents.indexOf("## Matt Pocock skill router");
-    assert.ok(pushAt !== -1 && pushAt < askAt && askAt < routeAt);
+    assert.ok(pushAt !== -1 && pushAt < sliceAt && sliceAt < askAt && askAt < routeAt);
     for (const [fileName, sentence] of [
       ["no-push-until-i-say-so.md", "Never push code to a remote until the developer explicitly asks to push."],
+      ["surf-phase3-slice-commits.md", "only create commits when requested"],
       ["ask-questions-via-the-harness.md", "When you need a decision from the developer, ask through the harness question UI"],
       ["matt-pocock-skill-router.md", "Classify every coding request and follow the matching skill without waiting for a slash command."],
     ]) {

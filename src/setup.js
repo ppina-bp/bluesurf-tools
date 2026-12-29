@@ -22,6 +22,7 @@ const PLACEHOLDER_VAULT = "/path/to/your/BluePeople/vault";
 
 const RULE_FILES = [
   "no-push-until-i-say-so.md",
+  "surf-phase3-slice-commits.md",
   "ask-questions-via-the-harness.md",
   "matt-pocock-skill-router.md",
 ];
@@ -359,7 +360,7 @@ export function harnessesFromArgs(args) {
 
 export { ORDER as HARNESS_ORDER, SKILL_DIRS };
 
-async function installRules({ repoRoot, home, harnesses, warnings }) {
+export async function installRules({ repoRoot, home, harnesses, warnings }) {
   const rules = [];
   for (const fileName of RULE_FILES) {
     const markdown = await readFile(path.join(repoRoot, "rules", fileName), "utf8");

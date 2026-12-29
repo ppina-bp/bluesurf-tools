@@ -79,7 +79,7 @@ Do **not** run `/setup-matt-pocock-skills` in **this** repo — that skill is fo
 ```bash
 cd ~/Projects/bluesurf-tools
 git pull
-bluesurf upgrade              # relink skills from package
+bluesurf upgrade              # relink skills, global rules, agents, hooks, MCP from package
 npm run link-skills           # optional: refresh symlinks only
 ```
 
