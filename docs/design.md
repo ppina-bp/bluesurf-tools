@@ -127,7 +127,7 @@ Each work item: `code`, `name`, `priority` / `priorityName`, `estimatedEffort`, 
 
 1. **Sprint list endpoint** — board filter still sends `sprints: []`. SPA source also has `POST /api/projectSprint` (save) and `POST /api/workItems/byProperty/sprint` (assign). No dedicated list GET in the captures. Keep inferring the current sprint from `currentSprintId` on kanban cards.
 2. **Attachments** — `GET /api/workItem/{id}/file/{fileId}`; **`bluesurf ticket`** when `pull.download_attachments` is true.
-3. **Sprint note** — **`bluesurf sprint`** / **`bluesurf sprint-review`**; same pending/done tables; effort from `totalExecuted` on full work item. Current sprint = highest sprint number on assigned cards (see `latestCurrentSprintId` caveat in code).
+3. **Sprint note** — **`bluesurf sprint`** / **`bluesurf sprint-review`**; same pending/done tables; effort from `totalExecuted` on full work item. Current sprint = highest sprint **number** on `currentSprintName` (not `currentSprintId` — ids can be stale). `Sprint … mine --json` uses `schema_version` 2 (`by_type[]` only, priority-sorted per type).
 
 ## Client modules (implemented)
 

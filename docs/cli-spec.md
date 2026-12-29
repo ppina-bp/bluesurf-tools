@@ -92,7 +92,7 @@ Nested help: `bluesurf repo --help`, `bluesurf ticket --help`, `bluesurf sprint 
 | Command | Purpose |
 | --- | --- |
 | `bluesurf sprint [current\|previous\|<N>] note` | Write sprint markdown note |
-| `bluesurf sprint … mine [--json]` | Your tickets in that sprint |
+| `bluesurf sprint … mine [--json]` | Your tickets in that sprint (`--json`: `schema_version` 2 with `by_type[]` only, priority-sorted per type) |
 | `bluesurf sprint all mine [--json]` | Cross-sprint list (`all` only with `mine`) |
 | `bluesurf sprint previous\|<N> review` | Sprint review note |
 | `bluesurf sprint list [--json]` | Sprint numbers/names from your assigned work items |

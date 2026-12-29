@@ -10,7 +10,9 @@ description: >-
 **Expired session:** run `bluesurf login` (up to 6 minutes); retry once after `Signed in`.
 
 1. Run the command above.
-2. Parse JSON: sprint `mine` returns rows; `all mine` returns `{ sprint, items[] }` groups.
+2. Parse JSON:
+   - `sprint current mine` / `sprint <N> mine`: `schema_version` 2 object with `project_code`, `sprint`, `sprint_number`, and `by_type[]` (`{ type, items[] }`). Groups ordered **Bug → Issue → Task → User Story** (unknown types last); **priority** sort within each group.
+   - `sprint all mine`: array of `{ sprint, items[] }` groups (newest sprint first).
 3. Answer from the list. Open means status without `DONE`.
 
 Do not pull a ticket unless asked (**bluesurf-ticket**).

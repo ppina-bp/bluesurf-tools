@@ -6,11 +6,12 @@ import { exportSprintReview } from "../export-sprint-review.js";
 import {
   formatMyTickets,
   groupMyTickets,
-  listMyCurrentSprintWorkItems,
-  listMySprintWorkItems,
-  sortWorkItems,
+  listMyCurrentSprintWorkItemsFromItems,
+  filterItemsBySprintNumber,
   toSprintRow,
   toSprintNote,
+  sprintMineJsonPayload,
+  sortSprintRowsByPriority,
 } from "../model.js";
 import { isSprintSelector, parseSprintSelector, resolveTargetSprintNumber } from "../sprint-select.js";
 import { listSprintsFromWorkItems } from "../sprint-list.js";
@@ -148,23 +149,27 @@ export async function sprintRouterCommand(argv) {
     }
 
     if (sub === "mine") {
-      const kanban = await client.listMyWorkItems(ctx.projectCode);
+      const items = await client.listMyWorkItems(ctx.projectCode);
       if (sprintSel.kind === "all") {
-        const groups = groupMyTickets(kanban, { all: true });
+        const groups = groupMyTickets(items, { all: true });
         if (options.json) console.log(JSON.stringify(groups, null, 2));
         else if (groups.length === 0) console.log("No tickets assigned to you.");
         else console.log(formatMyTickets(groups));
         return 0;
       }
-      let items;
+      let sprintItems;
       if (sprintSel.kind === "current") {
-        items = listMyCurrentSprintWorkItems(kanban);
+        sprintItems = listMyCurrentSprintWorkItemsFromItems(items);
       } else {
-        const target = resolveTargetSprintNumber(sprintSel, kanban);
-        items = listMySprintWorkItems(kanban, target);
+        const target = resolveTargetSprintNumber(sprintSel, items);
+        sprintItems = filterItemsBySprintNumber(items, target);
       }
-      const rows = sortWorkItems(items.map(toSprintRow), sort);
-      if (options.json) console.log(JSON.stringify(rows, null, 2));
+      const rows = sortSprintRowsByPriority(sprintItems.map(toSprintRow));
+      if (options.json) {
+        console.log(
+          JSON.stringify(sprintMineJsonPayload({ projectCode: ctx.projectCode, rows }), null, 2),
+        );
+      }
       else if (rows.length === 0) console.log("No tickets in this sprint.");
       else {
         for (const row of rows) console.log(`${row.code}  ${row.title}`);

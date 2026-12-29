@@ -9,6 +9,10 @@ import {
   latestCurrentSprintId,
   listMyCurrentSprintWorkItems,
   listMySprintWorkItems,
+  sprintMineJsonPayload,
+  groupSprintRowsByType,
+  sortSprintRowsByPriority,
+  typeRankFromDisplayName,
   resolveSprintReviewNumber,
   latestSprintNumber,
   sortByPriority,
@@ -156,6 +160,95 @@ describe("listMyCurrentSprintWorkItems", () => {
     assert.deepEqual(
       listMyCurrentSprintWorkItems(kanban).map((item) => item.code),
       ["RLD-336", "RLD-337"],
+    );
+  });
+
+  it("matches by sprint name when currentSprintId is missing or inconsistent", () => {
+    const mismatched = [
+      {
+        type: 0,
+        statuses: [
+          {
+            name: "Done",
+            workItems: [
+              {
+                code: "SIC-1",
+                name: "A",
+                priority: 3,
+                priorityName: "Medium",
+                typeDisplayName: "User Story",
+                statusName: "Development (DONE)",
+                currentSprintId: null,
+                currentSprintName: "Sprint 61",
+              },
+              {
+                code: "SIC-2",
+                name: "B",
+                priority: 4,
+                priorityName: "High",
+                typeDisplayName: "Bug",
+                statusName: "Design (DONE)",
+                currentSprintId: "old-id-60",
+                currentSprintName: "Sprint 61",
+              },
+            ],
+          },
+          {
+            name: "Old",
+            workItems: [
+              {
+                code: "SIC-9",
+                name: "Old sprint",
+                priority: 2,
+                priorityName: "Low",
+                typeDisplayName: "Task",
+                statusName: "In Progress",
+                currentSprintId: "sprint-60",
+                currentSprintName: "Sprint 60",
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    assert.deepEqual(
+      listMyCurrentSprintWorkItems(mismatched).map((item) => item.code).sort(),
+      ["SIC-1", "SIC-2"],
+    );
+  });
+});
+
+describe("sprint mine json grouping", () => {
+  it("sorts rows by priority and groups by type", () => {
+    const rows = [
+      { code: "A", type: "User Story", priority: "Low", sprint: "Sprint 61" },
+      { code: "B", type: "Bug", priority: "High", sprint: "Sprint 61" },
+      { code: "C", type: "User Story", priority: "High", sprint: "Sprint 61" },
+    ];
+    assert.deepEqual(sortSprintRowsByPriority(rows).map((r) => r.code), ["B", "C", "A"]);
+    const groups = groupSprintRowsByType(rows);
+    assert.equal(typeRankFromDisplayName("Bug") < typeRankFromDisplayName("User Story"), true);
+    assert.deepEqual(
+      groups.map((g) => g.type),
+      ["Bug", "User Story"],
+    );
+    assert.deepEqual(groups[1].items.map((r) => r.code), ["C", "A"]);
+    const payload = sprintMineJsonPayload({ projectCode: "SIC", rows });
+    assert.equal(payload.schema_version, 2);
+    assert.equal(payload.sprint_number, 61);
+    assert.equal(payload.by_type.length, 2);
+  });
+
+  it("orders by_type as Bug, Issue, Task, User Story", () => {
+    const rows = [
+      { code: "A", type: "User Story", priority: "High", sprint: "Sprint 1" },
+      { code: "B", type: "Task", priority: "Low", sprint: "Sprint 1" },
+      { code: "C", type: "Bug", priority: "Medium", sprint: "Sprint 1" },
+      { code: "D", type: "Issue", priority: "High", sprint: "Sprint 1" },
+    ];
+    assert.deepEqual(
+      groupSprintRowsByType(rows).map((g) => g.type),
+      ["Bug", "Issue", "Task", "User Story"],
     );
   });
 });

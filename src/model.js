@@ -67,10 +67,17 @@ export function latestSprintNumber(items) {
   return max === -Infinity ? null : max;
 }
 
-export function listMySprintWorkItems(kanban, targetSprintNumber) {
-  const items = flattenKanbanWorkItems(kanban);
+export function filterItemsBySprintNumber(items, targetSprintNumber) {
   if (targetSprintNumber === null || targetSprintNumber === undefined) return [];
   return items.filter((item) => sprintNumber(item.currentSprintName) === targetSprintNumber);
+}
+
+export function listMySprintWorkItems(kanban, targetSprintNumber) {
+  return filterItemsBySprintNumber(flattenKanbanWorkItems(kanban), targetSprintNumber);
+}
+
+export function listMyCurrentSprintWorkItemsFromItems(items) {
+  return filterItemsBySprintNumber(items, latestSprintNumber(items));
 }
 
 export function resolveSprintReviewNumber(items, override) {
@@ -98,15 +105,75 @@ export function latestCurrentSprintId(items) {
   return winner ?? modalCurrentSprintId(items);
 }
 
+// "Current" sprint = highest sprint number on assigned cards (see latestSprintNumber).
+// Match by sprint name, not currentSprintId — Surf cards can share a sprint label but
+// carry stale or missing ids (common on newly rolled sprints).
 export function listMyCurrentSprintWorkItems(kanban) {
-  const items = flattenKanbanWorkItems(kanban);
-  const sprintId = latestCurrentSprintId(items);
-  if (!sprintId) return [];
-  return items.filter((item) => item.currentSprintId === sprintId);
+  return listMyCurrentSprintWorkItemsFromItems(flattenKanbanWorkItems(kanban));
+}
+
+const PRIORITY_NAME_RANK = {
+  critical: 6,
+  highest: 5,
+  high: 4,
+  medium: 3,
+  low: 2,
+  lowest: 1,
+};
+
+/** Display order for `by_type` groups in sprint mine JSON (unknown types last, then A–Z). */
+const WORK_ITEM_TYPE_ORDER = ["bug", "issue", "task", "user story"];
+
+export function typeRankFromDisplayName(name) {
+  const normalized = String(name ?? "").toLowerCase().trim();
+  const idx = WORK_ITEM_TYPE_ORDER.findIndex(
+    (label) => normalized === label || normalized.startsWith(`${label} `),
+  );
+  return idx === -1 ? WORK_ITEM_TYPE_ORDER.length : idx;
+}
+
+export function priorityRankFromName(name) {
+  return PRIORITY_NAME_RANK[String(name ?? "").toLowerCase().trim()] ?? 0;
 }
 
 export function sortByPriority(items) {
   return [...items].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+}
+
+export function sortSprintRowsByPriority(rows) {
+  return [...rows].sort((a, b) => {
+    const byPriority = priorityRankFromName(b.priority) - priorityRankFromName(a.priority);
+    if (byPriority !== 0) return byPriority;
+    return String(a.code).localeCompare(String(b.code));
+  });
+}
+
+export function groupSprintRowsByType(rows) {
+  const groups = new Map();
+  for (const row of sortSprintRowsByPriority(rows)) {
+    const type = String(row.type ?? "").trim() || "Unknown";
+    if (!groups.has(type)) groups.set(type, []);
+    groups.get(type).push(row);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => {
+      const byType = typeRankFromDisplayName(a) - typeRankFromDisplayName(b);
+      if (byType !== 0) return byType;
+      return a.localeCompare(b);
+    })
+    .map(([type, items]) => ({ type, items }));
+}
+
+export function sprintMineJsonPayload({ projectCode, rows }) {
+  const sprint = rows[0]?.sprint ?? "";
+  const sorted = sortSprintRowsByPriority(rows);
+  return {
+    schema_version: 2,
+    project_code: projectCode,
+    sprint: sprint || null,
+    sprint_number: sprintNumber(sprint),
+    by_type: groupSprintRowsByType(sorted),
+  };
 }
 
 export function sortWorkItems(items, mode = "priority") {
