@@ -13,9 +13,10 @@ Ground truth: `bluesurf-tools/docs/agents/phase-3-implement.md`. Non-Cursor: `do
 
 ## Phase 3 start
 
-1. Initialize `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML `implementation_repo`, `workstore`, `pr_target_branch`).
-2. Write `{implementation_repo}/.cursor/bluesurf-phase3-active` with the ticket code (one line). **Delete this file** after **`surf-phase3-gate`** PASS (Cursor stop hook blocks premature end-turn).
-3. Follow **bluesurf-ticket** and **phase-3-implement.md** for slices and commits.
+1. **Feature branch** — complete **phase-3-implement.md** Phase 3 start **step 2** (checkout/create; hard block if the current branch is wrong or names another ticket) **before** any slice work or `implementation-log.md`.
+2. Initialize `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML `implementation_repo`, `workstore`, `pr_target_branch`).
+3. Write `{implementation_repo}/.cursor/bluesurf-phase3-active` with the ticket code (one line). **Delete this file** after **`surf-phase3-gate`** PASS (Cursor stop hook blocks premature end-turn).
+4. Follow **bluesurf-ticket** and **phase-3-implement.md** for slices and commits.
 
 ## Order (Cursor)
 

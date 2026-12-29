@@ -45,6 +45,8 @@ If `verify_report` and `full_verify_attestation` are both missing, **FAIL** with
 6. **Functional checks shape** — numbered checks with `[smoke]`, `[browser]`, or `[HITL]`; `[negative]` optional. **WARN** if checks are vague (no observable pass line); **FAIL** if section empty while Phase 4 is imminent.
 7. In `implementation_repo`:
    - `git rev-parse --is-inside-work-tree`
+   - `git branch --show-current` — current feature branch name
+   - **Feature branch vs ticket:** **FAIL** if the branch name does not contain `{ticket_code}`. **FAIL** if the branch name contains any other work-item token matching `[A-Z][A-Z0-9]*-\d+` that is not exactly `{ticket_code}` (e.g. `SIC-4489` while gate is for `SIC-4775`). **WARN** if `plan.md` **Review baseline** **Feature branch** is set and differs from the current branch (unless parent attests intentional rename in prompt).
    - `git status --porcelain` — uncommitted changes → **FAIL** unless parent explained WIP in prompt
    - `git merge-base HEAD <pr_target_branch>` — must succeed
    - `git log --oneline <merge-base>..HEAD` — slice commits since branch point
@@ -76,6 +78,7 @@ Return **only** this markdown (no preamble):
 | UI surface vs [browser] checks | PASS/FAIL/WARN | api_consumes_ui |
 | Functional checks (observable) | PASS/FAIL/WARN | count |
 | merge-base vs PR target | PASS/FAIL | sha, branch |
+| Feature branch names `{ticket_code}` | PASS/FAIL | current branch; other ticket ids |
 | Slice commits `({ticket_code})` | PASS/FAIL/WARN | count, offending SHAs |
 | Requirement coverage | PASS/FAIL/WARN | missing IDs |
 | Clean working tree | PASS/FAIL | porcelain summary |

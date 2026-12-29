@@ -58,7 +58,7 @@ Use the template headings. When a section does not apply, write **`None`** (Depe
 | Repro | When `next_step` was `diagnose` |
 | Functional checks | Always — numbered, observable pass/fail |
 | Verify | Always — full table from implementation repo **AGENTS.md** |
-| Review baseline | Always — PR target branch (default merge-base for Phase 3 review) |
+| Review baseline | Always — **PR target branch** and **Feature branch** name (e.g. `feat/{CODE}-slug`; branch is created at Phase 3 start, not during Phase 2) |
 | Preflight | Always — Phase 2 gates checklist |
 
 ### Traceability (Bugs Detected)
@@ -161,6 +161,7 @@ All must be true:
 - [ ] AGENTS.md preflight: no `FILL` blockers
 - [ ] If `pull.json` has `plan_stale`, plan revised after re-pull
 - [ ] **Read-back in chat** — three bullets (scope, approach, how you will verify) plus the absolute path to `plan.md`
+- [ ] **Review baseline** includes **Feature branch** and **PR target branch** (not only PR target)
 
 Then proceed to Phase 3: [`phase-3-implement.md`](phase-3-implement.md) (**bluesurf-ticket** Work ticket).
 

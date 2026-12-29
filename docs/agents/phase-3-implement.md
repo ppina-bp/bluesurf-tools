@@ -11,9 +11,16 @@ Phase 3 **complete** is **not** ticket finished, **not** PR handoff, and **not**
 ## Phase 3 start
 
 1. Read the plan: `bluesurf ticket <CODE> read plan --cwd <implementation-repo>` (or `bluesurf ticket <CODE> paths --json`).
-2. Create `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML); append each slice, verify, review, and gate report.
-3. If any **Functional check** is `[browser]`, remind the human: dev server must run before **Phase 4** (per implementation repo **AGENTS.md** **Functional testing**). A failed health check blocks Phase 4, not Phase 3 exit.
-4. Work on a **feature branch** from **AGENTS.md**; cwd for commands = **Touch map** package(s) or **Monorepo** table.
+2. **Feature branch** (before any product edit, test commit, or slice commit in the implementation repo):
+   - Read **Review baseline** in `plan.md`: **PR target branch** and **Feature branch** (Phase 2 must record both; naming follows **AGENTS.md** **Environments & branches**, typically `feat/{CODE}-<short-slug>`).
+   - In `implementation_repo`, run `git branch --show-current`.
+   - **Hard block** if the current branch name contains a **different** work-item id (e.g. `SIC-4489` while ticket is `SIC-4775`). Treat any token matching `[A-Z][A-Z0-9]*-\d+` that is not `{CODE}` as another ticket.
+   - **Hard block** if the current branch does not contain `{CODE}` — do not implement this ticket on `main`, `dev`, or a branch for another ticket.
+   - If not on the planned feature branch: stash or commit only with human approval if WIP is unrelated; then `git fetch origin <PR target>`, `git checkout <PR target>`, `git pull` (or fast-forward per team habit), `git checkout -b <Feature branch>` (or `git checkout <Feature branch>` if it already exists locally). If **Feature branch** was missing from `plan.md`, derive a name, add it under **Review baseline**, then branch.
+   - All Phase 3 commits stay on that feature branch through Phase 5 deliver.
+3. Create `{workstore}/Tickets/{CODE}/implementation-log.md` from `bluesurf-tools/templates/implementation-log.md.template` (fill YAML); append each slice, verify, review, and gate report.
+4. If any **Functional check** is `[browser]`, remind the human: dev server must run before **Phase 4** (per implementation repo **AGENTS.md** **Functional testing**). A failed health check blocks Phase 4, not Phase 3 exit.
+5. cwd for commands = **Touch map** package(s) or **Monorepo** table.
 
 ## Matt `implement` vs Surf (commits)
 
@@ -104,7 +111,8 @@ All must be true before saying **Phase 3 complete** and starting Phase 4 in the 
 - [ ] Every in-scope **Requirement** in `plan.md` implemented (or explicitly deferred in chat + plan)
 - [ ] **Test seams** covered by tests at agreed boundaries
 - [ ] Fast Verify after each slice (`surf-phase3-verify` `fast` on Cursor, or parent); **full** verify passed (`surf-phase3-verify` `full` or manual)
-- [ ] All slice commits on branch; subjects end with `({CODE})`; bodies cite requirement IDs
+- [ ] **Feature branch** checked out: name contains `{CODE}`; no other ticket id in the branch name; matches `plan.md` **Review baseline** **Feature branch**
+- [ ] All slice commits on that branch; subjects end with `({CODE})`; bodies cite requirement IDs
 - [ ] **code-review** at merge-base vs PR target: no BLOCKER/HIGH
 - [ ] **implementation-log.md** updated (slices, Verify, review)
 - [ ] **`surf-phase3-verify` `full`** PASS (Cursor Task) or manual Verify logged
@@ -117,6 +125,8 @@ All must be true before saying **Phase 3 complete** and starting Phase 4 in the 
 - Say ticket finished, handoff done, or “ready to ship” (Phase 4 / 5 language only)
 - Skip full Verify before exit
 - Stop after code-review without starting Phase 4
+- Implement or leave uncommitted work on another ticket’s branch, or on `main` / PR target without a `{CODE}` feature branch
+- End the turn asking whether to run Phase 4 — run **functional-test** in the same turn after **surf-phase3-gate** PASS (only stop if blocked on stack, auth, or an explicit harness gate)
 - Open a PR or push (Phase 5; push only when human asks)
 - Run `bluesurf ticket <CODE> done` (after Phase 5 + **Ticket done** gates)
 

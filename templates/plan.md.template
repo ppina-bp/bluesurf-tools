@@ -112,6 +112,8 @@ None
 
 PR target branch: <!-- e.g. dev -->
 
+Feature branch: <!-- e.g. feat/PRY-123-short-slug — create at Phase 3 start from PR target; must contain ticket CODE -->
+
 ## Preflight
 
 <!-- Phase 2 gates before implement (see docs/agents/phase-2-plan.md). -->
@@ -121,4 +123,4 @@ PR target branch: <!-- e.g. dev -->
 - [ ] If any Functional check is `[browser]`: human will run dev before Phase 4 (note URL from AGENTS.md)
 - [ ] **Traceability:** every **R#** has ≥1 Functional check #; every check # maps to ≥1 **R#**
 - [ ] **UI surface:** if `api_consumes_ui` is **yes**, every row in **Touched API → UI flow** has a matching `[browser]` check
-- [ ] Branch name and PR target noted (from AGENTS.md Environments & branches)
+- [ ] **Review baseline** lists **PR target branch** and **Feature branch** (from AGENTS.md Environments & branches; branch created/checked out at Phase 3 start, not only “noted”)
