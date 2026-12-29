@@ -11,6 +11,7 @@ import { sessionPaths } from "./runtime-context.js";
 import { cursorHasOfficialMcp } from "./mcp/query-actions.js";
 import { auditAgentsMdForPhase3 } from "./agents-md.js";
 import { appendProjectSetupHint } from "./project-setup-hint.js";
+import { buildDoctorPhases } from "./doctor-phases.js";
 
 export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {}) {
   const issues = [];
@@ -38,6 +39,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
   const projectPath = projectRoot ? projectConfigPath(projectRoot) : null;
   const hasProjectToml = projectPath ? await pathExists(projectPath) : false;
 
+  let agentsAudit;
   let config;
   let deprecatedGlobalProjectCode;
   try {
@@ -75,6 +77,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
       try {
         const agentsMd = await readFile(agentsPath, "utf8");
         const audit = auditAgentsMdForPhase3(agentsMd);
+        agentsAudit = audit;
         for (const line of audit.issues) issues.push(`AGENTS.md: ${line}`);
         for (const line of audit.warnings) warnings.push(`AGENTS.md: ${line}`);
         if (audit.issues.length === 0 && audit.warnings.length === 0) {
@@ -135,7 +138,7 @@ export async function runDoctor({ home = os.homedir(), cwd = process.cwd() } = {
     ok.push(`Node ${process.version}`);
   }
 
-  return { ok, issues, warnings, projectRoot, workstoreRoot };
+  return { ok, issues, warnings, projectRoot, workstoreRoot, agentsAudit };
 }
 
 export const DOCTOR_SCHEMA_VERSION = 1;
@@ -146,6 +149,7 @@ export function formatDoctorReport(report) {
     schema_version: DOCTOR_SCHEMA_VERSION,
     ok: report.issues.length === 0,
     checks: { ok: report.ok, issues: report.issues, warnings },
+    phases: buildDoctorPhases({ report, agentsAudit: report.agentsAudit }),
     project_root: report.projectRoot ?? null,
     workstore_root: report.workstoreRoot ?? null,
   };

@@ -12,7 +12,7 @@ This document is the single source of truth for setup, init, workstore, configur
 | --- | --- |
 | Unopinionated storage | **Workstore** — any directory (Obsidian vault, plain folder, XDG per project, or repo-local) |
 | One install path | Global npm package; session/state under XDG |
-| Per implementation repo | `bluesurf init` → `AGENTS.md`, `.surf/project.toml`, project `.cursor/rules` |
+| Per implementation repo | `bluesurf repo init` → `AGENTS.md`, `.surf/project.toml`, project `.cursor/rules` |
 | Agent skills | Call **`bluesurf`** on PATH only (not `npm run` from a clone) |
 | Tweaks | TOML config: global defaults + per-repo overrides |
 | Ticket complete | **AGENTS.md** = implementation gates; **config** = whether workstore folder is deleted |
@@ -59,7 +59,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf upgrade [--with-matt]` | Relink bundled skills and managed rules |
 | `bluesurf config get <dot.key> [--cwd path]` | Merged config value |
 | `bluesurf mcp` | stdio MCP server ([mcp-spec.md](mcp-spec.md)) |
-| `bluesurf guide <id>` | Bundled phase markdown on stdout (`ready`, `pull`, `plan`, `implement`, `acceptance`, `deliver`, `plan-template`, `manual`; `0`–`5` aliases) |
+| `bluesurf guide <id>` \| `bluesurf guide --list` | Bundled phase markdown on stdout (`ready`, `pull`, `plan`, `implement`, `acceptance`, `deliver`, `plan-template`, `manual`; `0`–`5` aliases) |
 | `bluesurf daily-report fetch\|plan\|apply <date> …` | Daily report flow |
 
 ### 3.2 Repo (implementation repo scope)
@@ -68,25 +68,24 @@ $(npm root -g)/@bluepeople/bluesurf/
 | --- | --- |
 | `bluesurf repo init` | `AGENTS.md`, `.surf/project.toml`, `.cursor/rules`, optional `.bluesurf/`; hints **`bluesurf-project-setup`** |
 | `bluesurf repo paths [--cwd path] [--json]` | `workstore_root`, `implementation_repo`, layout (**no ticket**; no session) |
-| `bluesurf repo doctor [--cwd path] [--json]` | PATH, session, MCP, **AGENTS.md** FILL, phase 0–2 readiness ([phase-0-ready.md](agents/phase-0-ready.md)) |
+| `bluesurf repo doctor [--cwd path] [--json]` | PATH, session, MCP, **AGENTS.md** FILL; JSON includes `phases.ready`, `phases.pull_ready`, `phases.plan_ready` ([phase-0-ready.md](agents/phase-0-ready.md)) |
 
-**Deprecated aliases:** `bluesurf init`, `bluesurf doctor`, `bluesurf paths` (without ticket).
+Nested help: `bluesurf repo --help`, `bluesurf ticket --help`, `bluesurf sprint --help`.
 
 ### 3.3 Ticket (`<CODE>` always first)
 
 | Command | Purpose |
 | --- | --- |
 | `bluesurf ticket <CODE> pull [--json]` | Pull into workstore; `detail.md` + `pull.json` |
-| `bluesurf ticket <CODE> read <detail\|plan\|pull\|implementation-log>` | File bytes on stdout |
+| `bluesurf ticket <CODE> read <detail\|plan\|pull\|implementation-log> [--json]` | File on stdout; `pull` + `--json` emits structured `{ manifest }` |
 | `bluesurf ticket <CODE> paths [--json]` | Ticket-dir + validation paths + `exists` |
 | `bluesurf ticket <CODE> status [--json]` | Artifacts + `implement` / `acceptance` / `deliver` checks + `next_action` |
-| `bluesurf ticket <CODE> check implement\|acceptance\|deliver [--json]` | Single-stage gate (implements former **`pr-gates`** for implement/deliver) |
+| `bluesurf ticket <CODE> handoff [--json]` | Same as `status` plus harness skill + suggested CLI for `next_action` |
+| `bluesurf ticket <CODE> check implement\|acceptance\|deliver [--json]` | Single-stage gate; `implement` accepts `--base`, `--mode full\|fast`, `--skip-verify` |
 | `bluesurf ticket <CODE> done` | Workstore lifecycle; honors `ticket.done.delete_folder` |
 | `bluesurf ticket <CODE> move <status> [--yes]` | Board move (preview unless `--yes`) |
-| `bluesurf ticket <CODE> comment … [--yes]` | Surf comment + attachments |
+| `bluesurf ticket <CODE> comment … [--yes]` | Surf comment + attachments; publish writes `validation/<run>/comment-published.json` when a run exists |
 | `bluesurf ticket <CODE> tag --add … [--yes]` | Project tags |
-
-**Deprecated aliases:** bare `ticket <CODE>` (implies `pull`), `ticket-done`, `ticket read`, `paths --ticket`, `move`, `comment`, `tag`, `agents phase`, `pr-gates`.
 
 ### 3.4 Sprint (`<selector>` then subcommand; default selector `current`)
 
@@ -96,8 +95,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf sprint … mine [--json]` | Your tickets in that sprint |
 | `bluesurf sprint all mine [--json]` | Cross-sprint list (`all` only with `mine`) |
 | `bluesurf sprint previous\|<N> review` | Sprint review note |
-
-**Deprecated aliases:** `bluesurf sprint`, `sprint-review`, `mine`.
+| `bluesurf sprint list [--json]` | Sprint numbers/names from your assigned work items |
 
 **`--cwd <path>`** (v1): all workstore-aware commands resolve `project.toml` from this directory (default: `process.cwd()`).
 
@@ -346,14 +344,14 @@ Prompt flow (`@clack/prompts`), same family as `npx skills`. A terminal walks ev
 
 Clearing a harness in the multiselect removes that harness’s own Blue Surf skill symlinks and the rules setup wrote for it. `~/.agents/skills` and Matt Pocock skills stay. An install failure after the config is written leaves that config in place.
 
-Does **not** set `workstore.kind = "repo"` — that is **`bluesurf init`**.
+Does **not** set `workstore.kind = "repo"` — that is **`bluesurf repo init`**.
 
 ---
 
-## 8. `bluesurf init` wizard (order)
+## 8. `bluesurf repo init` wizard (order)
 
 1. Confirm the git toplevel. `--cwd` skips this and uses the path given. With no terminal, init proceeds only when the current directory is that toplevel; otherwise it exits and names `--cwd`. Answering no exits and names `--cwd`.
-2. `project_code` (required; no default — enter the Surf small code, or `bluesurf init --project <CODE>`)
+2. `project_code` (required; no default — enter the Surf small code, or `bluesurf repo init --project <CODE>`)
 3. Workstore: inherit global | **in repo** (`.bluesurf/`) — **default: in repo** on first init
 4. If repo workstore: whether git tracks it. The `.gitignore` line `.bluesurf/` follows that answer, on the first run and on a later one. Other gitignore lines stay. The `.bluesurf/` directory is created and is not deleted when a later init inherits the global workstore.
 
@@ -384,10 +382,10 @@ bluesurf ticket CODE done [--cwd repo]
 
 | Skill | Commands |
 | --- | --- |
-| bluesurf-ticket | `bluesurf repo doctor`, `bluesurf ticket CODE pull`, `read`, `paths`, `status`, `check`, `done`, `bluesurf guide` |
+| bluesurf-ticket | `bluesurf repo doctor`, `bluesurf ticket CODE pull`, `read`, `paths`, `status`, `handoff`, `check`, `done`, `bluesurf guide` |
 | bluesurf-sprint | `bluesurf sprint current note` |
 | bluesurf-sprint-review | `bluesurf sprint previous review`, `bluesurf sprint N review` |
-| bluesurf-mine | `bluesurf sprint current mine --json`, `bluesurf sprint all mine --json` |
+| bluesurf-mine | `bluesurf sprint current mine --json`, `bluesurf sprint all mine --json`, `bluesurf sprint list` |
 | bluesurf-move | preview then `bluesurf ticket CODE move … --yes` |
 | bluesurf-comment | preview then `bluesurf ticket CODE comment … --yes` |
 | bluesurf-tag | preview then `bluesurf ticket CODE tag … --yes` |
@@ -398,11 +396,11 @@ bluesurf ticket CODE done [--cwd repo]
 
 **CWD:** run workstore commands from implementation repo root or pass `--cwd <repo>`.
 
-**Doctor:** users must have `bluesurf` on PATH (`bluesurf doctor` checks).
+**Doctor:** users must have `bluesurf` on PATH (`bluesurf repo doctor` checks).
 
 ---
 
-## 11. `bluesurf init` / `project.toml` policy (locked)
+## 11. `bluesurf repo init` / `project.toml` policy (locked)
 
 - Write **only** keys that differ from global, plus **always** `project_code`.
 - Always write **repo workstore** section when user picks in-repo storage.

@@ -5,7 +5,7 @@ description: >-
   "my tickets", "what's assigned to me", or /bluesurf-mine.
 ---
 
-**CLI:** `bluesurf sprint current mine --json` (this sprint). Cross-sprint: `bluesurf sprint all mine --json`.
+**CLI:** `bluesurf sprint current mine --json` (this sprint). Cross-sprint: `bluesurf sprint all mine --json` and `bluesurf sprint list --json`.
 
 **Expired session:** run `bluesurf login` (up to 6 minutes); retry once after `Signed in`.
 

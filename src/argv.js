@@ -6,10 +6,15 @@ export function parseCommonArgs(argv) {
     json: false,
     headless: process.env.BLUESURF_HEADED !== "1",
     yes: false,
+    help: false,
   };
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (arg === "--help" || arg === "-h") {
+      options.help = true;
+      continue;
+    }
     if (arg === "--cwd" && argv[i + 1]) {
       options.cwd = argv[++i];
       continue;

@@ -11,6 +11,7 @@ import {
   parseSurfCommentDraft,
   resolveCommentAttachments,
 } from "../comment-attachments.js";
+import { writeCommentPublishedAttestation } from "../comment-attestation.js";
 
 function parseCommentArgv(argv) {
   const { options, positional } = parseCommonArgs(argv);
@@ -127,10 +128,27 @@ export async function commentCommand(argv) {
     }
 
     await client.publishComment(plan);
+    let attestationPath;
+    try {
+      attestationPath = await writeCommentPublishedAttestation({
+        vault: ctx.vault,
+        code,
+        plan: planForJson(plan),
+      });
+    } catch {
+      /* validation run may be absent */
+    }
     if (options.json) {
-      console.log(JSON.stringify({ ...planForJson(plan), action: "published" }, null, 2));
+      console.log(
+        JSON.stringify(
+          { ...planForJson(plan), action: "published", attestation_path: attestationPath ?? null },
+          null,
+          2,
+        ),
+      );
     } else {
       console.log(`Posted comment on ${code}.`);
+      if (attestationPath) console.log(`Wrote ${attestationPath}`);
     }
 
     try {

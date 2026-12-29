@@ -12,19 +12,25 @@ import {
   toSprintRow,
   toSprintNote,
 } from "../model.js";
-import { deprecate } from "../legacy-cli.js";
 import { isSprintSelector, parseSprintSelector, resolveTargetSprintNumber } from "../sprint-select.js";
+import { listSprintsFromWorkItems } from "../sprint-list.js";
+import { printSprintHelp } from "../cli-help.js";
 
-const SUBS = new Set(["note", "mine", "review"]);
+const SUBS = new Set(["note", "mine", "review", "list"]);
 
 function usage() {
-  console.error("Usage: bluesurf sprint [current|previous|<N>|all] note|mine|review");
-  console.error("  all is only valid with mine");
+  printSprintHelp();
   return 1;
 }
 
 function parseSprintArgv(argv) {
   const { options, positional } = parseCommonArgs(argv);
+  if (options.help || positional[0] === "help") return { help: true, options };
+
+  if (positional[0] === "list") {
+    return { options, selector: null, sub: "list", error: false };
+  }
+
   let selector = "current";
   let sub;
   let i = 0;
@@ -56,19 +62,15 @@ async function writeSprintNoteForNumber({ client, vault, projectCode, sprintNumb
   return { notePath, rows, sprint: sprintLabel };
 }
 
-export async function sprintRouterCommand(argv, { deprecatedFrom } = {}) {
-  if (deprecatedFrom) deprecate("bluesurf sprint <selector> <subcommand>", deprecatedFrom);
+export async function sprintRouterCommand(argv) {
   const parsed = parseSprintArgv(argv);
+  if (parsed.help) {
+    printSprintHelp();
+    return 0;
+  }
   if (parsed.error) return usage();
 
   const { options, selector, sub } = parsed;
-  let sprintSel;
-  try {
-    sprintSel = parseSprintSelector(selector);
-  } catch (error) {
-    console.error(error.message);
-    return 1;
-  }
 
   const ctx = await loadRuntimeContext({ cwd: options.cwd, projectCode: options.projectCode });
   const client = await createSessionClient({
@@ -79,6 +81,26 @@ export async function sprintRouterCommand(argv, { deprecatedFrom } = {}) {
   const sort = ctx.config.sprint?.sort ?? "priority";
 
   try {
+    if (sub === "list") {
+      const kanban = await client.listMyWorkItems(ctx.projectCode);
+      const sprints = listSprintsFromWorkItems(kanban);
+      const payload = { schema_version: 1, project_code: ctx.projectCode, sprints };
+      if (options.json) console.log(JSON.stringify(payload, null, 2));
+      else if (sprints.length === 0) console.log("No sprints on your assigned tickets.");
+      else {
+        for (const row of sprints) console.log(`${row.number}\t${row.name}`);
+      }
+      return 0;
+    }
+
+    let sprintSel;
+    try {
+      sprintSel = parseSprintSelector(selector);
+    } catch (error) {
+      console.error(error.message);
+      return 1;
+    }
+
     if (sub === "note") {
       if (sprintSel.kind === "current") {
         const result = await exportSprint({

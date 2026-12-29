@@ -3,10 +3,14 @@ import { loadMergedConfig } from "../config/load.js";
 import { fetchDailyReportBundle } from "../daily-report.js";
 import { groupMyTickets } from "../model.js";
 import { runDoctor } from "../doctor.js";
-import { pathExists } from "../paths.js";
-import { sessionPaths } from "../runtime-context.js";
+import { pathExists, packageRoot, userHome } from "../paths.js";
+import { loadRuntimeContext } from "../runtime-context.js";
+import { buildWorkstorePathsReport } from "../workstore-paths.js";
+import { runTicketStatus } from "../ticket-phase-check.js";
+import { parseTicketKey } from "../model.js";
+import { listPhaseDocIds, resolvePhaseDoc } from "../agents-phase-docs.js";
+import { readFile, access } from "node:fs/promises";
 import path from "node:path";
-import { userHome } from "../paths.js";
 
 export async function actionSessionStatus({ cwd, home = userHome(), doctor = runDoctor }) {
   const report = await doctor({ home, cwd });
@@ -70,6 +74,30 @@ export async function actionListWorkItemFiles({ code, withClient }) {
   return withClient(async (_ctx, client) => client.listWorkItemFiles(code.trim()));
 }
 
+export async function actionRepoPaths({ code, cwd, project_code: projectCode, home = userHome() }) {
+  const ctx = await loadRuntimeContext({ cwd, home, projectCode });
+  return buildWorkstorePathsReport({ ctx, code: code?.trim() || undefined });
+}
+
+export async function actionTicketStatus({ code, cwd, project_code: projectCode, home = userHome() }) {
+  const trimmed = code?.trim();
+  if (!trimmed) throw new Error("code is required");
+  parseTicketKey(trimmed);
+  const ctx = await loadRuntimeContext({ cwd, home, projectCode });
+  return runTicketStatus({ ctx, code: trimmed, cwd });
+}
+
+export async function actionGuide({ id, list, home: _home, cwd: _cwd }) {
+  if (list) {
+    return { ids: listPhaseDocIds() };
+  }
+  if (!id?.trim()) throw new Error("id is required (or set list=true)");
+  const resolved = resolvePhaseDoc(packageRoot(), id.trim());
+  await access(resolved.absPath);
+  const markdown = await readFile(resolved.absPath, "utf8");
+  return { id: resolved.id, path: resolved.absPath, markdown };
+}
+
 export const MCP_TOOL_IDS = [
   "bluesurf_session_status",
   "bluesurf_config_get",
@@ -81,6 +109,9 @@ export const MCP_TOOL_IDS = [
   "bluesurf_get_boards",
   "bluesurf_daily_report_fetch",
   "bluesurf_list_work_item_files",
+  "bluesurf_repo_paths",
+  "bluesurf_ticket_status",
+  "bluesurf_guide",
 ];
 
 export async function runQueryAction(name, args, deps) {
@@ -111,6 +142,12 @@ export async function runQueryAction(name, args, deps) {
       return actionDailyReportFetch({ date: args.date, withClient });
     case "bluesurf_list_work_item_files":
       return actionListWorkItemFiles({ code: args.code, withClient });
+    case "bluesurf_repo_paths":
+      return actionRepoPaths({ code: args.code, ...contextOpts });
+    case "bluesurf_ticket_status":
+      return actionTicketStatus({ code: args.code, ...contextOpts });
+    case "bluesurf_guide":
+      return actionGuide({ id: args.id, list: args.list });
     default:
       throw new Error(`Unknown tool: ${name}`);
   }

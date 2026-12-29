@@ -2,22 +2,38 @@ import { parseCommonArgs } from "../argv.js";
 import { parseTicketKey } from "../model.js";
 import { loadRuntimeContext } from "../runtime-context.js";
 import { failIfTicketProjectMismatch } from "./ticket-project-guard.js";
-import { deprecate } from "../legacy-cli.js";
 import { ticketPullCommand } from "./ticket.js";
 import { ticketReadCommand } from "./ticket-read.js";
 import { ticketDoneCommand } from "./ticket-done.js";
 import { moveCommand } from "./move.js";
 import { commentCommand } from "./comment.js";
 import { tagCommand } from "./tag.js";
-import { parseCommonArgs as parseArgs } from "../argv.js";
 import { buildTicketOnlyPathsReport, formatPathsError } from "../workstore-paths.js";
-import { runTicketStageCheck, runTicketStatus, parseCheckStage } from "../ticket-phase-check.js";
+import {
+  runTicketStageCheck,
+  runTicketStatus,
+  parseCheckStage,
+  parseCheckGateFlags,
+} from "../ticket-phase-check.js";
+import { buildHandoffHints } from "../ticket-handoff.js";
+import { printTicketHelp } from "../cli-help.js";
 
-const ACTIONS = new Set(["pull", "read", "paths", "status", "check", "done", "move", "comment", "tag"]);
+const ACTIONS = new Set([
+  "pull",
+  "read",
+  "paths",
+  "status",
+  "handoff",
+  "check",
+  "done",
+  "move",
+  "comment",
+  "tag",
+]);
 
 function ticketUsage(json) {
   const message =
-    "Usage: bluesurf ticket <CODE> pull|read|paths|status|check|done|move|comment|tag …";
+    "Usage: bluesurf ticket <CODE> pull|read|paths|status|handoff|check|done|move|comment|tag …";
   if (json) console.log(JSON.stringify({ ok: false, error: message }, null, 2));
   else console.error(message);
   return 1;
@@ -34,9 +50,13 @@ function flagArgv(options) {
   return parts;
 }
 
-export async function ticketRouterCommand(argv, { deprecatedFrom } = {}) {
-  if (deprecatedFrom) deprecate(`bluesurf ticket <CODE> <action>`, deprecatedFrom);
+export async function ticketRouterCommand(argv) {
   const { options, positional } = parseCommonArgs(argv);
+  if (options.help || positional[0] === "help" || positional[0] === "--help") {
+    printTicketHelp();
+    return 0;
+  }
+
   const [code, action, ...rest] = positional;
 
   if (!code) return ticketUsage(options.json);
@@ -49,9 +69,9 @@ export async function ticketRouterCommand(argv, { deprecatedFrom } = {}) {
     return 1;
   }
 
-  const verb = action ?? "pull";
-  if (!action) deprecate(`bluesurf ticket ${code} pull`, "bluesurf ticket <CODE> (pull implied)");
+  if (!action) return ticketUsage(options.json);
 
+  const verb = action;
   if (!ACTIONS.has(verb)) {
     console.error(`Unknown ticket action: ${verb}`);
     return ticketUsage(options.json);
@@ -76,8 +96,10 @@ export async function ticketRouterCommand(argv, { deprecatedFrom } = {}) {
       return ticketPathsSubcommand(code, options);
     case "status":
       return ticketStatusSubcommand(code, options);
+    case "handoff":
+      return ticketHandoffSubcommand(code, options);
     case "check":
-      return ticketCheckSubcommand(code, rest[0], options);
+      return ticketCheckSubcommand(code, rest, options);
     default:
       return ticketUsage(options.json);
   }
@@ -121,6 +143,9 @@ async function ticketStatusSubcommand(code, options) {
       for (const [stage, result] of Object.entries(report.stages)) {
         console.log(`${stage}: ${result.ok ? "pass" : "fail"}`);
         for (const issue of result.issues ?? []) console.log(`  - ${issue}`);
+        for (const check of result.checks ?? []) {
+          console.log(`  - ${check.id}: ${check.status}${check.detail ? ` (${check.detail})` : ""}`);
+        }
       }
     }
     return report.ok ? 0 : 1;
@@ -132,23 +157,65 @@ async function ticketStatusSubcommand(code, options) {
   }
 }
 
-async function ticketCheckSubcommand(code, stageRaw, options) {
-  if (!stageRaw) {
-    console.error("Usage: bluesurf ticket <CODE> check implement|acceptance|deliver");
+async function ticketHandoffSubcommand(code, options) {
+  try {
+    const ctx = await loadTicketCtx(options, code);
+    const status = await runTicketStatus({ ctx, code, cwd: options.cwd });
+    const hints = buildHandoffHints(status.next_action, code);
+    const payload = {
+      schema_version: 1,
+      ...status,
+      handoff: hints,
+    };
+    if (options.json) console.log(JSON.stringify(payload, null, 2));
+    else {
+      console.log(`next_action: ${hints.next_action}`);
+      console.log(`harness: ${hints.harness_skill ?? "(none)"}`);
+      console.log(`cli: ${hints.suggested_cli}`);
+      console.log(`gates_ok: ${status.ok}`);
+    }
+    return 0;
+  } catch (error) {
+    if (error.code === "project_mismatch") return error.code;
+    if (options.json) console.log(JSON.stringify({ ok: false, error: error.message }, null, 2));
+    else console.error(error.message ?? error);
     return 1;
   }
-  const stage = parseCheckStage(stageRaw);
-  if (!["implement", "acceptance", "deliver"].includes(stage)) {
-    console.error("Usage: bluesurf ticket <CODE> check implement|acceptance|deliver");
+}
+
+async function ticketCheckSubcommand(code, rest, options) {
+  const { stage, baseRef, mode, skipVerify } = parseCheckGateFlags(rest);
+  if (!stage) {
+    console.error(
+      "Usage: bluesurf ticket <CODE> check implement|acceptance|deliver [--base origin/dev] [--mode full|fast] [--skip-verify]",
+    );
+    return 1;
+  }
+  const parsed = parseCheckStage(stage);
+  if (!["implement", "acceptance", "deliver"].includes(parsed)) {
+    console.error(
+      "Usage: bluesurf ticket <CODE> check implement|acceptance|deliver [--base origin/dev] [--mode full|fast] [--skip-verify]",
+    );
     return 1;
   }
   try {
     const ctx = await loadTicketCtx(options, code);
-    const report = await runTicketStageCheck({ ctx, code, stage, cwd: options.cwd });
+    const report = await runTicketStageCheck({
+      ctx,
+      code,
+      stage: parsed,
+      cwd: options.cwd,
+      baseRef,
+      mode,
+      skipVerify,
+    });
     if (options.json) console.log(JSON.stringify({ schema_version: 1, ...report }, null, 2));
     else {
       console.log(`${report.stage}: ${report.ok ? "pass" : "fail"}`);
       for (const issue of report.issues ?? []) console.log(`issue: ${issue}`);
+      for (const check of report.checks ?? []) {
+        console.log(`check: ${check.id} ${check.status}${check.detail ? ` — ${check.detail}` : ""}`);
+      }
     }
     return report.ok ? 0 : 1;
   } catch (error) {
@@ -156,12 +223,4 @@ async function ticketCheckSubcommand(code, stageRaw, options) {
     console.error(error.message ?? error);
     return 1;
   }
-}
-
-/** @deprecated alias */
-export async function ticketDoneAliasCommand(argv) {
-  deprecate("bluesurf ticket <CODE> done", "bluesurf ticket-done");
-  const { options, positional } = parseArgs(argv);
-  const code = positional.find((a) => !a.startsWith("-"));
-  return ticketRouterCommand([code, "done", ...flagArgv(options)]);
 }

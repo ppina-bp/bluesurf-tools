@@ -79,6 +79,28 @@ export async function ticketReadCommand(argv) {
   try {
     await access(filePath);
     const body = await readFile(filePath, "utf8");
+    if (target === "pull" && options.json) {
+      let manifest;
+      try {
+        manifest = JSON.parse(body);
+      } catch {
+        const message = "pull.json is not valid JSON";
+        console.log(JSON.stringify({ ok: false, error: message, path: filePath }, null, 2));
+        return 1;
+      }
+      console.log(JSON.stringify({ schema_version: 1, ok: true, code, manifest }, null, 2));
+      return 0;
+    }
+    if (options.json && target !== "pull") {
+      console.log(
+        JSON.stringify(
+          { schema_version: 1, ok: true, code, target, path: filePath, body },
+          null,
+          2,
+        ),
+      );
+      return 0;
+    }
     process.stdout.write(body);
     if (!body.endsWith("\n")) process.stdout.write("\n");
     return 0;

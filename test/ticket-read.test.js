@@ -51,6 +51,27 @@ describe("ticketReadCommand", () => {
     await rm(tmp, { recursive: true, force: true });
   });
 
+  it("returns structured pull manifest with --json", async () => {
+    const manifest = { schema_version: 1, code: "PRY-1", next_step: "plan" };
+    await writeFile(
+      path.join(repo, ".bluesurf", "Tickets", "PRY-1", "pull.json"),
+      `${JSON.stringify(manifest)}\n`,
+      "utf8",
+    );
+    let jsonOut = "";
+    const original = process.stdout.write.bind(process.stdout);
+    process.stdout.write = (chunk) => {
+      jsonOut += String(chunk);
+      return true;
+    };
+    const code = await ticketReadCommand(["PRY-1", "pull", "--cwd", repo, "--json"]);
+    process.stdout.write = original;
+    assert.equal(code, 0);
+    const payload = JSON.parse(jsonOut);
+    assert.equal(payload.ok, true);
+    assert.deepEqual(payload.manifest, manifest);
+  });
+
   it("prints detail.md to stdout", async () => {
     const code = await ticketReadCommand(["PRY-1", "detail", "--cwd", repo]);
     assert.equal(code, 0);

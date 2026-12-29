@@ -94,6 +94,9 @@ describe("runDoctor", () => {
     assert.deepEqual(json.checks.warnings, ["w"]);
     assert.equal(json.project_root, "/repo");
     assert.equal(json.workstore_root, "/ws");
+    assert.ok(json.phases.ready);
+    assert.ok(json.phases.pull_ready);
+    assert.ok(json.phases.plan_ready);
   });
 
   it("warns when AGENTS.md has FILL in Phase 3 sections", async () => {

@@ -18,7 +18,7 @@ description: >-
 
 **Guides:** `bluesurf guide <ready|pull|plan|implement|acceptance|deliver|plan-template|manual>` — never Glob vault names or `phase-*-plan.md` under home.
 
-**Reads:** `bluesurf ticket <CODE> read detail|plan|pull|implementation-log`. After pull, `pull.json` → `paths`.
+**Reads:** `bluesurf ticket <CODE> read detail|plan|pull|implementation-log` (`pull --json` → manifest). After pull, `pull.json` → `paths`. **`handoff`** / **`status`** for `next_action`.
 
 **Matt Pocock skills are immutable.** Do not edit `implement`, `tdd`, `code-review`, or other skills from [mattpocock/skills](https://github.com/mattpocock/skills). Surf-specific sequencing lives in this skill, phase docs, and **functional-test**.
 

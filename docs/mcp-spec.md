@@ -66,7 +66,7 @@ No silent fallback to unauthenticated calls.
 
 ---
 
-## 5. v0 tools (10)
+## 5. v0 tools (13)
 
 All tools are **read-only**.
 
@@ -182,6 +182,36 @@ For files on disk, agents use **`bluesurf ticket`** (workstore pull).
 
 ---
 
+### 5.11 `bluesurf_repo_paths`
+
+**Parameters:** optional `code` for ticket-scoped paths
+
+**Returns:** same JSON as `bluesurf repo paths --json` or `bluesurf ticket <CODE> paths --json`.
+
+**Maps to:** `buildWorkstorePathsReport`.
+
+---
+
+### 5.12 `bluesurf_ticket_status`
+
+**Parameters:** `code`
+
+**Returns:** same JSON as `bluesurf ticket <CODE> status --json` (`next_action`, per-stage checks).
+
+**Maps to:** `runTicketStatus`.
+
+---
+
+### 5.13 `bluesurf_guide`
+
+**Parameters:** `id` or `list: true`
+
+**Returns:** `{ ids[] }` or `{ id, path, markdown }` from bundled phase docs.
+
+**Maps to:** `bluesurf guide --list` / `bluesurf guide <id>`.
+
+---
+
 ## 6. Explicitly out of scope (v0)
 
 | Capability | Use instead |
@@ -200,7 +230,7 @@ For files on disk, agents use **`bluesurf ticket`** (workstore pull).
 ## 7. Implementation checklist
 
 - [x] Add `@modelcontextprotocol/sdk` dependency
-- [x] `src/mcp/server.js` — register 10 tools, shared `withSurfClient`
+- [x] `src/mcp/server.js` — register 13 tools, shared `withSurfClient`
 - [x] `bluesurf mcp` in `src/cli.js`
 - [x] `installMcpForHarnesses({ home, harnesses })` — setup + upgrade
 - [x] `doctor` MCP warning for Cursor

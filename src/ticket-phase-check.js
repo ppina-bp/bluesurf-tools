@@ -1,16 +1,11 @@
-import { access } from "node:fs/promises";
-import { execSync } from "node:child_process";
+import path from "node:path";
 import { buildTicketOnlyPathsReport, resolveImplementationRepo } from "./workstore-paths.js";
 import { runPrGates } from "./pr-gates.js";
-
-async function pathOk(filePath) {
-  try {
-    await access(filePath);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import {
+  runDeliverGitChecks,
+  checksToIssues,
+  checksAllPass,
+} from "./deliver-git-checks.js";
 
 export async function checkTicketArtifacts(ctx, code) {
   const paths = await buildTicketOnlyPathsReport({ ctx, code });
@@ -31,7 +26,14 @@ export async function checkTicketArtifacts(ctx, code) {
   return { paths, artifacts, blockers };
 }
 
-export async function runStageCheckImplement({ ctx, code, cwd }) {
+export async function runStageCheckImplement({
+  ctx,
+  code,
+  cwd,
+  baseRef = "origin/dev",
+  mode = "fast",
+  skipVerify = false,
+}) {
   const { artifacts, blockers, paths } = await checkTicketArtifacts(ctx, code);
   const issues = [...blockers];
   if (!artifacts.plan) issues.push("missing plan.md");
@@ -39,7 +41,7 @@ export async function runStageCheckImplement({ ctx, code, cwd }) {
   let gates = null;
   if (repoRoot) {
     try {
-      gates = await runPrGates({ cwd: repoRoot, mode: "fast", skipVerify: false });
+      gates = await runPrGates({ cwd: repoRoot, baseRef, mode, skipVerify });
       issues.push(...gates.issues);
     } catch (error) {
       issues.push(`pr-gates: ${error.message ?? error}`);
@@ -54,6 +56,7 @@ export async function runStageCheckImplement({ ctx, code, cwd }) {
     issues,
     artifacts,
     gates,
+    pr_gates: { baseRef, mode, skipVerify },
   };
 }
 
@@ -72,38 +75,25 @@ export async function runStageCheckAcceptance({ ctx, code }) {
 export async function runStageCheckDeliver({ ctx, code, cwd }) {
   const acceptance = await runStageCheckAcceptance({ ctx, code });
   const issues = [...acceptance.issues];
-  const repoRoot = cwd;
-  if (repoRoot) {
-    try {
-      const out = execSync("git rev-parse --abbrev-ref HEAD", { cwd: repoRoot, encoding: "utf8" }).trim();
-      if (out) {
-        try {
-          const ahead = execSync(`git rev-list --count @{u}..HEAD 2>/dev/null || echo 0`, {
-            cwd: repoRoot,
-            encoding: "utf8",
-            shell: true,
-          }).trim();
-          if (ahead !== "0") issues.push(`${ahead} commit(s) not pushed to upstream`);
-        } catch {
-          issues.push("branch has no upstream (push required)");
-        }
-      }
-    } catch {
-      issues.push("not a git repository for deliver check");
-    }
-    try {
-      execSync("gh pr view --json state,url", { cwd: repoRoot, encoding: "utf8", stdio: "pipe" });
-    } catch {
-      issues.push("no open PR on current branch (gh pr view failed or gh missing)");
-    }
-  }
+  const { paths, artifacts } = await checkTicketArtifacts(ctx, code);
+  const repoRoot = resolveImplementationRepo(ctx) ?? cwd;
+  const agentsMdPath = ctx.projectRoot ? path.join(ctx.projectRoot, "AGENTS.md") : null;
+  const checks = await runDeliverGitChecks({
+    repoRoot,
+    ctx,
+    code,
+    paths,
+    agentsMdPath,
+  });
+  issues.push(...checksToIssues(checks));
   const onHandoff = ctx.config.ticket?.comment?.on_handoff ?? "ask";
-  const ok = issues.length === 0;
+  const ok = issues.length === 0 && checksAllPass(checks);
   return {
     stage: "deliver",
     ok,
     issues,
-    artifacts: acceptance.artifacts,
+    checks,
+    artifacts: acceptance.artifacts ?? artifacts,
     comment_on_handoff: onHandoff,
   };
 }
@@ -120,10 +110,47 @@ export function parseCheckStage(raw) {
   return s;
 }
 
-export async function runTicketStageCheck({ ctx, code, stage, cwd }) {
+export function parseCheckGateFlags(argv) {
+  let baseRef = "origin/dev";
+  let mode;
+  let skipVerify = false;
+  let stage;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--base" || a === "--base-ref") {
+      baseRef = argv[++i] ?? baseRef;
+      continue;
+    }
+    if (a === "--mode" && argv[i + 1]) {
+      mode = argv[++i];
+      continue;
+    }
+    if (a === "--skip-verify") {
+      skipVerify = true;
+      continue;
+    }
+    if (!a.startsWith("-") && !stage) {
+      stage = a;
+      continue;
+    }
+  }
+  return { stage, baseRef, mode, skipVerify };
+}
+
+export async function runTicketStageCheck({ ctx, code, stage, cwd, baseRef, mode, skipVerify }) {
   const key = parseCheckStage(stage);
   const fn = STAGES[key];
   if (!fn) throw new Error(`Unknown stage "${stage}". Use implement, acceptance, or deliver.`);
+  if (key === "implement") {
+    return fn({
+      ctx,
+      code,
+      cwd,
+      baseRef: baseRef ?? "origin/dev",
+      mode: mode ?? "fast",
+      skipVerify: Boolean(skipVerify),
+    });
+  }
   return fn({ ctx, code, cwd });
 }
 
@@ -148,7 +175,14 @@ export async function runTicketStatus({ ctx, code, cwd }) {
     artifacts,
     blockers,
     stages: Object.fromEntries(
-      Object.entries(stages).map(([k, v]) => [k, { ok: v.ok, issues: v.issues }]),
+      Object.entries(stages).map(([k, v]) => [
+        k,
+        {
+          ok: v.ok,
+          issues: v.issues,
+          ...(v.checks ? { checks: v.checks } : {}),
+        },
+      ]),
     ),
     next_action,
   };

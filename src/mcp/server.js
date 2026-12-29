@@ -142,8 +142,44 @@ export async function createMcpServer() {
     async (args) => handleTool("bluesurf_list_work_item_files", args),
   );
 
-  if (MCP_TOOL_IDS.length !== 10) {
-    throw new Error(`Expected 10 MCP tools, got ${MCP_TOOL_IDS.length}`);
+  server.registerTool(
+    "bluesurf_repo_paths",
+    {
+      description: "Workstore paths report (bluesurf repo paths / ticket paths layout). Optional code for ticket scope.",
+      inputSchema: {
+        code: z.string().optional().describe("Ticket code for ticket-scoped paths"),
+        ...sharedContext,
+      },
+    },
+    async (args) => handleTool("bluesurf_repo_paths", args),
+  );
+
+  server.registerTool(
+    "bluesurf_ticket_status",
+    {
+      description: "Ticket phase status and next_action (bluesurf ticket CODE status --json).",
+      inputSchema: {
+        code: z.string(),
+        ...sharedContext,
+      },
+    },
+    async (args) => handleTool("bluesurf_ticket_status", args),
+  );
+
+  server.registerTool(
+    "bluesurf_guide",
+    {
+      description: "Agent phase guide markdown (bluesurf guide) or list ids when list=true.",
+      inputSchema: {
+        id: z.string().optional().describe("Guide id, e.g. deliver"),
+        list: z.boolean().optional().describe("Return valid guide ids only"),
+      },
+    },
+    async (args) => handleTool("bluesurf_guide", args),
+  );
+
+  if (MCP_TOOL_IDS.length !== 13) {
+    throw new Error(`Expected 13 MCP tools, got ${MCP_TOOL_IDS.length}`);
   }
 
   return server;
