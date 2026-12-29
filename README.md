@@ -55,7 +55,7 @@ Pull one Surf work item into the workstore, then stop. **Bugs Detected** → imp
 **Complete:** `bluesurf ticket PRY-XXX done` (use `--cwd <impl-repo>` when needed). **AGENTS.md** lists implementation gates; folder deletion: `ticket.done.delete_folder` (`bluesurf config get ticket.done.delete_folder`).
 
 ```bash
-bluesurf ticket PRY-XXX
+bluesurf ticket PRY-XXX pull
 bluesurf ticket PRY-XXX done
 ```
 
@@ -72,15 +72,15 @@ Pending / done tables, priority sort (configurable). Reported hours from `totalE
 
 ## `/bluesurf-sprint-review`
 
-Previous sprint (or explicit number): `bluesurf sprint-review` or `bluesurf sprint-review --sprint 13`.
+Previous sprint (or explicit number): `bluesurf sprint previous review` or `bluesurf sprint 13 review`.
 
 ## `/bluesurf-move`
 
 Preview, then move with `--yes` (skill should preview first).
 
 ```bash
-bluesurf move RLD-388 "dev done"
-bluesurf move RLD-388 "dev done" --yes
+bluesurf ticket RLD-388 move "dev done"
+bluesurf ticket RLD-388 move "dev done" --yes
 ```
 
 ## `/bluesurf-comment` and `/bluesurf-tag`
@@ -88,9 +88,9 @@ bluesurf move RLD-388 "dev done" --yes
 Preview team-visible writes, then `--yes` (skills must confirm first).
 
 ```bash
-bluesurf comment RLD-388 "Shipped to staging for QA"
-bluesurf comment RLD-388 --body-file validation/run-001/surf-comment-draft.md --attach-validation-dir validation/run-001
-bluesurf tag RLD-388 --add Loader --remove "Old Tag"
+bluesurf ticket RLD-388 comment "Shipped to staging for QA"
+bluesurf ticket RLD-388 comment --body-file validation/run-001/surf-comment-draft.md --attach-validation-dir validation/run-001
+bluesurf ticket RLD-388 tag --add Loader --remove "Old Tag"
 ```
 
 ## `/bluesurf-mine`
@@ -98,7 +98,7 @@ bluesurf tag RLD-388 --add Loader --remove "Old Tag"
 List assigned tickets (`--json`, `--all` for DONE).
 
 ```bash
-bluesurf mine --json
+bluesurf sprint all mine --json
 ```
 
 ## `/bluesurf-daily-report`
@@ -123,11 +123,12 @@ bluesurf daily-report apply 2026-11-05 --ticket RLD-100:2
 | `bluesurf repo doctor` | PATH, config, workstore, session, Node version |
 | `bluesurf upgrade` | Relink bundled skills (+ optional `--with-matt`) |
 | `bluesurf config get <key>` | Merged config value (e.g. `ticket.done.delete_folder`) |
-| `bluesurf ticket`, `ticket-done`, `sprint`, `sprint-review`, `mine`, `move`, `comment`, `tag`, `daily-report` | Surf client (see `--cwd`, `--project`, `--json`) |
-| `npm run …` | Thin wrappers around the same CLI (handy in this clone) |
+| `bluesurf pr-gates` | Phase 3 PR checks (CI + `ticket check implement`) |
+| `bluesurf ticket <CODE> …`, `sprint …`, `daily-report …` | Surf client (see `--cwd`, `--project`, `--json`) |
+| `npm run …` | Thin wrappers around canonical CLI (handy in this clone) |
 | `npm test` | Unit tests |
 
-Full spec: [docs/cli-spec.md](docs/cli-spec.md).
+Full spec: [docs/cli-spec.md](docs/cli-spec.md). Tree map: [docs/cli-map.md](docs/cli-map.md).
 
 ## Safety
 

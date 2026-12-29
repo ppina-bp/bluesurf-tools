@@ -58,6 +58,7 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf login` | Headed SSO; session under `~/.local/share/bluesurf/session/` |
 | `bluesurf upgrade [--with-matt]` | Relink bundled skills and managed rules |
 | `bluesurf config get <dot.key> [--cwd path]` | Merged config value |
+| `bluesurf pr-gates [--cwd path] [--base origin/dev] [--mode full\|fast] [--skip-verify] [--json]` | AGENTS.md Phase 3 checks + verify commands (also used from `ticket check implement` and CI) |
 | `bluesurf mcp` | stdio MCP server ([mcp-spec.md](mcp-spec.md)) |
 | `bluesurf guide <id>` \| `bluesurf guide --list` | Bundled phase markdown on stdout (`ready`, `pull`, `plan`, `implement`, `acceptance`, `deliver`, `plan-template`, `manual`; `0`–`5` aliases) |
 | `bluesurf daily-report fetch\|plan\|apply <date> …` | Daily report flow |
@@ -71,6 +72,10 @@ $(npm root -g)/@bluepeople/bluesurf/
 | `bluesurf repo doctor [--cwd path] [--json]` | PATH, session, MCP, **AGENTS.md** FILL; JSON includes `phases.ready`, `phases.pull_ready`, `phases.plan_ready` ([phase-0-ready.md](agents/phase-0-ready.md)) |
 
 Nested help: `bluesurf repo --help`, `bluesurf ticket --help`, `bluesurf sprint --help`.
+
+### 3.2a Removed top-level commands
+
+The CLI does **not** accept legacy flat commands (`init`, `mine`, `move`, `comment`, `tag`, `ticket-done`, `sprint-review`, bare `ticket <CODE>`, `agents phase`). They fail with `Unknown command`. Migration table: [cli-map.md](cli-map.md).
 
 ### 3.3 Ticket (`<CODE>` always first)
 
@@ -200,7 +205,7 @@ Types and defaults. Keys omitted in `project.toml` inherit from global.
 | --- | --- | --- | --- |
 | `ticket.bugs_detected_tag` | string | `Bugs Detected` | Skip grill; implement from comments |
 | `ticket.after_pull` | enum | `ask` | `ask` \| `grill` \| `implement` when not bugs-detected |
-| `ticket.commit_subject_prefix` | bool | `true` | Skill expects `(CODE)` in commit subjects |
+| `ticket.commit_subject_prefix` | bool | `true` | When true, `bluesurf pr-gates` / `ticket check implement` require `(CODE)` on branch commit subjects |
 | `ticket.description` | enum | `html` | `html` \| `strip_html` \| `markdown` in `detail.md` |
 | `ticket.comment.on_handoff` | enum | `ask` | Phase 5 deliver: `ask` \| `publish` \| `skip` Surf acceptance comment |
 | `ticket.done.delete_folder` | bool | `true` | `ticket-done` removes ticket dir when true |
@@ -211,7 +216,7 @@ Types and defaults. Keys omitted in `project.toml` inherit from global.
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `sprint.sort` | enum | `priority` | `priority` \| `code` \| `status` |
-| `mine.include_done` | bool | `false` | Default for `bluesurf mine` without `--all` |
+| `mine.include_done` | bool | `false` | Default for `sprint … mine` without `--all` |
 | `move.require_preview` | bool | `true` | **Skill-only** in v1; CLI does not enforce |
 | `daily_report.hours_cap` | number | `8` | Plan step trims to this total |
 
@@ -439,7 +444,7 @@ Default: `html`.
 
 ### Phase 1c — Client subcommands
 
-- `ticket`, `ticket-done` (with `delete_folder`), `sprint`, `sprint-review`, `mine`, `move`, `comment`, `tag`, `daily-report`
+- Canonical tree in §3; removed legacy commands in §3.2a; `pr-gates` for CI/Phase 3
 - Global `--cwd`
 - Personalization keys wired in code
 

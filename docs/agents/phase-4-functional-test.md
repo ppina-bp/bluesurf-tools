@@ -2,7 +2,7 @@
 
 Phase 4 is Surf **acceptance**: QA-shaped execution of **Functional checks** from `plan.md` (happy + negative), rich evidence under `{workstore}/Tickets/{CODE}/validation/run-NNN/`, and exit with **Phase 4 complete / acceptance passed**.
 
-Phase 4 exit is **not** `bluesurf ticket-done`. **Phase 5 deliver** starts in the **same turn** immediately after Phase 4 (see [phase-5-deliver.md](phase-5-deliver.md)).
+Phase 4 exit is **not** `bluesurf ticket <CODE> done`. **Phase 5 deliver** starts in the **same turn** immediately after Phase 4 (see [phase-5-deliver.md](phase-5-deliver.md)).
 
 **Ground truth skill:** **functional-test** (immutable Matt layer untouched).
 
@@ -53,8 +53,8 @@ After **3** full Phase 3→4 cycles: harness **AskQuestion** — **split new Sur
 ## Agent must not (Phase 4)
 
 - Call ticket finished or handoff done
-- Run `bluesurf ticket-done` (Phase 5 PR + **Ticket done** gates first)
-- Push, open PR, or **`bluesurf comment --yes`** (draft + preview only)
+- Run `bluesurf ticket <CODE> done` (Phase 5 PR + **Ticket done** gates first)
+- Push, open PR, or **`bluesurf ticket <CODE> comment …`** (draft + preview only; `--yes` in Phase 5)
 
 See **functional-test** skill and **bluesurf-ticket**.
 

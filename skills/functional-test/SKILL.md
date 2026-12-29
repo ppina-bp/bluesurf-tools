@@ -108,7 +108,7 @@ Latest report: validation/run-NNN/report.md
 
 2. From implementation repo (or bluesurf-tools cwd with `--cwd`):
 
-`bluesurf comment {code} --body-file …/surf-comment-draft.md --attach-validation-dir …/run-NNN` (**no** `--yes`).
+`bluesurf ticket {code} comment --body-file …/surf-comment-draft.md --attach-validation-dir …/run-NNN` (**no** `--yes`).
 
 3. Save stdout to `comment-preview.txt`.
 
@@ -130,4 +130,4 @@ Chat: **Phase 4 complete / acceptance passed** + path to `manual-reproduction.md
 ## Out of scope
 
 - Unit/integration ownership (**tdd**); **Verify** table (Phase 3).
-- Git commit except Phase 3 fixups; **push**, PR, **`bluesurf comment --yes`** (Phase 5 deliver), **ticket-done** (Complete).
+- Git commit except Phase 3 fixups; **push**, PR, **`bluesurf ticket <CODE> comment … --yes`** (Phase 5 deliver), **`bluesurf ticket <CODE> done`** (Complete).

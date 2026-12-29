@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { checkCommitSubjects } from "../src/pr-gates.js";
+import { checkCommitSubjects, shouldEnforceCommitSubjects } from "../src/pr-gates.js";
 
 describe("checkCommitSubjects", () => {
   it("requires (CODE) suffix", () => {
@@ -19,5 +19,16 @@ describe("checkCommitSubjects", () => {
   it("warns when project code prefix mismatches", () => {
     const issues = checkCommitSubjects(["feat: x (RLD-1)"], "PRY");
     assert.ok(issues.some((l) => /PRY/.test(l)));
+  });
+});
+
+describe("shouldEnforceCommitSubjects", () => {
+  it("defaults to true", () => {
+    assert.equal(shouldEnforceCommitSubjects({}), true);
+    assert.equal(shouldEnforceCommitSubjects(undefined), true);
+  });
+
+  it("respects ticket.commit_subject_prefix = false", () => {
+    assert.equal(shouldEnforceCommitSubjects({ ticket: { commit_subject_prefix: false } }), false);
   });
 });

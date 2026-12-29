@@ -80,7 +80,7 @@ export async function commentCommand(argv) {
   const { options, code, message, bodyFile, attachPaths, attachValidationDir } = parseCommentArgv(argv);
   if (!code) {
     console.error(
-      'Usage: bluesurf comment <CODE> ["one-line message"] [--body-file path] [--attach path]… [--attach-validation-dir path] [--yes] [--json]',
+      'Usage: bluesurf ticket <CODE> comment ["one-line message"] [--body-file path] [--attach path]… [--attach-validation-dir path] [--yes] [--json]',
     );
     return 1;
   }

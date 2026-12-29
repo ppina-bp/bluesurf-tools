@@ -8,8 +8,14 @@ import {
   parseVerifyCommands,
 } from "./agents-md.js";
 import { projectConfigPath } from "./paths.js";
+import { loadMergedConfig } from "./config/load.js";
 
 const TICKET_SUFFIX = /\([A-Z][A-Z0-9]*-\d+\)$/;
+
+/** Merged config: when false, skip (CODE) suffix checks on branch commits. */
+export function shouldEnforceCommitSubjects(config) {
+  return config?.ticket?.commit_subject_prefix !== false;
+}
 
 export function checkCommitSubjects(subjects, projectCode) {
   const issues = [];
@@ -67,7 +73,7 @@ export async function runPrGates({
     projectCode = String(doc?.project_code ?? "").trim();
     if (projectCode) ok.push(`project_code: ${projectCode}`);
   } catch {
-    issues.push("missing .surf/project.toml — run bluesurf init");
+    issues.push("missing .surf/project.toml — run bluesurf repo init");
   }
 
   let agentsMd = "";
@@ -83,10 +89,23 @@ export async function runPrGates({
   issues.push(...audit.issues);
   const warnings = [...audit.warnings];
 
+  let enforceCommitSubjects = true;
+  try {
+    const { config } = await loadMergedConfig({ cwd: repoRoot, requireProjectCode: false });
+    enforceCommitSubjects = shouldEnforceCommitSubjects(config);
+    if (!enforceCommitSubjects) {
+      warnings.push("ticket.commit_subject_prefix = false — skipping (CODE) commit subject checks");
+    }
+  } catch {
+    /* keep default enforce */
+  }
+
   try {
     const subjects = gitCommitSubjectsSinceBase(repoRoot, baseRef);
     ok.push(`${subjects.length} commit(s) since merge-base with ${baseRef}`);
-    issues.push(...checkCommitSubjects(subjects, projectCode));
+    if (enforceCommitSubjects) {
+      issues.push(...checkCommitSubjects(subjects, projectCode));
+    }
   } catch (error) {
     issues.push(`git commit check failed: ${error.message ?? error}`);
   }

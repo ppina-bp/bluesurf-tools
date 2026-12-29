@@ -132,7 +132,7 @@ Lightweight health check (subset of doctor): config loads, session cookie file p
 | --- | --- | --- | --- |
 | `include_done` | boolean | false | Include DONE status (CLI `--all` / `mine.include_done`) |
 
-**Returns:** JSON array of `{ sprint, items[] }` (newest sprint first), same as `bluesurf mine --json`.
+**Returns:** JSON array of `{ sprint, items[] }` (newest sprint first), same as `bluesurf sprint all mine --json`.
 
 **Maps to:** `groupMyTickets` + `listMyWorkItems`.
 
@@ -218,9 +218,9 @@ For files on disk, agents use **`bluesurf ticket`** (workstore pull).
 | --- | --- |
 | `move`, `comment`, `tag` | `bluesurf` CLI + skills |
 | `daily-report plan` / `apply` | CLI + `bluesurf-daily-report` skill |
-| `ticket`, `ticket-done`, `sprint`, `sprint-review` | CLI + skills |
+| Workstore writes, moves, comments, tags | `bluesurf ticket <CODE> …`, `bluesurf sprint …` (+ skills) |
 | `login` | `bluesurf login` |
-| `setup`, `init`, `upgrade` | CLI |
+| `setup`, `repo init`, `upgrade`, `pr-gates` | CLI |
 | Download attachment bytes | `bluesurf ticket` with `pull.download_attachments` |
 | `get_kanban`, sprint row lists, granular daily-report GETs | v1 MCP read expansion |
 | Write MCP tools | Later ADR only, with preview parity |

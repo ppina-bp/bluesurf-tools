@@ -2,6 +2,7 @@ export function printRootHelp() {
   console.log(`bluesurf — Blue Surf CLI
 
   bluesurf setup | login | upgrade [--with-matt] | config get <key>
+  bluesurf pr-gates [--cwd path] [--base origin/dev] [--mode full|fast] [--json]
   bluesurf guide <id> | bluesurf guide --list
   bluesurf repo --help
   bluesurf ticket --help

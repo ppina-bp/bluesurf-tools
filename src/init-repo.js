@@ -63,7 +63,7 @@ export async function initRepo({
   if (!await exists(agentsPath)) {
     const template = await readFile(path.join(packageRoot(), "templates", "AGENTS.md.template"), "utf8");
     const filled = template
-      .replaceAll("npm run ticket-done", "bluesurf ticket-done")
+      .replaceAll("npm run ticket-done", "bluesurf ticket <CODE> done")
       .replaceAll(
         "Obsidian vault (`Proyect/Tickets/{code}/validation/`)",
         "project workstore (`Tickets/{code}/validation/` — see `.surf/project.toml`)",

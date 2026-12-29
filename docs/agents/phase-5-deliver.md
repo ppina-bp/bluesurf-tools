@@ -26,7 +26,7 @@ When Phase 4 checklist is satisfied:
 1. **Conditional full Verify** — Re-run the full **AGENTS.md** **Verify** table when commits changed after Phase 4 exit, or when a **Ticket done** row requires pre-handoff verify. Otherwise skip (Phase 3 already ran full Verify before Phase 3 complete).
 2. **Surf comment** — Read `bluesurf config get ticket.comment.on_handoff` (default `ask`). Use latest `validation/run-NNN/surf-comment-draft.md` from `latest-run.txt`.
    - **`skip`** — Do not publish; leave draft + `comment-preview.txt`.
-   - **`publish`** — **Preview** if draft changed since Phase 4; then **`bluesurf comment … --yes`** with `--body-file` and `--attach-validation-dir` (still preview first when draft changed).
+   - **`publish`** — **Preview** if draft changed since Phase 4; then **`bluesurf ticket <CODE> comment … --yes`** with `--body-file` and `--attach-validation-dir` (still preview first when draft changed).
    - **`ask`** — Harness **Publish** / **Skip** / **Revise draft** (default **Publish**). On **Revise**, edit draft and re-preview; then publish or skip per choice.
    See **bluesurf-comment** and [spike-comment-attach.md](spike-comment-attach.md).
 3. **PR package** — Prepare title and body before any push:
@@ -52,9 +52,9 @@ When Phase 4 checklist is satisfied:
 | Lint/typecheck/build/test cadence | **AGENTS.md** **Verify** (+ Phase 3 fast table) |
 | Delete workstore folder | Config **`ticket.done.delete_folder`** after **`bluesurf ticket <CODE> done`** |
 
-Optional board operations (**bluesurf-move**, **bluesurf-tag**) belong in **Ticket done** rows when your process requires them — preview + harness per those skills; never inside `ticket-done` CLI.
+Optional board operations (**bluesurf-move**, **bluesurf-tag**) belong in **Ticket done** rows when your process requires them — preview + harness per those skills; never inside `bluesurf ticket <CODE> done`.
 
-## After Phase 5 — Complete (`ticket-done`)
+## After Phase 5 — Complete (`ticket <CODE> done`)
 
 `bluesurf ticket <CODE> done` runs only when:
 

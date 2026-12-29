@@ -10,8 +10,8 @@ Local client and agent skills for **your** Blue Surf session. No public API. No 
 | Distribution | **`bluesurf` CLI** (`@bluepeople/bluesurf`); config in `~/.config/bluesurf/config.toml`; session in `~/.local/share/bluesurf/session/` |
 | Workstore | Resolved path for notes (not Obsidian-only). Default layout `Tickets/`, `Sprints/`. See [cli-spec.md](cli-spec.md). |
 | After `/bluesurf-ticket` | Write workstore note + optional attachments, then **stop**. Route via `pull.json` (`next_step`): **Bugs Detected** tag → Phase 2 `diagnose`; else grill, implement, or harness ask. |
-| Ticket implement flow | Phase 2 `plan.md` → Phase 3 implement (slice commits, Verify, code-review) → Phase 4 **functional-test** (`validation/`) → Phase 5 **deliver** (same turn; comment per `ticket.comment.on_handoff`, PR on remote) → `ticket-done` when **AGENTS.md** **Ticket done** gates are true. **bluesurf-ticket** orchestrates. See [agents/phase-2-plan.md](agents/phase-2-plan.md) through [phase-5-deliver.md](agents/phase-5-deliver.md). |
-| After the ticket is done | **`bluesurf ticket-done`** when gates pass; delete folder only if `ticket.done.delete_folder` in config (default true). Gates stay in **AGENTS.md** only. |
+| Ticket implement flow | Phase 2 `plan.md` → Phase 3 implement (slice commits, Verify, code-review) → Phase 4 **functional-test** (`validation/`) → Phase 5 **deliver** (same turn; comment per `ticket.comment.on_handoff`, PR on remote) → `bluesurf ticket <CODE> done` when **AGENTS.md** **Ticket done** gates are true. **bluesurf-ticket** orchestrates. See [agents/phase-2-plan.md](agents/phase-2-plan.md) through [phase-5-deliver.md](agents/phase-5-deliver.md). |
+| After the ticket is done | **`bluesurf ticket <CODE> done`** when gates pass; delete folder only if `ticket.done.delete_folder` in config (default true). Gates stay in **AGENTS.md** only. |
 | Skills install | **`bluesurf setup`** symlinks skills into harnesses + `~/.agents/skills`; **`bluesurf upgrade`** relinks after package update |
 | Chrome | Playwright persistent context under session dir (legacy: repo `.chrome-profile/`). Not your daily browser profile. |
 
@@ -26,9 +26,9 @@ Local client and agent skills for **your** Blue Surf session. No public API. No 
 
 ### `/bluesurf-ticket RLD-100`
 
-1. `bluesurf ticket RLD-100` — fetch, write `Tickets/RLD-100/detail.md`, attachments per config.
+1. `bluesurf ticket RLD-100 pull` — fetch, write `Tickets/RLD-100/detail.md`, attachments per config.
 2. Stop; route per tags and `ticket.after_pull`.
-3. After functional-test + **Ticket done** gates: `bluesurf ticket-done RLD-100`.
+3. After functional-test + **Ticket done** gates: `bluesurf ticket RLD-100 done`.
 
 ### `/bluesurf-sprint`
 
@@ -50,21 +50,7 @@ Local client and agent skills for **your** Blue Surf session. No public API. No 
 
 Captured 2026-11-05: Save POST mirrors `myDailyReport` shape; strip UI-only fields (e.g. embedded `subcategories` on new lines).
 
-### `/bluesurf-daily-report`
-
-`npm run daily-report -- fetch|plan|apply YYYY-MM-DD` (optional `--ticket CODE:hours`, `--json`). Agent skill calls the CLI only.
-
-| Step | Call | Notes |
-| --- | --- | --- |
-| `fetch` | `GET /api/effort/myDailyReport/{date}` | Draft `status` 0 or confirmed 2 |
-| | `GET /api/google/calendar/{date}` | `{ summary, duration }[]` |
-| | `GET /api/WorkItems/efforts/{date}` | Ticket hints (often empty) |
-| | `GET /api/user/current/subcategory` | Category picker rows |
-| | `GET /api/project?includeCategories=true` | Projects + allowed categories |
-| `plan` | (local) | Calendar rows if none yet; `--ticket` overrides; trim to 8h |
-| `apply` | `POST /api/Effort/DailyReport` | Full report body, **`status: 0` only** — never 2 |
-
-Captured 2026-11-05: Save POST mirrors `myDailyReport` shape; strip UI-only fields (e.g. embedded `subcategories` on new lines).
+Agents call **`bluesurf daily-report`** on PATH (not `npm run` from a clone). Canonical tree: [cli-map.md](cli-map.md).
 
 ## Spike result (2026-09-10)
 
@@ -90,7 +76,7 @@ Auth is a cookie session after `POST /api/login` (the SPA does this; **we do not
 | `moveWorkItemOnBoard(id, statusId, position)` | `POST /api/WorkItem/{workItemId}/moveOnBoard/{statusId}/{position}` | No body. `position` is the slot in the target column (UI drops sent 2 and 3; we send 0 = top). Returns the updated work item. Captured 2026-09-28 moving RLD-387 and RLD-388. |
 | `listProjectTags(projectId)` | `GET /api/projectTag?projectId={uuid}` | Project tag catalog (`id`, `name`, …). |
 | `setWorkItemTag(workItemId, tagId, add)` | `POST /api/WorkItem/{workItemId}/tag/{tagId}/{true\|false}` | `true` adds, `false` removes. Returns updated work item. Captured 2026-12-09. |
-| `publishWorkItemComment(workItemId, html, files?)` | `POST /api/WorkItem/{workItemId}/comment` | Multipart: `comment` = `JSON.stringify({ comment: html })`; one or more file parts named **`files`** (Playwright multipart; repeat for multiple attachments). Override only if Surf changes: `BLUESURF_COMMENT_FILE_FIELD`. **Confirmed 2026-12-28** on `SIC-4687` via `bluesurf comment --attach` (images appear on comment `files[]`). **SPA note:** the web UI may upload `fileData` in separate requests before the comment POST (empty `comment` HTML + `files[]` metadata is normal); the CLI sends bytes on the same POST. CLI: `bluesurf comment --attach`, `--attach-validation-dir`. Optional spike: [agents/spike-comment-attach.md](agents/spike-comment-attach.md). |
+| `publishWorkItemComment(workItemId, html, files?)` | `POST /api/WorkItem/{workItemId}/comment` | Multipart: `comment` = `JSON.stringify({ comment: html })`; one or more file parts named **`files`** (Playwright multipart; repeat for multiple attachments). Override only if Surf changes: `BLUESURF_COMMENT_FILE_FIELD`. **Confirmed 2026-12-28** on `SIC-4687` via `bluesurf ticket <CODE> comment --attach` (images appear on comment `files[]`). **SPA note:** the web UI may upload `fileData` in separate requests before the comment POST (empty `comment` HTML + `files[]` metadata is normal); the CLI sends bytes on the same POST. CLI: `ticket <CODE> comment --attach`, `--attach-validation-dir`. Optional spike: [agents/spike-comment-attach.md](agents/spike-comment-attach.md). |
 | project hub | SignalR `wss://…/api/hub/projectHub` | After a move the UI invokes `JoinGroup [code]` then `ProjectUpdated [code, workItemId]` so other open boards refresh. |
 
 Kanban filter body (empty arrays mean “all”):
@@ -127,7 +113,7 @@ Each work item: `code`, `name`, `priority` / `priorityName`, `estimatedEffort`, 
 
 1. **Sprint list endpoint** — board filter still sends `sprints: []`. SPA source also has `POST /api/projectSprint` (save) and `POST /api/workItems/byProperty/sprint` (assign). No dedicated list GET in the captures. Keep inferring the current sprint from `currentSprintId` on kanban cards.
 2. **Attachments** — `GET /api/workItem/{id}/file/{fileId}`; **`bluesurf ticket`** when `pull.download_attachments` is true.
-3. **Sprint note** — **`bluesurf sprint`** / **`bluesurf sprint-review`**; same pending/done tables; effort from `totalExecuted` on full work item. Current sprint = highest sprint **number** on `currentSprintName` (not `currentSprintId` — ids can be stale). `Sprint … mine --json` uses `schema_version` 2 (`by_type[]` only, priority-sorted per type).
+3. **Sprint note** — **`bluesurf sprint`** / **`bluesurf sprint previous review`**; same pending/done tables; effort from `totalExecuted` on full work item. Current sprint = highest sprint **number** on `currentSprintName` (not `currentSprintId` — ids can be stale). `Sprint … mine --json` uses `schema_version` 2 (`by_type[]` only, priority-sorted per type).
 
 ## Client modules (implemented)
 

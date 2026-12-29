@@ -10,7 +10,7 @@ export async function moveCommand(argv) {
   const [code, ...statusWords] = filtered;
   const statusQuery = statusWords.join(" ");
   if (!code || !statusQuery) {
-    console.error('Usage: bluesurf move <CODE> "<status name>" [--yes] [--cwd path]');
+    console.error('Usage: bluesurf ticket <CODE> move "<status name>" [--yes] [--cwd path]');
     return 1;
   }
   parseTicketKey(code);

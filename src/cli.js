@@ -11,6 +11,7 @@ import { repoCommand } from "./commands/repo.js";
 import { ticketRouterCommand } from "./commands/ticket-router.js";
 import { sprintRouterCommand } from "./commands/sprint-router.js";
 import { printRootHelp } from "./cli-help.js";
+import { prGatesCommand } from "./commands/pr-gates.js";
 
 export async function main(argv) {
   const args = argv.slice(2);
@@ -42,6 +43,7 @@ export async function main(argv) {
     if (command === "ticket") return await ticketRouterCommand(rest);
     if (command === "sprint") return await sprintRouterCommand(rest.length === 0 ? ["current", "note"] : rest);
     if (command === "daily-report") return await dailyReportCommand(rest);
+    if (command === "pr-gates") return await prGatesCommand(rest);
 
     console.error(`Unknown command: ${command}`);
     printRootHelp();

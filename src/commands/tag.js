@@ -41,7 +41,7 @@ function describeTagPlan(plan) {
 export async function tagCommand(argv) {
   const { options, code, adds, removes } = parseTagArgv(argv);
   if (!code) {
-    console.error("Usage: bluesurf tag <CODE> --add <TAG> [--add …] [--remove <TAG>] [--yes] [--json]");
+    console.error("Usage: bluesurf ticket <CODE> tag --add <TAG> [--add …] [--remove <TAG>] [--yes] [--json]");
     return 1;
   }
   parseTicketKey(code);
