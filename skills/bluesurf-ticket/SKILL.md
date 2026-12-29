@@ -6,7 +6,7 @@ description: >-
   before implement. Use for "surf/pull/grab PRY-XXX", /bluesurf-ticket, or work
   on a Surf ticket. Bugs Detected: diagnosing-bugs then plan.md, no grill.
   Else grill vs implement (harness). Phases 3–5: implement (slice commits),
-  functional-test (same turn), Phase 5 deliver (same turn), ticket-done when AGENTS.md gates pass.
+  functional-test (same turn), Phase 5 deliver (same turn), then `bluesurf ticket <CODE> done` when AGENTS.md **Ticket done** gates pass.
   Commit/push only when the human asks.
 ---
 
@@ -67,7 +67,7 @@ When implementing a pulled ticket in the **implementation repo**:
 
 On Phase 4 fail: **functional-test** failure loop (max 3 cycles) → re-enter Phase 3.
 
-Do not delete the workstore folder until **Ticket done** gates pass and ticket-done succeeds (config may delete folder).
+Do not delete the workstore folder until **Ticket done** gates pass and `bluesurf ticket <CODE> done` succeeds (config may delete folder).
 
 **One chat for this ticket:** Phase 1 pull → Phase 2 plan → Phase 3 → Phase 4 → Phase 5 deliver (same turn after Phase 4) → **Complete** when human asks and gates allow. Do not start a new chat after Phase 3 code-review; Phase 4 and Phase 5 deliver continue in that turn until push is blocked or deliver finishes.
 
@@ -78,9 +78,9 @@ Do not delete the workstore folder until **Ticket done** gates pass and ticket-d
 When the human asks to mark the ticket done, or says **commit and push**:
 
 1. Take the ticket key (the one just pulled, or the one they name).
-2. If they said commit and push: commit any uncommitted fixes with `({code})` on the subject, then push the implementation repo branch. That phrase is push permission for this ticket. It does not by itself run ticket-done.
-3. If **Phase 4** has not passed, run **functional-test** before ticket-done.
-4. If **Phase 5 deliver** is not finished (no PR on remote), complete deliver before ticket-done.
+2. If they said commit and push: commit any uncommitted fixes with `({code})` on the subject, then push the implementation repo branch. That phrase is push permission for this ticket. It does not by itself run `bluesurf ticket <CODE> done`.
+3. If **Phase 4** has not passed, run **functional-test** before **Complete**.
+4. If **Phase 5 deliver** is not finished (no PR on remote), complete deliver before **Complete**.
 5. Read **Ticket done** in the implementation repo **AGENTS.md**. If the file, the section, or any cell is still `FILL`, stop and ask the human to fill it from `bluesurf-tools/templates/AGENTS.md.template`. Leave the workstore folder in place.
 6. When Phase 4 has passed, Phase 5 satisfied when required, and every gate in that section is true: `bluesurf ticket PRY-XXX done` (with `--cwd` when needed).
-7. Done when ticket-done succeeds. If `delete_folder` is true, `Tickets/PRY-XXX/` should be gone. If a gate is still false, name that gate and leave the workstore folder in place.
+7. Done when `bluesurf ticket <CODE> done` exits 0. If `delete_folder` is true, `Tickets/PRY-XXX/` should be gone. If a gate is still false, name that gate and leave the workstore folder in place.

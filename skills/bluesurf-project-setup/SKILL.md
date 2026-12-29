@@ -61,7 +61,7 @@ Do not ask the human for facts you can read from the repo (script names, CI YAML
 
 **Functional testing:** Base URL + health check from README or dev script port; env var **names** only for test auth.
 
-**Ticket done:** replace every `FILL` cell with realistic booleans/strings for *this* team (PR on remote, design review, etc.). If unknown, recommend conservative defaults and label “confirm with team” in chat — still replace `FILL` so ticket-done is unblocked later.
+**Ticket done:** replace every `FILL` cell with realistic booleans/strings for *this* team (PR on remote, design review, etc.). If unknown, recommend conservative defaults and label “confirm with team” in chat — still replace `FILL` so **`bluesurf ticket <CODE> done`** is not blocked later.
 
 **PR target:** `origin/dev` or whatever `git symbolic-ref` / README says; note `gh` vs `origin` CLI per repo host.
 

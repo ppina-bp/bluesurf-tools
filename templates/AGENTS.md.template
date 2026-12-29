@@ -145,9 +145,9 @@ This section is the only definition of when an agent may run `bluesurf ticket <C
 
 Phase 4 passing and PR on remote at deliver exit are enforced in **bluesurf-ticket** / phase docs. Use rows below for **merge**, **CI**, **Surf comment attestation** (when not covered by `ticket.comment.on_handoff`), **bluesurf-move** / **bluesurf-tag**, and human phrases — not for delete-folder (config only).
 
-Commit, push, and merge follow **Agent git rules**. They count toward ticket-done only when a row below says so.
+Commit, push, and merge follow **Agent git rules**. They count toward **`bluesurf ticket <CODE> done`** only when a row below says so.
 
-Replace every `FILL`. A cell still marked `FILL` means the agent stops and asks you to fill this section. It does not run ticket-done.
+Replace every `FILL`. A cell still marked `FILL` means the agent stops and asks you to fill this section. It does not run `bluesurf ticket <CODE> done`.
 
 | Gate | True when |
 | --- | --- |

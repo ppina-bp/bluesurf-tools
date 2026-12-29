@@ -83,7 +83,7 @@ describe("config resolve", () => {
     assert.equal(ws.ticketsDir, "Tickets");
   });
 
-  it("ticket-done keeps folder when delete_folder is false", async () => {
+  it("ticket done keeps folder when delete_folder is false", async () => {
     const globalPath = path.join(home, ".config", "bluesurf", "config.toml");
     const vaultRoot = path.join(tmp, "vault", "RLD");
     await mkdir(path.join(vaultRoot, "Tickets", "RLD-1"), { recursive: true });

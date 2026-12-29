@@ -50,7 +50,7 @@ Pull one Surf work item into the workstore, then stop. **Bugs Detected** → imp
 3. Downloads files into `Tickets/PRY-XXX/attachments/` when `pull.download_attachments` is true.
 4. Stops; routing per tags and config (`ticket.after_pull`, `ticket.bugs_detected_tag`).
 
-**Work ticket:** Phase 2 plan → Phase 3 implement (slice commits + Verify + review) → Phase 4 **functional-test** (`validation/`) → Phase 5 **deliver** (same turn; PR on remote) → **ticket-done** when **AGENTS.md** **Ticket done** gates are true. See `docs/agents/phase-3-implement.md` … `phase-5-deliver.md`.
+**Work ticket:** Phase 2 plan → Phase 3 implement (slice commits + Verify + review) → Phase 4 **functional-test** (`validation/`) → Phase 5 **deliver** (same turn; PR on remote) → **`bluesurf ticket <CODE> done`** when **AGENTS.md** **Ticket done** gates are true. See `docs/agents/phase-3-implement.md` … `phase-5-deliver.md`.
 
 **Complete:** `bluesurf ticket PRY-XXX done` (use `--cwd <impl-repo>` when needed). **AGENTS.md** lists implementation gates; folder deletion: `ticket.done.delete_folder` (`bluesurf config get ticket.done.delete_folder`).
 

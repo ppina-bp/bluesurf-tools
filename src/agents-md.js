@@ -67,7 +67,7 @@ export function auditAgentsMdForPhase3(markdown) {
 
   const ticketDone = extractSection(markdown, "Ticket done");
   if (ticketDone && FILL.test(ticketDone)) {
-    warnings.push("AGENTS.md Ticket done table still contains FILL (blocks ticket-done later)");
+    warnings.push("AGENTS.md Ticket done table still contains FILL (blocks `bluesurf ticket <CODE> done` later)");
   }
 
   return { issues, warnings };

@@ -208,7 +208,7 @@ Types and defaults. Keys omitted in `project.toml` inherit from global.
 | `ticket.commit_subject_prefix` | bool | `true` | When true, `bluesurf pr-gates` / `ticket check implement` require `(CODE)` on branch commit subjects |
 | `ticket.description` | enum | `html` | `html` \| `strip_html` \| `markdown` in `detail.md` |
 | `ticket.comment.on_handoff` | enum | `ask` | Phase 5 deliver: `ask` \| `publish` \| `skip` Surf acceptance comment |
-| `ticket.done.delete_folder` | bool | `true` | `ticket-done` removes ticket dir when true |
+| `ticket.done.delete_folder` | bool | `true` | `bluesurf ticket <CODE> done` removes ticket dir when true |
 | `pull.download_attachments` | bool | `true` | Download attachment bytes on pull |
 
 ### 5.5 Sprint, mine, move, daily report
@@ -325,7 +325,7 @@ hours_cap = 7.5
 
 ### 6.3 Resolved workstore paths (examples)
 
-| Scenario | `ticket-done` with delete | `detail.md` path |
+| Scenario | `ticket <CODE> done` with delete | `detail.md` path |
 | --- | --- | --- |
 | Global `path` + layout `Tickets` | removes dir | `/BluePeople/PRY/Tickets/PRY-123/detail.md` |
 | Global `local` + code `RLD` | removes dir | `~/.local/share/bluesurf/workstore/RLD/Tickets/RLD-100/detail.md` |

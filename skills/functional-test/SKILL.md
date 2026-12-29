@@ -3,7 +3,7 @@ name: functional-test
 description: Phase 4 after Phase 3 complete on a bluesurf-ticket — same agent turn. QA-shaped run of plan.md Functional checks (happy + [negative]), run-NNN validation artifacts, recordings, report, manual-reproduction, surf-comment-draft preview (no publish). Harness AskQuestion for UI runner. Failure loop max 3 Phase 3→4 cycles.
 ---
 
-Blue Surf **Phase 4** acceptance after **Phase 3 complete**. Hard gate before **Phase 5** and **ticket-done**.
+Blue Surf **Phase 4** acceptance after **Phase 3 complete**. Hard gate before **Phase 5 deliver** and before **`bluesurf ticket <CODE> done`** (AGENTS.md **Ticket done**).
 
 Phase doc: `docs/agents/phase-4-functional-test.md`. Report template: `templates/validation-report.md.template`.
 

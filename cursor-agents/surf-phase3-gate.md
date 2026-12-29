@@ -102,6 +102,6 @@ Return **only** this markdown (no preamble):
 
 ## Constraints
 
-- Do not start Phase 4 or mention ticket-done / PR handoff as complete.
+- Do not start Phase 4 or mention **Ticket done** (`bluesurf ticket <CODE> done`) / PR handoff as complete.
 - Do not suggest pushing.
 - If PASS with warnings, say: “Parent may use harness to waive warnings or fix before Phase 4.”

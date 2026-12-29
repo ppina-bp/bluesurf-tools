@@ -14,7 +14,7 @@ The CLI already owns session replay (Playwright), merged config, vault exports, 
 
 - Ship a **query-only** MCP as part of `@bluepeople/bluesurf`, started via **`bluesurf mcp`** (stdio transport).
 - Reuse **`loadRuntimeContext`** and **`createSessionClient`** — same session dir and HTTP client as CLI commands.
-- **v0 tool set: 10 tools** (see [mcp-spec.md](../mcp-spec.md)). No mutations, no `login`, no workstore writes (`ticket`, `sprint`, `ticket-done`), no attachment **download** (metadata only).
+- **v0 tool set: 10 tools** (see [mcp-spec.md](../mcp-spec.md)). No mutations, no `login`, no workstore writes (`ticket`, `sprint`, `ticket <CODE> done`), no attachment **download** (metadata only).
 - **Blue Surf skills stay CLI-first in v0** — no skill changes required for MCP; MCP is for ad-hoc queries and optional agent paths.
 - **Official bundled MCP is canonical** — docs and setup treat other Surf MCPs as unsupported; setup **replaces** Cursor/Codex/Claude entries named `bluesurf` or `user-bluesurf` with the official server.
 - **`bluesurf setup`** (when a harness is enabled) **and** **`bluesurf upgrade`** register or refresh MCP server config for **Cursor, Codex, and Claude Code**.

@@ -40,7 +40,7 @@ bluesurf setup --all
 bluesurf setup --cursor --claude
 ```
 
-In a terminal, setup asks for anything you did not pass as a flag: harnesses, workstore kind, ticket and sprint folder names, whether ticket-done deletes the folder, whether to download attachments, and what to do after a pull. **Project code is not part of setup** — set `project_code` per implementation repo with `bluesurf repo init`. A flag or an existing `OBSIDIAN_VAULT` / `BLUESURF_WORKSTORE_ROOT` / `BLUESURF_WORKSTORE_KIND` in the process environment skips that question. Esc cancels before anything is written.
+In a terminal, setup asks for anything you did not pass as a flag: harnesses, workstore kind, ticket and sprint folder names, whether **`bluesurf ticket <CODE> done`** deletes the folder (`ticket.done.delete_folder`), whether to download attachments, and what to do after a pull. **Project code is not part of setup** — set `project_code` per implementation repo with `bluesurf repo init`. A flag or an existing `OBSIDIAN_VAULT` / `BLUESURF_WORKSTORE_ROOT` / `BLUESURF_WORKSTORE_KIND` in the process environment skips that question. Esc cancels before anything is written.
 
 **Workstore:**
 

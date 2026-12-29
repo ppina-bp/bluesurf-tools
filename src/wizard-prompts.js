@@ -89,7 +89,7 @@ function askSetup(key, answers) {
   }
   if (key === "deleteFolder") {
     return p.confirm({
-      message: "Delete the ticket folder when ticket-done runs?",
+      message: "Delete the ticket folder when `bluesurf ticket <CODE> done` runs?",
       initialValue: answers.deleteFolder !== false,
     });
   }
