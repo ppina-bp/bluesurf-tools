@@ -1,24 +1,32 @@
+import {
+  diagnoseReason,
+  diagnoseTypesFromConfig,
+  isBugsDetected,
+  isDiagnoseWorkItem,
+  workItemTagNames,
+} from "./ticket-diagnose.js";
+
 export const PULL_SCHEMA_VERSION = 1;
 
-export function workItemTagNames(item) {
-  return (item?.tags ?? []).map((tag) => tag.tagName).filter(Boolean);
-}
-
-export function isBugsDetected(item, bugsDetectedTag) {
-  return workItemTagNames(item).includes(bugsDetectedTag);
-}
+export { isBugsDetected, isDiagnoseWorkItem, workItemTagNames };
 
 /** Warnings emitted on successful pull (re-pull preserves validation/ and plan.md). */
-export function collectPullWarnings({ hadValidationDir = false, hadPlanFile = false } = {}) {
+export function collectPullWarnings({
+  hadValidationDir = false,
+  hadPlanFile = false,
+  hadDiagnoseContextFile = false,
+  hadInvestigationFile = false,
+} = {}) {
   const warnings = [];
   if (hadValidationDir) warnings.push("validation_dir_present");
   if (hadPlanFile) warnings.push("plan_stale");
+  if (hadDiagnoseContextFile || hadInvestigationFile) warnings.push("investigation_stale");
   return warnings;
 }
 
-/** Agent routing after Phase 1 pull (bugs tag wins over ticket.after_pull). */
-export function computeNextStep({ item, bugsDetectedTag, afterPull }) {
-  if (isBugsDetected(item, bugsDetectedTag)) return "diagnose";
+/** Agent routing after Phase 1 pull (diagnose lane wins over ticket.after_pull). */
+export function computeNextStep({ item, bugsDetectedTag, afterPull, diagnoseTypes }) {
+  if (isDiagnoseWorkItem(item, { bugsDetectedTag, diagnoseTypes })) return "ask_diagnose";
   if (afterPull === "grill") return "grill";
   if (afterPull === "implement") return "implement";
   return "ask_user";
@@ -37,7 +45,10 @@ export function buildPullManifest({
 }) {
   const bugsDetectedTag = config.ticket?.bugs_detected_tag ?? "Bugs Detected";
   const afterPull = config.ticket?.after_pull ?? "ask";
+  const diagnoseTypes = diagnoseTypesFromConfig(config);
   const bugsDetected = isBugsDetected(item, bugsDetectedTag);
+  const diagnoseLane = isDiagnoseWorkItem(item, { bugsDetectedTag, diagnoseTypes });
+  const reason = diagnoseReason(item, { bugsDetectedTag, diagnoseTypes });
   return {
     schema_version: PULL_SCHEMA_VERSION,
     ok: true,
@@ -51,11 +62,15 @@ export function buildPullManifest({
     manifest_path: manifestPath,
     attachments: attachmentEntries,
     tags: workItemTagNames(item),
+    work_item_type: item.typeDisplayName ?? "",
     bugs_detected: bugsDetected,
-    next_step: computeNextStep({ item, bugsDetectedTag, afterPull }),
+    diagnose_lane: diagnoseLane,
+    diagnose_reason: reason,
+    next_step: computeNextStep({ item, bugsDetectedTag, afterPull, diagnoseTypes }),
     ticket: {
       after_pull: afterPull,
       bugs_detected_tag: bugsDetectedTag,
+      diagnose_types: diagnoseTypes,
       description: config.ticket?.description ?? "html",
     },
     warnings,

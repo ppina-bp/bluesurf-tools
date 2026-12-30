@@ -1,5 +1,12 @@
 import path from "node:path";
 import { buildTicketOnlyPathsReport, resolveImplementationRepo } from "./workstore-paths.js";
+import {
+  diagnoseLaneImplementRequirements,
+  diagnoseLaneNextAction,
+  isDiagnoseLanePullManifest,
+  readDiagnoseOutcome,
+  readPullManifestJson,
+} from "./diagnose-lane-check.js";
 import { runPrGates } from "./pr-gates.js";
 import {
   runDeliverGitChecks,
@@ -13,6 +20,9 @@ export async function checkTicketArtifacts(ctx, code) {
     detail: paths.detail_exists,
     pull: paths.pull_exists,
     plan: paths.plan_exists,
+    diagnose_context: paths.diagnose_context_exists,
+    investigation: paths.investigation_exists,
+    diagnose_outcome: paths.diagnose_outcome_exists,
     implementation_log: paths.implementation_log_exists,
     validation: paths.validation_exists,
     latest_run: Boolean(paths.latest_validation_run),
@@ -37,6 +47,16 @@ export async function runStageCheckImplement({
   const { artifacts, blockers, paths } = await checkTicketArtifacts(ctx, code);
   const issues = [...blockers];
   if (!artifacts.plan) issues.push("missing plan.md");
+  const pullManifest = await readPullManifestJson(paths.pull_path);
+  const diagnoseLane = isDiagnoseLanePullManifest(pullManifest);
+  const outcome = await readDiagnoseOutcome(paths.diagnose_outcome_path);
+  const diagnoseReq = diagnoseLaneImplementRequirements({
+    diagnoseLane,
+    outcome,
+    hasContext: artifacts.diagnose_context,
+    hasInvestigation: artifacts.investigation,
+  });
+  issues.push(...diagnoseReq.issues);
   const repoRoot = resolveImplementationRepo(ctx) ?? cwd;
   let gates = null;
   if (repoRoot) {
@@ -57,6 +77,7 @@ export async function runStageCheckImplement({
     artifacts,
     gates,
     pr_gates: { baseRef, mode, skipVerify },
+    diagnose_lane: diagnoseLane,
   };
 }
 
@@ -155,14 +176,25 @@ export async function runTicketStageCheck({ ctx, code, stage, cwd, baseRef, mode
 }
 
 export async function runTicketStatus({ ctx, code, cwd }) {
-  const { artifacts, blockers } = await checkTicketArtifacts(ctx, code);
+  const { artifacts, blockers, paths } = await checkTicketArtifacts(ctx, code);
+  const pullManifest = await readPullManifestJson(paths.pull_path);
+  const diagnoseLane = isDiagnoseLanePullManifest(pullManifest);
+  const outcome = await readDiagnoseOutcome(paths.diagnose_outcome_path);
   const stages = {};
   for (const name of ["implement", "acceptance", "deliver"]) {
     stages[name] = await runTicketStageCheck({ ctx, code, stage: name, cwd });
   }
   const firstFail = ["implement", "acceptance", "deliver"].find((s) => !stages[s].ok);
   let next_action = "pull";
-  if (artifacts.detail && artifacts.pull && !artifacts.plan) next_action = "plan";
+  const diagnoseNext = diagnoseLaneNextAction({
+    diagnoseLane,
+    outcome,
+    hasContext: artifacts.diagnose_context,
+    hasInvestigation: artifacts.investigation,
+    hasPlan: artifacts.plan,
+  });
+  if (diagnoseNext) next_action = diagnoseNext;
+  else if (artifacts.detail && artifacts.pull && !artifacts.plan) next_action = "plan";
   else if (artifacts.plan && firstFail === "implement") next_action = "implement";
   else if (firstFail === "acceptance") next_action = "acceptance";
   else if (firstFail === "deliver") next_action = "deliver";
@@ -185,5 +217,7 @@ export async function runTicketStatus({ ctx, code, cwd }) {
       ]),
     ),
     next_action,
+    diagnose_lane: diagnoseLane,
+    pull_warnings: pullManifest?.warnings ?? [],
   };
 }

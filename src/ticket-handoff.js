@@ -1,5 +1,9 @@
 const HARNESS = {
   pull: "bluesurf-ticket (pull only — then stop)",
+  ask_diagnose:
+    "bluesurf-ticket — harness: start diagnose lane? write diagnose-outcome.json; then diagnose or grill/implement",
+  diagnose:
+    "bluesurf-ticket — diagnose-context + diagnosing-bugs + investigation.md; then harness grill vs implement",
   plan: "grill-with-docs or plan in workstore per bluesurf guide plan",
   implement: "implement + tdd; then code-review",
   acceptance: "functional-test (same turn after implement on ticket workflow)",
@@ -9,6 +13,8 @@ const HARNESS = {
 
 const CLI = {
   pull: "bluesurf ticket <CODE> pull",
+  ask_diagnose: "bluesurf ticket <CODE> status --json; write diagnose-outcome.json after harness",
+  diagnose: "bluesurf guide diagnose-context | investigation; ticket <CODE> paths --json",
   plan: "bluesurf ticket <CODE> read detail; write plan.md",
   implement: "bluesurf ticket <CODE> check implement",
   acceptance: "bluesurf ticket <CODE> check acceptance",

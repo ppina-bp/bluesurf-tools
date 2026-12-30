@@ -17,6 +17,11 @@ describe("collectPullWarnings", () => {
       "plan_stale",
     ]);
   });
+
+  it("includes investigation_stale when diagnose artifacts exist on re-pull", () => {
+    assert.deepEqual(collectPullWarnings({ hadInvestigationFile: true }), ["investigation_stale"]);
+    assert.deepEqual(collectPullWarnings({ hadDiagnoseContextFile: true }), ["investigation_stale"]);
+  });
 });
 
 describe("pull manifest", () => {
@@ -30,12 +35,25 @@ describe("pull manifest", () => {
   it("routes bugs detected to diagnose even when after_pull is implement", () => {
     assert.equal(
       computeNextStep({ item, bugsDetectedTag: "Bugs Detected", afterPull: "implement" }),
-      "diagnose",
+      "ask_diagnose",
     );
   });
 
-  it("routes after_pull when bugs tag is absent", () => {
-    const clean = { ...item, tags: [] };
+  it("routes Bug and Issue types to diagnose when tags are absent", () => {
+    const bug = { ...item, tags: [], typeDisplayName: "Bug" };
+    const issue = { ...item, tags: [], typeDisplayName: "Issue" };
+    assert.equal(
+      computeNextStep({ item: bug, bugsDetectedTag: "Bugs Detected", afterPull: "ask" }),
+      "ask_diagnose",
+    );
+    assert.equal(
+      computeNextStep({ item: issue, bugsDetectedTag: "Bugs Detected", afterPull: "grill" }),
+      "ask_diagnose",
+    );
+  });
+
+  it("routes after_pull when not on diagnose lane", () => {
+    const clean = { ...item, tags: [], typeDisplayName: "User Story" };
     assert.equal(computeNextStep({ item: clean, bugsDetectedTag: "Bugs Detected", afterPull: "grill" }), "grill");
     assert.equal(
       computeNextStep({ item: clean, bugsDetectedTag: "Bugs Detected", afterPull: "implement" }),
@@ -56,7 +74,9 @@ describe("pull manifest", () => {
       warnings: ["validation_dir_present"],
     });
     assert.equal(manifest.schema_version, 1);
-    assert.equal(manifest.next_step, "diagnose");
+    assert.equal(manifest.next_step, "ask_diagnose");
+    assert.equal(manifest.diagnose_lane, true);
+    assert.equal(manifest.diagnose_reason, "bugs_detected_tag");
     assert.equal(manifest.warnings[0], "validation_dir_present");
     assert.equal(manifest.plan_stale, false);
     assert.equal(manifest.work_item_id, "uuid-1");

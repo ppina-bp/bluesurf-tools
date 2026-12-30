@@ -33,6 +33,9 @@ export function buildTicketPathsBundle({ ctx, code }) {
     pull_path: vault.pullManifestPath(code),
     plan_path: vault.planPath(code),
     implementation_log_path: vault.implementationLogPath(code),
+    diagnose_context_path: vault.diagnoseContextPath(code),
+    investigation_path: vault.investigationPath(code),
+    diagnose_outcome_path: vault.diagnoseOutcomePath(code),
     validation_dir: vault.validationDir(code),
   };
 }
@@ -63,13 +66,28 @@ export async function buildWorkstorePathsReport({ ctx, code }) {
   const pullPath = vault.pullManifestPath(code);
   const planPath = vault.planPath(code);
   const implementationLogPath = vault.implementationLogPath(code);
+  const diagnoseContextPath = vault.diagnoseContextPath(code);
+  const investigationPath = vault.investigationPath(code);
+  const diagnoseOutcomePath = vault.diagnoseOutcomePath(code);
   const validationDir = vault.validationDir(code);
 
-  const [detailExists, pullExists, planExists, logExists, validationExists] = await Promise.all([
+  const [
+    detailExists,
+    pullExists,
+    planExists,
+    logExists,
+    diagnoseContextExists,
+    investigationExists,
+    diagnoseOutcomeExists,
+    validationExists,
+  ] = await Promise.all([
     pathExists(detailPath),
     pathExists(pullPath),
     pathExists(planPath),
     pathExists(implementationLogPath),
+    pathExists(diagnoseContextPath),
+    pathExists(investigationPath),
+    pathExists(diagnoseOutcomePath),
     pathExists(validationDir),
   ]);
 
@@ -84,6 +102,12 @@ export async function buildWorkstorePathsReport({ ctx, code }) {
     plan_exists: planExists,
     implementation_log_path: implementationLogPath,
     implementation_log_exists: logExists,
+    diagnose_context_path: diagnoseContextPath,
+    diagnose_context_exists: diagnoseContextExists,
+    investigation_path: investigationPath,
+    investigation_exists: investigationExists,
+    diagnose_outcome_path: diagnoseOutcomePath,
+    diagnose_outcome_exists: diagnoseOutcomeExists,
     validation_dir: validationDir,
     validation_exists: validationExists,
   };
@@ -114,6 +138,9 @@ export async function buildTicketOnlyPathsReport({ ctx, code }) {
     pull_path: vault.pullManifestPath(code),
     plan_path: vault.planPath(code),
     implementation_log_path: vault.implementationLogPath(code),
+    diagnose_context_path: vault.diagnoseContextPath(code),
+    investigation_path: vault.investigationPath(code),
+    diagnose_outcome_path: vault.diagnoseOutcomePath(code),
     validation_dir: validationDir,
   };
   if (validationRunDir) {
@@ -127,6 +154,9 @@ export async function buildTicketOnlyPathsReport({ ctx, code }) {
   const pull_exists = await pathExists(paths.pull_path);
   const plan_exists = await pathExists(paths.plan_path);
   const implementation_log_exists = await pathExists(paths.implementation_log_path);
+  const diagnose_context_exists = await pathExists(paths.diagnose_context_path);
+  const investigation_exists = await pathExists(paths.investigation_path);
+  const diagnose_outcome_exists = await pathExists(paths.diagnose_outcome_path);
   const validation_exists = await pathExists(paths.validation_dir);
   let report_exists = false;
   let surf_comment_draft_exists = false;
@@ -147,6 +177,9 @@ export async function buildTicketOnlyPathsReport({ ctx, code }) {
     pull_exists,
     plan_exists,
     implementation_log_exists,
+    diagnose_context_exists,
+    investigation_exists,
+    diagnose_outcome_exists,
     validation_exists,
     report_exists,
     surf_comment_draft_exists,

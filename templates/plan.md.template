@@ -72,7 +72,7 @@ None
 
 ## Repro
 
-<!-- Required when pull.json next_step was diagnose (Bugs Detected). -->
+<!-- Required when diagnose lane accepted (diagnose-outcome.json declined: false). Source: investigation.md. -->
 <!-- One tight, agent-runnable command; must match Functional check #1. -->
 
 ## UI surface

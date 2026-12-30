@@ -2,7 +2,7 @@
 
 Phase 2 turns pulled Surf material into a **durable contract** before any product implementation. Phase 1 ends with `detail.md` and `pull.json`; Phase 3 (**implement** / **tdd**) starts only when Phase 2 exit criteria are met.
 
-**Ground truth skills:** **bluesurf-ticket** (Plan, Work ticket), **grilling** (content only), **diagnosing-bugs** (Bugs Detected), **functional-test** (consumes Functional checks).
+**Ground truth skills:** **bluesurf-ticket** (Plan, Work ticket), **grilling** (content only), **diagnosing-bugs** (diagnose lane), **functional-test** (consumes Functional checks).
 
 ## Prerequisites
 
@@ -22,6 +22,9 @@ Re-check the same sections immediately before Phase 3; the hard block still appl
 | Path | Writer | Purpose |
 | --- | --- | --- |
 | `{workstore}/Tickets/{CODE}/plan.md` | Agent | Confirmed plan for implement + functional-test |
+| `{workstore}/Tickets/{CODE}/diagnose-outcome.json` | Agent | Harness step 1 — lane accepted or declined |
+| `{workstore}/Tickets/{CODE}/diagnose-context.md` | Agent | Diagnose lane — env + repro prerequisites |
+| `{workstore}/Tickets/{CODE}/investigation.md` | Agent | Diagnose lane — post-diagnose findings |
 | `detail.md` | CLI (`bluesurf ticket`) | Surf source; do not append plan here |
 
 Chat should summarize and point at `plan.md`; do not rely on chat history as the only spec.
@@ -30,12 +33,18 @@ Chat should summarize and point at `plan.md`; do not rely on chat history as the
 
 | `next_step` | Phase 2 path |
 | --- | --- |
-| `diagnose` | **Bugs Detected** — `## Comments` in `detail.md` is regression scope; follow **diagnosing-bugs**, then write `plan.md`. No grill vs implement question. |
+| `ask_diagnose` | Unified **bug lane** — [`phase-2-diagnose.md`](phase-2-diagnose.md) / `bluesurf guide phase-2-diagnose`. |
 | `grill` | Run **grilling** (see harness delivery below). |
 | `implement` | Skip grill choice; still complete full `plan.md` and sign-off. |
 | `ask_user` | Harness **AskQuestion**: grill vs implement (recommended: grill). |
 
-After Phase 1, do **not** edit the implementation repo for product fixes until Phase 2 exit (see Bugs Detected exception below).
+`pull.json` sets `diagnose_lane: true` when the item has the **Bugs Detected** tag (`diagnose_reason: bugs_detected_tag`) or its Surf type is in `ticket.diagnose_types` (default **Bug**, **Issue**; `diagnose_reason: work_item_type`). Routing wins over `ticket.after_pull`.
+
+After Phase 1, do **not** edit the implementation repo for product fixes until Phase 2 exit (see diagnose-lane exception below).
+
+## Diagnose lane
+
+When `pull.json` has `diagnose_lane: true`, complete **[phase-2-diagnose.md](phase-2-diagnose.md)** before `plan.md`. Index: **[diagnose-lane-map.md](diagnose-lane-map.md)**. **Bugs Detected** does not bypass diagnose or post-diagnose grill vs implement.
 
 ## `plan.md` required sections
 
@@ -55,17 +64,17 @@ Use the template headings. When a section does not apply, write **`None`** (Depe
 | Env deps | Always (`None` if empty) — services, CI-only Verify, attestation rules |
 | Dependencies | Always (`None` if empty) |
 | Security / migrations | Always — checklist; harness confirm if any box checked |
-| Repro | When `next_step` was `diagnose` |
+| Repro | When diagnose lane was accepted (`diagnose-outcome.json` with `declined: false`) |
 | Functional checks | Always — numbered, observable pass/fail |
 | Verify | Always — full table from implementation repo **AGENTS.md** |
 | Review baseline | Always — **PR target branch** and **Feature branch** name (e.g. `feat/{CODE}-slug`; branch is created at Phase 3 start, not during Phase 2) |
 | Preflight | Always — Phase 2 gates checklist |
 
-### Traceability (Bugs Detected)
+### Traceability (diagnose lane)
 
-Every row in `## Comments` must appear in the Traceability table with a Functional check # or an explicit **out of scope** note.
+Map every material row from **## Description**, **## Comments**, and **investigation.md** to a Functional check # or an explicit **out of scope** note. **Bugs Detected** regressions still require each `## Comments` row covered.
 
-### Repro vs Functional check #1 (`diagnose` path)
+### Repro vs Functional check #1 (diagnose lane accepted)
 
 - **Repro** holds the single tight, agent-runnable command from diagnosing-bugs Phase 1.
 - **Functional check #1** must exercise the **same scenario** (acceptance wording, not only debug phrasing).
@@ -114,7 +123,7 @@ The **grilling** skill text may show in-chat numbered rounds. For Surf tickets, 
 
 ## Sign-off (harness — no grill confirm)
 
-Use when **`next_step` is `diagnose` or `implement`**, or the user chose **implement** after `ask_user`:
+Use when the user chose **implement** after post-diagnose (or after declining diagnose), **`next_step` is `implement`**, or the user chose implement after `ask_user`:
 
 1. Write `plan.md`.
 2. Harness **AskQuestion**: “Plan ready for implement?” — **Yes** / **Revise** (block Phase 3 until Yes).
@@ -126,7 +135,7 @@ If Security / migrations has any box checked, harness-confirm with the human bef
 
 Same bar as **Phase 2 start** above. Before starting **implement**, confirm again that **Verify**, **Functional testing**, **Flaky tests**, and **Ticket done** have no `FILL` cells. If anything regressed, stop and ask the human to fill from `bluesurf-tools/templates/AGENTS.md.template` (or **wizard** for auth capture). Do not start Phase 3.
 
-## Bugs Detected — repo edits before `plan.md`
+## Diagnose lane — repo edits before `plan.md`
 
 - Allowed: **temporary** diagnosing-bugs work — tagged `[DEBUG-…]` logs, throwaway harness files, instrumentation.
 - Not allowed: product fix, regression test commit, or feature work until `plan.md` exists and sign-off rules above are satisfied.
@@ -157,7 +166,9 @@ All must be true:
 - [ ] Functional checks are numbered, tagged (`[smoke]` / `[browser]` / `[HITL]`, optional `[negative]`), and observable
 - [ ] Traceability complete: bidirectional **R#** ↔ check #; Bugs: every comment row
 - [ ] **UI surface** filled; if `api_consumes_ui` is yes, every touched API has a `[browser]` check
-- [ ] Sign-off per path (grill: shared understanding in chat; diagnose / implement-skipped: harness **Yes**)
+- [ ] Diagnose lane: `diagnose-outcome.json`; if not declined, `diagnose-context.md` + `investigation.md`; post-diagnose grill/implement recorded
+- [ ] `bluesurf ticket <CODE> check implement` passes (includes diagnose artifacts when required)
+- [ ] Sign-off per path (grill: shared understanding in chat; implement-skipped grill: harness **Yes**)
 - [ ] AGENTS.md preflight: no `FILL` blockers
 - [ ] If `pull.json` has `plan_stale`, plan revised after re-pull
 - [ ] **Read-back in chat** — three bullets (scope, approach, how you will verify) plus the absolute path to `plan.md`
@@ -170,7 +181,7 @@ Then proceed to Phase 3: [`phase-3-implement.md`](phase-3-implement.md) (**blues
 - Start product implementation in the implementation repo before Phase 2 exit
 - Skip **Functional checks** or vague checks with no signal
 - Use plain-chat grill/implement polls when the harness question tool exists
-- Recommend grill when `next_step` is `diagnose`
+- Skip `ask_diagnose` harness, `diagnose-outcome.json`, or post-diagnose grill/implement on diagnose-lane tickets
 - Ignore `plan_stale` and implement against an old plan
 
 See **bluesurf-ticket** skill and [`../design.md`](../design.md).

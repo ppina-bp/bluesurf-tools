@@ -26,6 +26,7 @@ export function defaultConfig() {
     },
     ticket: {
       bugs_detected_tag: "Bugs Detected",
+      diagnose_types: ["Bug", "Issue"],
       after_pull: "ask",
       commit_subject_prefix: true,
       description: "html",

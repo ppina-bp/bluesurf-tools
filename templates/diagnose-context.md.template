@@ -1,0 +1,44 @@
+# Diagnose context — {{CODE}}
+
+<!-- Agent-written before live reproduction. Template: bluesurf guide diagnose-context -->
+
+## Ticket source
+
+| Field | Value |
+| --- | --- |
+| Surf code | {{CODE}} |
+| Type | <!-- from detail.md --> |
+| Diagnose reason | <!-- pull.json diagnose_reason: bugs_detected_tag \| work_item_type --> |
+
+Primary symptom material: **## Description** in `detail.md`; regression thread in **## Comments** when present.
+
+## Reproduction decision
+
+| Question | Answer |
+| --- | --- |
+| Can reproduction be attempted now? | <!-- yes-local \| yes-hitl \| no --> |
+| If no, why? | <!-- env down, prod-only, no data — or None --> |
+
+## Environment (recollected)
+
+| Item | Value |
+| --- | --- |
+| Base URL | <!-- e.g. http://localhost:3000 or staging URL --> |
+| Implementation repo | <!-- absolute path; branch if known --> |
+| Services / stack | <!-- e.g. docker compose up, API + web --> |
+| Test accounts / roles | <!-- names only; secrets via env / request_secret — not values here --> |
+| Data prerequisites | <!-- seed IDs, feature flags, time window --> |
+| Surf / ticket attachments used | <!-- paths under attachments/ --> |
+
+## Repro steps (from ticket)
+
+<!-- Copy or paraphrase numbered steps from detail.md. Call out gaps the human filled in the harness. -->
+
+1. 
+
+## Expected vs actual (from ticket)
+
+| | |
+| --- | --- |
+| **Expected** | <!-- correct output / behavior per ticket --> |
+| **Actual (reported)** | <!-- what reporter saw --> |

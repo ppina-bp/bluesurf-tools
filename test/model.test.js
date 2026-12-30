@@ -430,7 +430,22 @@ describe("toTicketNote", () => {
     assert.match(note, /## Comments\n\n\*\*Ada Lovelace\*\*\n\n<p>Saving a tract clears the legal location\.<\/p>/);
   });
 
-  it("leaves comments off the note when the ticket is not tagged Bugs Detected", () => {
+  it("includes comments on Bug type for the diagnose lane", () => {
+    const item = {
+      ...flattenKanbanWorkItems(kanban)[1],
+      typeDisplayName: "Bug",
+      comments: [
+        {
+          comment: "<p>Intermittent 500 on save.</p>",
+          createdByFullName: "Ada Lovelace",
+          deleted: false,
+        },
+      ],
+    };
+    assert.match(toTicketNote(item), /## Comments\n\n\*\*Ada Lovelace\*\*/);
+  });
+
+  it("leaves comments off User Story tickets without Bugs Detected", () => {
     const item = {
       ...flattenKanbanWorkItems(kanban)[1],
       comments: [

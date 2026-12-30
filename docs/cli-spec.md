@@ -203,8 +203,9 @@ Types and defaults. Keys omitted in `project.toml` inherit from global.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `ticket.bugs_detected_tag` | string | `Bugs Detected` | Skip grill; implement from comments |
-| `ticket.after_pull` | enum | `ask` | `ask` \| `grill` \| `implement` when not bugs-detected |
+| `ticket.bugs_detected_tag` | string | `Bugs Detected` | Part of diagnose lane; includes `## Comments` on pull |
+| `ticket.diagnose_types` | string[] | `["Bug","Issue"]` | Surf types that route to `next_step: ask_diagnose` |
+| `ticket.after_pull` | enum | `ask` | `ask` \| `grill` \| `implement` when not on diagnose lane |
 | `ticket.commit_subject_prefix` | bool | `true` | When true, `bluesurf pr-gates` / `ticket check implement` require `(CODE)` on branch commit subjects |
 | `ticket.description` | enum | `html` | `html` \| `strip_html` \| `markdown` in `detail.md` |
 | `ticket.comment.on_handoff` | enum | `ask` | Phase 5 deliver: `ask` \| `publish` \| `skip` Surf acceptance comment |
@@ -251,6 +252,7 @@ matt_pocock = true
 
 [ticket]
 bugs_detected_tag = "Bugs Detected"
+diagnose_types = ["Bug", "Issue"]
 after_pull = "ask"
 commit_subject_prefix = true
 description = "html"

@@ -49,6 +49,18 @@ export function createVault({
     return path.join(ticketDir(code), "implementation-log.md");
   }
 
+  function diagnoseContextPath(code) {
+    return path.join(ticketDir(code), "diagnose-context.md");
+  }
+
+  function investigationPath(code) {
+    return path.join(ticketDir(code), "investigation.md");
+  }
+
+  function diagnoseOutcomePath(code) {
+    return path.join(ticketDir(code), "diagnose-outcome.json");
+  }
+
   return {
     ticketsDir,
     ticketDir,
@@ -73,9 +85,30 @@ export function createVault({
     pullManifestPath,
     planPath,
     implementationLogPath,
+    diagnoseContextPath,
+    investigationPath,
+    diagnoseOutcomePath,
     async hasPlanFile(code) {
       try {
         await access(planPath(code));
+        return true;
+      } catch (error) {
+        if (error.code === "ENOENT") return false;
+        throw error;
+      }
+    },
+    async hasDiagnoseContextFile(code) {
+      try {
+        await access(diagnoseContextPath(code));
+        return true;
+      } catch (error) {
+        if (error.code === "ENOENT") return false;
+        throw error;
+      }
+    },
+    async hasInvestigationFile(code) {
+      try {
+        await access(investigationPath(code));
         return true;
       } catch (error) {
         if (error.code === "ENOENT") return false;

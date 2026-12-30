@@ -38,8 +38,12 @@ Written **last**, after `detail.md` and attachments, so attachment paths are fin
 | `note_path` | Absolute path to `detail.md` |
 | `manifest_path` | Absolute path to this file |
 | `paths` | `implementation_repo`, `workstore_root`, `ticket_dir`, … |
-| `next_step` | `diagnose` \| `grill` \| `implement` \| `ask_user` |
-| `warnings` | e.g. `validation_dir_present`, `plan_stale` |
+| `next_step` | `ask_diagnose` \| `grill` \| `implement` \| `ask_user` |
+| `work_item_type` | Surf `typeDisplayName` (e.g. Bug, Issue, User Story) |
+| `diagnose_lane` | `true` when Phase 2 uses the unified bug path |
+| `diagnose_reason` | `bugs_detected_tag` \| `work_item_type` \| omitted when false |
+| `ticket.diagnose_types` | Types routed to `ask_diagnose` (default Bug, Issue) |
+| `warnings` | e.g. `validation_dir_present`, `plan_stale`, `investigation_stale` |
 
 ## Stop and route
 

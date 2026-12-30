@@ -10,6 +10,7 @@ import {
   collectPullWarnings,
   emitPullJson,
 } from "../pull-manifest.js";
+import { diagnoseTypesFromConfig } from "../ticket-diagnose.js";
 import { buildTicketPathsBundle } from "../workstore-paths.js";
 
 const VALIDATION_WARNING =
@@ -17,6 +18,9 @@ const VALIDATION_WARNING =
 
 const PLAN_STALE_WARNING =
   "plan.md already exists under this ticket; re-pull updated detail.md — revise plan.md and re-confirm before implement (plan_stale).";
+
+const INVESTIGATION_STALE_WARNING =
+  "diagnose-context.md or investigation.md already exists; re-pull refreshed detail.md — revise diagnose artifacts before implement (investigation_stale).";
 
 export async function ticketPullCommand(argv) {
   const { options, positional } = parseCommonArgs(argv);
@@ -67,9 +71,13 @@ export async function ticketPullCommand(argv) {
   try {
     const hadValidation = await ctx.vault.hasValidationDir(code);
     const hadPlan = await ctx.vault.hasPlanFile(code);
+    const hadDiagnoseContext = await ctx.vault.hasDiagnoseContextFile(code);
+    const hadInvestigation = await ctx.vault.hasInvestigationFile(code);
     const warnings = collectPullWarnings({
       hadValidationDir: hadValidation,
       hadPlanFile: hadPlan,
+      hadDiagnoseContextFile: hadDiagnoseContext,
+      hadInvestigationFile: hadInvestigation,
     });
 
     const result = await exportTicket({
@@ -79,6 +87,7 @@ export async function ticketPullCommand(argv) {
       downloadAttachments: ctx.config.pull?.download_attachments !== false,
       descriptionFormat: ctx.config.ticket?.description ?? "html",
       bugsDetectedTag: ctx.config.ticket?.bugs_detected_tag ?? "Bugs Detected",
+      diagnoseTypes: diagnoseTypesFromConfig(ctx.config),
     });
 
     const manifestPath = ctx.vault.pullManifestPath(code);
@@ -97,6 +106,7 @@ export async function ticketPullCommand(argv) {
 
     if (hadValidation) console.error(`Warning: ${VALIDATION_WARNING}`);
     if (hadPlan) console.error(`Warning: ${PLAN_STALE_WARNING}`);
+    if (warnings.includes("investigation_stale")) console.error(`Warning: ${INVESTIGATION_STALE_WARNING}`);
 
     if (options.json) {
       emitPullJson(manifest);

@@ -1,0 +1,38 @@
+# Investigation — {{CODE}}
+
+<!-- After diagnose (diagnosing-bugs). Template: bluesurf guide investigation -->
+
+## Summary
+
+<!-- 2–4 sentences: what you observed when reproducing (or that repro was skipped) and the likely failure layer. -->
+
+## Reproduction outcome
+
+| | |
+| --- | --- |
+| Attempted | <!-- yes \| no (see diagnose-context.md) --> |
+| Matches ticket symptom | <!-- yes \| partial \| no — explain mismatches --> |
+| Tight loop command | <!-- one agent-runnable command from diagnosing-bugs Phase 1; or None if skipped --> |
+
+## Observed behavior
+
+<!-- What actually happens in the environment documented in diagnose-context.md. Redact secrets. -->
+
+## Evidence
+
+<!-- Pointers: log lines, network status/body snippets, screenshot paths under validation/run-000-investigation/ if used. -->
+
+## Likely cause
+
+<!-- Hypothesis with file/module/API pointers — evidence-backed, not guess-only. -->
+
+## Scope for plan.md
+
+| Req (draft) | Notes |
+| --- | --- |
+| R1 | <!-- fix reported symptom --> |
+| <!-- R2+ --> | <!-- regressions / edges found during investigation --> |
+
+## Grill vs implement hint
+
+<!-- One line for the harness: recommend grill when expected behavior or acceptance is still ambiguous; recommend implement when fix path is clear. -->

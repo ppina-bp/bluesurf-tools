@@ -1,4 +1,5 @@
 import { formatDescription } from "./description-format.js";
+import { DEFAULT_DIAGNOSE_TYPES, shouldIncludeDiagnoseComments } from "./ticket-diagnose.js";
 
 export function parseTicketKey(code) {
   const match = /^([A-Z]+)-\d+$/.exec(code);
@@ -290,7 +291,11 @@ function commentBlocks(comments) {
 
 export function toTicketNote(
   item,
-  { descriptionFormat = "html", bugsDetectedTag = "Bugs Detected" } = {},
+  {
+    descriptionFormat = "html",
+    bugsDetectedTag = "Bugs Detected",
+    diagnoseTypes = DEFAULT_DIAGNOSE_TYPES,
+  } = {},
 ) {
   const tags = (item.tags ?? []).map((tag) => tag.tagName).filter(Boolean);
   const attachments = (item.files ?? []).map((file) => file.name).filter(Boolean);
@@ -312,8 +317,9 @@ export function toTicketNote(
     body,
     "",
   ];
-  if (tags.includes(bugsDetectedTag)) {
-    lines.push("## Comments", "", commentBlocks(item.comments).join("\n\n"), "");
+  if (shouldIncludeDiagnoseComments(item, { bugsDetectedTag, diagnoseTypes })) {
+    const comments = commentBlocks(item.comments);
+    lines.push("## Comments", "", comments.length ? comments.join("\n\n") : "_No comments on ticket._", "");
   }
   return lines.join("\n");
 }

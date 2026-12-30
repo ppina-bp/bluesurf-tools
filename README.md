@@ -39,7 +39,7 @@ Legacy dev clone: repo `.env` and `.surf-cookies.json` still work until you rely
 
 ## `/bluesurf-ticket`
 
-Pull one Surf work item into the workstore, then stop. **Bugs Detected** → implement from comments; otherwise grill vs implement.
+Pull one Surf work item into the workstore, then stop. **Bug / Issue** and **Bugs Detected** → `ask_diagnose` lane (harness → investigation → grill/implement); otherwise grill vs implement. See `bluesurf guide diagnose-lane-map`.
 
 **Say:** `/bluesurf-ticket PRY-XXX`, or “pull PRY-XXX”.
 
@@ -48,7 +48,7 @@ Pull one Surf work item into the workstore, then stop. **Bugs Detected** → imp
 1. Reuses the saved session (headless Chromium).
 2. Writes `Tickets/PRY-XXX/detail.md` (metadata, description per config, attachments when enabled).
 3. Downloads files into `Tickets/PRY-XXX/attachments/` when `pull.download_attachments` is true.
-4. Stops; routing per tags and config (`ticket.after_pull`, `ticket.bugs_detected_tag`).
+4. Stops; routing per `diagnose_lane` (tag + `ticket.diagnose_types`) and `ticket.after_pull`.
 
 **Work ticket:** Phase 2 plan → Phase 3 implement (slice commits + Verify + review) → Phase 4 **functional-test** (`validation/`) → Phase 5 **deliver** (same turn; PR on remote) → **`bluesurf ticket <CODE> done`** when **AGENTS.md** **Ticket done** gates are true. See `docs/agents/phase-3-implement.md` … `phase-5-deliver.md`.
 

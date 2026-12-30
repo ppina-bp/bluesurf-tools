@@ -143,7 +143,7 @@ New chat: `/bluesurf-sprint` or “pull PRY-XXX”.
 - Use **skills** in chat (`bluesurf-move`, `bluesurf-comment`, and `bluesurf-tag` preview writes; blind `… --yes` skips that).
 - **Ticket done** in each repo’s **AGENTS.md** defines when agents may run **`bluesurf ticket <CODE> done`**. Folder deletion is **`ticket.done.delete_folder`** in TOML, not the table.
 - Do not edit Matt Pocock skills locally. Surf orchestration stays in **bluesurf-ticket** and **functional-test**.
-- **Bugs Detected** (or your `ticket.bugs_detected_tag`) skips grill; comments land in the pulled note.
+- **Diagnose lane:** `ticket.diagnose_types` (default Bug, Issue) plus **Bugs Detected** (`ticket.bugs_detected_tag`) route to `ask_diagnose` (harness → optional **diagnosing-bugs** → grill or implement). `bluesurf ticket <CODE> check implement` enforces diagnose artifacts when the lane was accepted. Map: `bluesurf guide diagnose-lane-map`.
 - Attachments download when `pull.download_attachments` is true — only pull work you would open in Surf.
 
 ## Configuration cheat sheet

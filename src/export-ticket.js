@@ -1,4 +1,5 @@
 import { parseTicketKey, toTicketNote } from "./model.js";
+import { DEFAULT_DIAGNOSE_TYPES } from "./ticket-diagnose.js";
 
 export async function exportTicket({
   client,
@@ -7,11 +8,12 @@ export async function exportTicket({
   downloadAttachments = true,
   descriptionFormat = "html",
   bugsDetectedTag = "Bugs Detected",
+  diagnoseTypes = DEFAULT_DIAGNOSE_TYPES,
 }) {
   parseTicketKey(code);
   const item = await client.getWorkItem(code);
   const files = await client.resolveWorkItemFiles(item.files ?? []);
-  const note = toTicketNote({ ...item, files }, { descriptionFormat, bugsDetectedTag });
+  const note = toTicketNote({ ...item, files }, { descriptionFormat, bugsDetectedTag, diagnoseTypes });
   const notePath = await vault.writeNote(code, note);
   const attachments = [];
   const attachmentEntries = [];

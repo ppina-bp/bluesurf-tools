@@ -29,6 +29,12 @@ const ALIASES = new Map([
   ["manual", "manual"],
   ["plan-template", "plan-template"],
   ["plan_template", "plan-template"],
+  ["diagnose-context", "diagnose-context"],
+  ["diagnose_context", "diagnose-context"],
+  ["investigation", "investigation"],
+  ["phase-2-diagnose", "phase-2-diagnose"],
+  ["diagnose-lane-map", "diagnose-lane-map"],
+  ["diagnose_lane_map", "diagnose-lane-map"],
 ]);
 
 export function listPhaseDocIds() {
@@ -49,6 +55,10 @@ export function listPhaseDocIds() {
     "phase-0",
     "phase-5",
     "plan-template",
+    "diagnose-context",
+    "investigation",
+    "phase-2-diagnose",
+    "diagnose-lane-map",
     "phase-3-manual",
   ];
 }
@@ -60,7 +70,9 @@ export function listPhaseDocIds() {
 export function resolvePhaseDoc(packageRoot, rawId) {
   const id = String(rawId ?? "").trim();
   if (!id) {
-    throw new Error("Usage: bluesurf guide <id>  (ids: ready, pull, plan, implement, acceptance, deliver, plan-template, manual, 0-5)");
+    throw new Error(
+      "Usage: bluesurf guide <id>  (ids: ready, pull, plan, implement, acceptance, deliver, plan-template, diagnose-context, investigation, manual, 0-5)",
+    );
   }
 
   if (/^[0-5]$/.test(id)) {
@@ -77,6 +89,30 @@ export function resolvePhaseDoc(packageRoot, rawId) {
     return {
       absPath: path.join(packageRoot, "templates", "plan.md.template"),
       label: "plan.md.template",
+    };
+  }
+  if (alias === "diagnose-context") {
+    return {
+      absPath: path.join(packageRoot, "templates", "diagnose-context.md.template"),
+      label: "diagnose-context.md.template",
+    };
+  }
+  if (alias === "investigation") {
+    return {
+      absPath: path.join(packageRoot, "templates", "investigation.md.template"),
+      label: "investigation.md.template",
+    };
+  }
+  if (alias === "phase-2-diagnose") {
+    return {
+      absPath: path.join(packageRoot, "docs", "agents", "phase-2-diagnose.md"),
+      label: "phase-2-diagnose.md",
+    };
+  }
+  if (alias === "diagnose-lane-map") {
+    return {
+      absPath: path.join(packageRoot, "docs", "agents", "diagnose-lane-map.md"),
+      label: "diagnose-lane-map.md",
     };
   }
   if (alias === "manual") {
